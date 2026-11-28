@@ -458,6 +458,16 @@ class ConcatHead(nn.Module):
         self.pp_lag, self.pp_win = int(cfg.get("pp_max_lag", 80)), int(cfg.get("pp_win", 24))
         self.pools = nn.ModuleDict({str(s): SpatialPool(cfg.get("in_dim", 768), d, cfg.get("spatial", "attn"), self.periodic_pool)
                                     for s in rates})
+        self.motion_diff = bool(cfg.get("motion_diff", False))
+        if self.motion_diff:
+            self.vel_projs = nn.ModuleDict({
+                str(s): nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, d))
+                for s in rates
+            })
+            self.vel_gates = nn.ParameterDict({str(s): nn.Parameter(torch.zeros(())) for s in rates})
+            for vp in self.vel_projs.values():
+                nn.init.zeros_(vp[-1].weight)
+                nn.init.zeros_(vp[-1].bias)
         # frozen video-MLLM conditioning: a time-aligned semantic stream fused like another rate, and a
         # global summary (instruction/answer hidden states) that modulates every fused cell (FiLM)
         self.mllm_stream = bool(cfg.get("mllm_stream", False))
@@ -531,8 +541,20 @@ class ConcatHead(nn.Module):
                     Ls = batch["feats"][s].shape[1]
                     t = F.pad(t, (0, 0, 0, max(0, Ls - t.shape[1])))[:, :Ls]
                     sal[s] = t * batch["masks"][s].unsqueeze(-1).float()
-        xs = [to_base(self.pools[str(s)](batch["feats"][s], None if sal is None else sal[s]), s, G)
-              for s in self.rates]
+        xs = []
+        for s in self.rates:
+            ps = self.pools[str(s)](batch["feats"][s], None if sal is None else sal[s])
+            if self.motion_diff:
+                ms = batch["masks"][s].unsqueeze(-1).to(ps.dtype)
+                # Central temporal difference on native stride-s grid (zero at sequence boundaries)
+                if ps.shape[1] >= 2:
+                    fwd = torch.cat([ps[:, 1:], ps[:, -1:]], dim=1)
+                    bwd = torch.cat([ps[:, :1], ps[:, :-1]], dim=1)
+                    dv = 0.5 * (fwd - bwd) * ms
+                else:
+                    dv = torch.zeros_like(ps)
+                ps = ps + torch.tanh(self.vel_gates[str(s)]).to(ps.dtype) * self.vel_projs[str(s)](dv)
+            xs.append(to_base(ps, s, G))
         tbias, out = None, {}
         A = sup = None
         if self.tg_bias or self.tg_input or self.tc_decode or self.tempo_gate:

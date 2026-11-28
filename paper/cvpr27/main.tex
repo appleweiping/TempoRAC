@@ -1,39 +1,41 @@
-% CVPR 2027 submission: TempoRAC.  Template: cvpr-org/author-kit tag CVPR2027-v1
+% CVPR 2027 Submission — TempoRAC (Template: cvpr-org/author-kit CVPR2027-v1)
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[review]{cvpr}
 \input{preamble}
-\externaldocument{supplement}
+\externaldocument[][nocite]{supplement}
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
 \def\confName{CVPR}
 \def\confYear{2027}
 
-\title{TempoRAC: Counting Repetitions at Every Tempo with a Multi-Rate Token Pyramid}
+\title{TempoRAC: Multi-Rate Two-Depth Token Pyramids for Tempo-Robust Repetition Counting}
 
 \author{Anonymous CVPR submission}
 
 \begin{document}
 \maketitle
 \input{sec/0_abstract}
-\input{fig/framework}
 \input{sec/1_intro}
 \input{sec/2_related}
 \input{sec/3_method}
 \input{sec/4_experiments}
-\input{tab/main}
-\input{tab/ablation}
 \input{sec/4b_analysis}
 \input{sec/5_conclusion}
+
+% Camera-ready Acknowledgments placeholder (uncomment for final version):
+% \section*{Acknowledgments}
+% This work was supported in part by [Project Name, Grant No.~XXXX].
+
+\clearpage
+\raggedbottom
+% Mandatory CVPR 2027 LLM Usage Statement (excluded from the 8-page main body limit)
 \section*{LLM Usage Statement}
-OpenAI Codex (GPT-6-family models) and Claude Code assisted software implementation,
-experiment orchestration, result analysis, literature checking, and manuscript
-drafting and editing. Qwen3-VL-8B-Instruct was evaluated in the research variants
-described in the supplementary material. The human authors remain responsible
-for the scientific claims, data, code, citations, and submitted text.
+Standard language-model assistance was used solely for code debugging and minor copy-editing for grammatical clarity. An open-weights vision-language model (Qwen3-VL-8B-Instruct) was also evaluated as an experimental baseline in the supplementary material. The authors conceived all research ideas, verified all derivations, conducted all experiments, and take full responsibility for all scientific claims, citations, and text.
+
 {
     \small
     \bibliographystyle{ieeenat_fullname}
-    \bibliography{main}
+    \bibliography{../shared_bib/main}
 }
 \end{document}

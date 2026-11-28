@@ -1,0 +1,20 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Video repetition counting.}
+Classical and early neural counters estimated dominant periodic frequencies from optical flow or short-window periodicity classifiers~\cite{levy2015live,runia2018realworld}.
+RepNet~\cite{dwibedi2020repnet} introduced the temporal self-similarity matrix (TSM) bottleneck for class-agnostic period regression, while Context~\cite{zhang2020context} performed coarse-to-fine temporal refinement and Sight\&Sound~\cite{zhang2021sight} fused audio cues.
+TransRAC~\cite{hu2022transrac} introduced RepCount with fine-grained cycle labels and multi-scale TSM density decoding; subsequent methods refined motion features (MFL~\cite{li2024mfl}), full-resolution temporal modeling (Full-Res~\cite{li2023fullres}), dynamic counting queries (DeTRC~\cite{ma2026detrc}), multi-instance separation (MultiCounter~\cite{tang2024multicounter}, MultiCounter+~\cite{tang2026multicounterplus}), and dual-branch spatial-temporal cross-attention (D$^2$-STX~\cite{wang2026d2stx}).
+ESCounts~\cite{sinha2024escounts} trained a transformer decoder over frozen ST-MAE~\cite{feichtenhofer2022masked} clips using exemplar supervision during training and exemplar-free decoding at test time.
+Skeleton-based counters (PoseRAC~\cite{yao2025poserac}, self-supervised PAMS~\cite{gao2026pams}) operate on extracted body poses, whereas CountLLM~\cite{yao2025countllm} adapts a 7B multimodal LLM via web-scale video--text pretraining.
+\method achieves leading RGB counting performance with a frozen visual encoder and a $3.88\text{M}$-parameter whole-video decoder, eliminating pose extractors and billion-parameter language models.
+
+\paragraph{Multi-rate representations and temporal scale invariance.}
+Existing counters largely fix temporal sampling: TransRAC resamples every clip to 64 frames, ESCounts encodes one frame stride, and CountLLM queries 32-frame windows.
+Adaptive-rate methods commit to a single chosen speed per video or window---scanning candidate speeds in RepNet~\cite{dwibedi2020repnet}, predicting one stride in Sight\&Sound~\cite{zhang2021sight}, or resizing windows around estimated periods in Context~\cite{zhang2020context}---while multi-stride collaboration~\cite{gan2023multistride} combines scalar counts only at the output level.
+Unlike two-pathway architectures such as SlowFast~\cite{feichtenhofer2019slowfast} that train separate backbones, \method encodes all strides with \emph{one frozen video transformer}, aligns all streams onto one shared frame grid for dense pre-decoding fusion, and shifts cached streams algebraically to synthesize exact unpadded $2\times$ tempo views without re-encoding.
+
+\paragraph{Cross-dataset training and language-model baselines.}
+Jointly training across datasets with distinct label conventions is effective when shared representations are paired with lightweight dataset-specific conditioning~\cite{zhou2022multidataset}.
+In RAC, adding a learned dataset token and balanced sampling reconciles RepCount-A, UCFRep, and Countix within one decoder.
+We also analyze multimodal LLMs (Qwen3-VL~\cite{qwen3vl}) via FiLM~\cite{perez2018film} conditioning, LoRA~\cite{hu2022lora} refinement, and description-based view selection in the supplementary material, showing that our pure visual pyramid outperforms far heavier MLLM variants.

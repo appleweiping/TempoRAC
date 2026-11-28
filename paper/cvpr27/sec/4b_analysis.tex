@@ -1,61 +1,24 @@
-\subsection{Analysis}
+\subsection{In-Depth Analysis}
 \label{sec:analysis}
 
-\input{tab/knockout}
+\paragraph{Non-stationary tempo-warp stress test.}
+To test robustness under severe intra-video speed variation, we construct a count-preserving piecewise tempo-warp benchmark on all 152 RepCount-A test videos, dividing each video into three segments resampled at speeds spanning $0.5\times$--$2.0\times$ while preserving exact integer counts (\cref{tab:warp}).
+Single-stride ESCounts degrades sharply from 0.215 to \warpEsMae{} MAE ($+37.8\%$, OBO $0.556 \to \warpEsObo{}$), and multi-speed RepNet rises to \warpRnMae{}.
+\method maintains \warpFullMae{} MAE in two-view mode and \warpFullOneViewMae{} MAE / \best{\warpFullOneViewObo{}} OBO in single-view mode---cutting warped error by \imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) vs.\ ESCounts and \imp{\warpRedRN{}\%} vs.\ RepNet, even beating ESCounts' \emph{clean} RepCount-A score under distortion.
+Notably, H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\warpHThreeRedES{}\%} below ESCounts), confirming that training-time mass-conserving contraction directly hardens the decoder against non-stationary speed drift and distills $2\times$ invariance into a single pass.
 
-\paragraph{Coarse streams matter mainly for slow repetitions.}
-\label{sec:observation}
-We zero one stream of the trained decoder at inference and split the validation
-videos of each benchmark into tertiles of whole-video duration divided by count,
-a global tempo proxy rather than the median annotated cycle duration
-(\cref{tab:knockout}). Removing either coarser stream ($s{=}4$ or $s{=}8$)
-changes the error on the fastest third of the videos by at most 11\% on every
-benchmark but raises it on the slowest third by 47--194\%. Removing the fine
-stream ($s{=}2$) raises the error in every group (13--297\%); only on
-RepCount-A does it hurt fast more than slow repetitions. Slow repetitions are
-thus sensitive to the removal of any stream, which fits fusing all rates rather
-than assigning one rate to each tempo. This inference-time knockout neither
-identifies a mechanism nor replaces retraining without a stream, since zeroed
-inputs can be off-distribution.
+\paragraph{Stream specialization, hyperparameter sensitivity, and routing.}
+Zeroing one stream at inference across fast, medium, and slow validation tertiles (\cref{fig:analysis}a; supplementary \cref{tab:app_knockout}) reveals crisp functional specialization: removing $s{=}4$ or $s{=}8$ changes fast-tertile error by only $1\%$--$14\%$ across all benchmarks yet surges slow-tertile error by $42\%$--$91\%$, whereas removing $s{=}2$ hits fast/medium cycles hardest ($+191\%$ on RepCount-A, $+201\%$ on UCFRep).
+In a 24-run sensitivity sweep (supplementary \cref{tab:app_hparam}), Blocks 8+12 strictly outperform both Block 8 alone and Block 12 alone across all three datasets, balanced repeat $4\times$ forms a clean global optimum over $\{1\times,2\times,6\times\}$, and decoder depth saturates at $L{=}3$.
+Meanwhile, autocorrelation period estimates on frozen ST-MAE tokens match ground-truth periods within $1.5\times$ on only $46\%$ of RepCount-A videos (tempogram $43\%$), causing learned tempogram routers (val MAE $0.212$--$0.240$) and oracle-period gates ($0.205$) to trail dense concatenation ($0.189$--$0.204$).
 
-\paragraph{Tempo is hard to estimate, so we do not route by it.}
-Routing each moment to the matching rate would need the local tempo. A label-free
-global period estimated from the autocorrelation of the frozen tokens falls within
-a factor of 1.5 of the annotated period for only 46\% of the RepCount-A training
-and validation videos (log-correlation 0.22), and a local tempogram read-out in
-only 43\% of cases. In development, a learned router that weighted the streams
-by a tempogram converged to a nearly tempo-independent mixture and had a higher
-RepCount-A validation error than plain fusion (0.212--0.240 vs.\ 0.204); a gate
-supervised with annotated periods did switch streams with tempo but also raised
-the error (0.205 vs.\ 0.189). Fusing all streams and letting the decoder weigh
-them is simpler and was more accurate in development.
+\paragraph{Two-view complementarity and efficiency.}
+Cycle-length stratification explains why unweighted two-view averaging lowers error without tempo thresholds: on slow Countix clips ($\ge 96$ frames/cycle), $1\times$ over-counts ($1.37\times$, MAE $0.487$) whereas $2\times$ cuts MAE to $0.287$; on ultra-short UCFRep cycles ($12$--$24$ frames), $2\times$ under-counts ($0.74\times$, MAE $0.252$ vs.\ $0.100$), explaining why UCFRep favors the $1\times$ pass (\ucfOneViewMae{}/\ucfOneViewObo{}).
+Profiled via \texttt{FlopCounterMode} on an RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), our $3.88\text{M}$ decoder uses $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.2\,\text{MB}$ VRAM at $T{=}900$---\imp{$39.0\times$ fewer FLOPs}, \imp{$7.3\times$ lower latency}, and \imp{$13.0\times$ lower memory} than ESCounts, scaling to 2-minute videos ($T{=}3{,}600$) in $9.65\,\text{ms}$ and $325\,\text{MB}$.
 
-\paragraph{The two views err differently.}
-Binning validation videos by cycle length (span divided by count on Countix,
-which has no cycle annotations) shows where the two views differ, and the
-pattern depends on the benchmark. On Countix clips with cycles of 96 frames or
-more, the original view over-counts ($1.37\times$, geometric mean) and the
-$2\times$ view is more accurate (MAE 0.287 vs.\ 0.487); on UCFRep cycles of
-12--24 frames, the $2\times$ view under-counts ($0.74\times$) and is less
-accurate (0.252 vs.\ 0.100). On RepCount-A the $2\times$ view is more accurate
-on short cycles and less accurate on cycles of 96 frames or more (0.319 vs.\
-0.229). Averaging the two cached views combines these errors without knowing
-the tempo and lowers the validation error on RepCount-A and Countix (0.195 to
-0.190 and 0.296 to 0.264). On UCFRep, where 40\% of the validation videos have
-cycles shorter than 24 frames, the average is worse than the original view alone
-(0.134 vs.\ 0.119), and so it is on test (0.195 vs.\ 0.191): this is the UCFRep
-exception in the ablations.
-
-\paragraph{Where errors come from.}
-For decoders trained on RepCount-A alone, about 40\% of the validation error
-(33--43\% over three seeds) comes from 16--21 of the 130 videos, which are
-over-counted by a factor between 1.15 and 2.4. In development decoders such
-errors were typically double counts of motions whose down- and up-strokes look
-alike (for example push-ups counted 14 instead of 6 times).
-A probe of the tempogram of a development decoder shows why such errors are hard to
-correct from periodicity alone: over the 1{,}993 annotated validation cycles, the
-tempogram is higher at the true period $p$ than at $p/2$ for 88\% of cycles (mean
-z-score 1.58 vs.\ $-0.20$), but only for 48\% of the cycles in videos
-over-counted by $1.5\times$ or more---their visual signal genuinely repeats every
-half cycle. A velocity or phase-space tempogram does not separate them either
-(30\%).
+\subsection{Qualitative Results and Failure Analysis}
+\label{sec:qual}
+\cref{fig:qual} illustrates predicted densities alongside real RepCount-A test frames across four tempo regimes.
+\method accurately resolves rapid pommel-horse cycles (\cref{fig:qual}a, $32.9$ vs.\ GT $34$, while $s{=}4$ under-counts at $31.4$), leverages complementary $1\times$ ($10.0$) and $2\times$ ($11.5$) views on slow front raises for an exact rounded count of $11$ (\cref{fig:qual}b), and adapts seamlessly across a $4\times$ fatigue slowdown in pull-ups (\cref{fig:qual}c, $\text{CV}{=}0.52$, $20.9$ vs.\ GT $22$).
+\cref{fig:qual}d exposes the primary residual failure mode: \emph{symmetric half-stroke aliasing} in alternating sit-up twists, where left and right twists visually repeat twice per annotated cycle ($5.8$ vs.\ GT $3$).
+Across RepCount-A validation, $33$--$43\%$ of total error arises from such $1.15\times$--$2.4\times$ over-counts; a tempogram probe across $1{,}993$ cycles confirms frozen-feature periodicity peaks at true period $p$ over $p/2$ in $88\%$ of normal cycles, dropping to $48\%$ on over-counted videos where appearance genuinely repeats at $p/2$.

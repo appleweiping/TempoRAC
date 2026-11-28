@@ -1,0 +1,25 @@
+\usepackage[T1]{fontenc}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{xspace}
+\usepackage{graphicx}
+\usepackage{xr}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{subcaption}
+
+\definecolor{darkred}{HTML}{B00000}
+\definecolor{softrow}{HTML}{F3F6FA}
+\newcommand{\imp}[1]{{\color{darkred}#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\method}{TempoRAC\xspace}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb{R}}
+
+\newtheorem{proposition}{Proposition}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
+\input{../shared_tabs/metrics_macros}

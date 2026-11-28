@@ -99,6 +99,8 @@ DEFAULT = {
     "bias_kind": "tempogram", "tempo_src": "finest", "rate_fusion": "concat", "rate_dropout": 0.0,
     "shift_prob": 0.0, "shift_min_period": 8.0, "shift_eval": False,
     "flip_root": "", "flip_prob": 0.0, "flip_eval": False,
+    "motion_diff": False, "weak_synthetic": False, "w_weak": 1.0, "w_weak_den": 0.0,
+    "equiv_weight": 0.0, "equiv_count_w": 0.25,
 }
 
 
@@ -254,11 +256,40 @@ def compute_loss(out: dict, batch: dict, cfg: dict) -> tuple[torch.Tensor, dict]
         err = (out["expert_density"] - gt.unsqueeze(-1)) ** 2  # B G S
         l_den = ((out["route"] * err).sum(-1) * mask).sum() / mask.sum()
     else:
-        l_den = (((pred - gt) ** 2) * mask).sum() / mask.sum()
-    cp, cg = pred.sum(1), gt.sum(1)
-    l_cnt = (torch.abs(cp - cg) / (cg + 1.0)).mean()
-    loss = cfg["w_density"] * l_den + cfg["w_count"] * l_cnt
-    logs = {"l_den": float(l_den), "l_cnt": float(l_cnt)}
+        if cfg.get("weak_synthetic", False) and "synthetic" in batch:
+            syn = batch["synthetic"]
+            ann = ~syn
+            # Cycle-annotated videos (RepCount-A, UCFRep): exact cell-wise density MSE
+            if ann.any():
+                m_ann = mask[ann]
+                l_den_ann = (((pred[ann] - gt[ann]) ** 2) * m_ann).sum() / m_ann.sum().clamp_min(1.0)
+            else:
+                l_den_ann = pred.new_tensor(0.0)
+            # Count-only videos (Countix): weakly-supervised integral count loss (no fabricated peak phases)
+            cp_all, cg_all = pred.sum(1), gt.sum(1)
+            if syn.any():
+                cs_p, cs_g = cp_all[syn], cg_all[syn]
+                l_weak = (F.smooth_l1_loss(cs_p, cs_g, beta=0.5, reduction="none") / (cs_g + 0.1)).mean()
+                if cfg.get("w_weak_den", 0.0) > 0:
+                    m_syn = mask[syn]
+                    l_den_syn = (((pred[syn] - gt[syn]) ** 2) * m_syn).sum() / m_syn.sum().clamp_min(1.0)
+                else:
+                    l_den_syn = pred.new_tensor(0.0)
+            else:
+                l_weak = pred.new_tensor(0.0)
+                l_den_syn = pred.new_tensor(0.0)
+            l_den = l_den_ann
+            cp, cg = cp_all, cg_all
+            l_cnt = (torch.abs(cp - cg) / (cg + 1.0)).mean()
+            loss = (cfg["w_density"] * l_den_ann + cfg.get("w_weak", 1.0) * l_weak
+                    + cfg.get("w_weak_den", 0.0) * l_den_syn + cfg["w_count"] * l_cnt)
+            logs = {"l_den": float(l_den_ann), "l_weak": float(l_weak), "l_cnt": float(l_cnt)}
+        else:
+            l_den = (((pred - gt) ** 2) * mask).sum() / mask.sum()
+            cp, cg = pred.sum(1), gt.sum(1)
+            l_cnt = (torch.abs(cp - cg) / (cg + 1.0)).mean()
+            loss = cfg["w_density"] * l_den + cfg["w_count"] * l_cnt
+            logs = {"l_den": float(l_den), "l_cnt": float(l_cnt)}
     if cfg.get("w_count_abs", 0) > 0:  # absolute count term (Sight&Sound, App. D): high counts get their weight
         l_abs = F.smooth_l1_loss(cp, cg, beta=1.0)
         loss = loss + cfg["w_count_abs"] * l_abs
@@ -490,7 +521,8 @@ def main() -> None:
             batches = [[flip_map[v.key] if frng.random() < cfg["flip_prob"] else v for v in b] for b in batches]
         batches = [[crop_video(v, lrates, cfg["crop_min"], rng) if rng.random() < cfg["crop_prob"] else v
                     for v in b] for b in batches]
-        if cfg.get("shift_prob", 0) > 0:  # independent stream: crops identical with/without shifting
+        eq_w = float(cfg.get("equiv_weight", 0.0))
+        if eq_w <= 0 and cfg.get("shift_prob", 0) > 0:  # standard single-view shift augmentation
             batches = [[shift_video(v, cfg["rates"]) if (srng.random() < cfg["shift_prob"]
                         and can_shift(v, cfg["shift_min_period"])) else v for v in b] for b in batches]
         if cfg.get("warp_prob", 0) > 0:
@@ -499,12 +531,46 @@ def main() -> None:
                         else v for v in b] for b in batches]
         if cfg.get("tempo_norm", 0) > 0:
             batches = [[tempo_normalize(v, cfg["tempo_norm"], cfg["tn_fmax"]) for v in b] for b in batches]
-        for batch in batch_loader(batches, cfg["rates"], cfg["sigma_frac"], cfg["density_kind"], cfg.get("workers", 6)):
+        if eq_w > 0:
+            # Paired 1x + shifted 2x batches for algebraic pyramid-shift equivariance
+            shift_batches = [[shift_video(v, cfg["rates"]) if can_shift(v, cfg["shift_min_period"]) else None for v in b] for b in batches]
+            from temporac_cvpr.data import collate as _collate
+            loader_iter = zip(batches, shift_batches, batch_loader(batches, cfg["rates"], cfg["sigma_frac"], cfg["density_kind"], cfg.get("workers", 6)))
+        else:
+            loader_iter = ((None, None, batch) for batch in batch_loader(batches, cfg["rates"], cfg["sigma_frac"], cfg["density_kind"], cfg.get("workers", 6)))
+        for _orig_b, _sh_b, batch in loader_iter:
             batch = to_device(batch, device)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 o = model(batch)
             o = {k: (v.float() if torch.is_tensor(v) else v) for k, v in o.items()}
             loss, lg = compute_loss(o, batch, cfg)
+            if eq_w > 0 and _sh_b is not None:
+                elig_idx = [idx for idx, sv in enumerate(_sh_b) if sv is not None]
+                if elig_idx:
+                    sb = _collate([_sh_b[idx] for idx in elig_idx], cfg["rates"], cfg["sigma_frac"], cfg["density_kind"], device)
+                    with torch.autocast("cuda", dtype=torch.bfloat16):
+                        o2 = model(sb)
+                    o2 = {k: (v.float() if torch.is_tensor(v) else v) for k, v in o2.items()}
+                    loss2, _ = compute_loss(o2, sb, cfg)
+                    # Mass-conserving 2x density contraction: d1_contract[t] = d1[2t] + d1[2t+1]
+                    d1_sel = o["density"][elig_idx]
+                    m1_sel = batch["mask"][elig_idx].float()
+                    d1_sel = d1_sel * m1_sel
+                    if d1_sel.shape[1] % 2 == 1:
+                        d1_sel = F.pad(d1_sel, (0, 1))
+                    d1_c = d1_sel.view(len(elig_idx), -1, 2).sum(-1)
+                    d2 = o2["density"]
+                    m2 = sb["mask"].float()
+                    Lmin = min(d1_c.shape[1], d2.shape[1])
+                    d1_c, d2, m2 = d1_c[:, :Lmin], d2[:, :Lmin], m2[:, :Lmin]
+                    # Symmetric stop-grad equivariance on density + count conservation
+                    l_eq_d = 0.5 * ((((d2 - d1_c.detach()) ** 2) * m2).sum() + (((d1_c - d2.detach()) ** 2) * m2).sum()) / m2.sum().clamp_min(1.0)
+                    c1, c2 = d1_c.sum(1), (d2 * m2).sum(1)
+                    denom = (0.5 * (c1.detach() + c2.detach())).clamp_min(1.0)
+                    l_eq_c = (torch.abs(c2 - c1.detach()) / denom + torch.abs(c1 - c2.detach()) / denom).mean() * 0.5
+                    l_eq = 100.0 * l_eq_d + float(cfg.get("equiv_count_w", 0.25)) * l_eq_c
+                    loss = 0.5 * (loss + loss2) + eq_w * l_eq
+                    lg["l_eq"] = float(l_eq)
             if not torch.isfinite(loss):  # recorded and skipped; a run with many of these is a failed run
                 agg["nonfinite_steps"] = agg.get("nonfinite_steps", 0.0) + 1.0
                 continue

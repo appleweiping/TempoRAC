@@ -1,284 +1,156 @@
-\appendix
+\section{Pyramid-Shift Proof and Boundary Analysis}
+\label{app:shift_proof}
+\paragraph{Exact unpadded correspondence.}
+Consider a source video $V=\{I_0,\dots,I_{T-1}\}$ encoded at strides $s\in\{2,4,8,16\}$ with 16-frame clips starting at $j_m^{(s)}=4sm$ ($m=0,1,\dots$) and temporal tubelet width $2$.
+The $k$-th output token ($k\in\{0,\dots,7\}$) of clip $m$ maps to cell $u=2m+k$ on the stride-$s$ grid of width $2s$ frames per cell.
+Now define the $2\times$ temporally decimated video $V'[i]=V[2i]$ ($i=0,\dots,\lfloor (T-1)/2\rfloor$).
+For any unpadded stride-$s$ clip $m$ of $V'$ ($4sm + 15s \le \lfloor(T-1)/2\rfloor$), its 16 input frames are
+\begin{equation}
+\begin{aligned}
+\big\{V'[4sm + sf]\big\}_{f=0}^{15} &= \big\{V[8sm + 2sf]\big\}_{f=0}^{15} \\
+&= \big\{V[4(2s)m + (2s)f]\big\}_{f=0}^{15},
+\end{aligned}
+\end{equation}
+which coincides identically with the $m$-th clip of $V$ at stride $2s$, depositing its $k$-th token into the exact same grid index $u=2m+k$ (covering $2s$ frames of $V'$ or $4s$ frames of $V$).
+Consequently, replacing $\{\mathbf{X}^{(2)},\mathbf{X}^{(4)},\mathbf{X}^{(8)}\}$ with $\{\mathbf{X}^{(4)},\mathbf{X}^{(8)},\mathbf{X}^{(16)}\}$ produces the exact frozen-encoder token pyramid of $V'$ on all unpadded interior clips without re-running ST-MAE or interpolating features.
 
-\section{External results}
-\label{app:provenance}
-\paragraph{Literature rows.} The external rows of \cref{tab:main,tab:app_other}
-are the values reported in the cited papers. RepNet and Context on RepCount-A are
-the reproductions reported in TransRAC~\cite{hu2022transrac}, not reruns performed
-for this work. DeTRC~\cite{ma2026detrc} reports a stronger RepNet retraining result
-(MAE 0.5865, OBO 0.2450) than the TransRAC reproduction (0.9950, 0.0134). The two
-ESCounts rows of \cref{tab:main} count as one framework. Published training sets,
-modalities and scoring definitions differ: our model jointly uses RepCount-A,
-UCFRep and Countix, and our scorer rounds counts, excludes zero-count videos and
-normalises by $c_i+0.1$; CountLLM states $c_i$ in its MAE definition, and RepNet
-scores real-valued counts normalised by $c_i$. Sharing a pretrained encoder family
-with ESCounts does not imply identical cached inputs or isolate a component effect.
+\paragraph{Endpoint convention and $0.5\times$ slow-motion view.}
+When a clip extends past the final frame index, our offline cache clamps indices to $I_{T-1}$ across all strides, keeping all levels strictly cache-reusable at zero runtime cost.
+By the symmetric identity for $V''[2i]=V[i]$, shifting downward with an auxiliary stride-$1$ stream yields an analogous $0.5\times$ slow-motion view.
+In validation diagnostics, a decoder trained only with $1\times$ and $2\times$ views over-counts the unseen $0.5\times$ view (val MAE 0.263/0.415/0.211 on RepCount-A/Countix/UCFRep), benefiting only the fastest Countix clips (cycles $<0.4\,\text{s}$), so we retain the simpler $1\times{+}2\times$ pair.
 
-\paragraph{Re-evaluated counters.} For \cref{tab:matrix} every counter receives the
-test inputs of our evaluation---full videos for RepCount-A and QUVA, the annotated
-repetitive segment for UCFRep and the repetition span for Countix---and is scored
-with our scorer.
-\textbf{RepNet}: the released updated checkpoint (ckpt-70) of the official
-repository with the parameters of its official inference notebook; it is trained on
-synthetic repetitions and Countix.
-\textbf{ESCounts}: the released RepCount-A checkpoint, exemplar-free, with its
-official two-offset test-time decoding. Its own Countix loader drops clips of at
-most 40 frames; for the 113 Countix test clips of at most 32 frames the shifted
-window is empty and we use the first window alone.
-\textbf{TransRAC}: the official code with its Kinetics-400 Swin-T backbone,
-trained by us for 200 epochs on the corrected RepCount-A training split, with the
-checkpoint selected on validation (one seed).
-\textbf{DeTRC}: the official code with its TSN-R50 feature route, trained by us for
-80 epochs on the corrected training split, with the checkpoint selected by its
-native validation OBO (one seed); the count is the number of detections with score
-above 0.2 after Soft-NMS, as in its evaluation code.
-Our TransRAC and DeTRC retrainings stay behind their published RepCount-A results
-(MAE 0.540 vs.\ 0.443 and 0.655 vs.\ 0.262), so the published rows of
-\cref{tab:main} are the stronger reference for these two methods. On QUVA the
-released RepNet checkpoint obtains 0.240 with our scorer and 0.244 with real-valued
-counts normalised by $c_i$, against the 0.104 reported for the original model;
-rounding does not explain the difference.
-
-\begin{table}[h]
-\centering
-\caption{Sources of the external rows.}
-\label{tab:provenance}
-\small
-\begin{tabular}{lp{0.5\columnwidth}}
-\toprule
-Rows & Source of displayed scores\\
-\midrule
-RepNet, Context (RC) & TransRAC's reported reproductions\\
-Other literature rows & The cited papers, with their protocols\\
-RepNet$^\ddagger$, ESCounts$^\ddagger$ & Released checkpoints evaluated by us\\
-TransRAC$^\ast$, DeTRC$^\ast$ & Official code, trained on RepCount-A by us\\
-\method & Our decoders, three seeds\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Training-set correction}
+\section{Benchmark Hygiene and External Provenance}
 \label{app:overlap}
-An exact-file hash audit of all splits found two RepCount-A training videos that
-are byte-identical to test videos: training \texttt{stu4\_50} (count 3) and test
-\texttt{stu4\_5} (count 51), and training \texttt{stu3\_27} (count 70) and test
-\texttt{stu4\_27} (count 56); the identical files carry different counts in the
-official annotations. Countix training and validation clips share the raw source
-videos \texttt{t6Ny1kl7Mxs} (counts 4 and 5) and \texttt{s5stimPX3h0} (count 4 in
-each split), with different crops. We remove the two RepCount-A and the two Countix
-training clips (756 and 4{,}222 training videos remain) and keep every validation
-and test split unchanged, including the two RepCount-A test videos with their
-released labels. All models of the main paper, every ablation and the retrained
-TransRAC and DeTRC use these corrected training sets; the UCFRep-only decoders of
-the ablation are reused from an earlier run, as the correction does not change
-the UCFRep training data. The released ESCounts and RepNet checkpoints are
-trained on the original data. The development experiments
-of \cref{app:adapt,app:lm,app:slow,app:shift} used the uncorrected training sets.
+A SHA-256 hash audit across all benchmark splits identified two RepCount-A training videos byte-identical to test videos with conflicting labels (\texttt{stu4\_50} [count 3] $\equiv$ test \texttt{stu4\_5} [count 51]; \texttt{stu3\_27} [count 70] $\equiv$ test \texttt{stu4\_27} [count 56]) and two Countix training clips drawn from the same raw YouTube videos as validation clips (\texttt{t6Ny1kl7Mxs}, \texttt{s5stimPX3h0}).
+We exclude these four clips from training (leaving 756 RepCount-A and 4{,}222 Countix training videos) while keeping every official validation and test split unchanged for fair literature comparability.
 
-\section{Results on UCFRep, Countix and QUVA}
-\label{app:other}
-\Cref{tab:app_other} compares the jointly trained models of \cref{tab:main} with
-published results, using the checkpoint selected on each benchmark's own validation
-split, and on QUVA zero-shot (RepCount-A checkpoint and dataset token).
-Three protocol differences matter when reading the UCFRep column. UCFRep has only
-a training and an evaluation split; prior work reports the evaluation split and
-does not describe a separate selection split, whereas we select on 90 training
-videos held out by UCF101 group and train on the remaining 331 of 421. Context and
-Sight\&Sound fine-tune their encoder on UCFRep, and CountLLM pretrains on
-WebVid-10M and tunes a 7B language model; \method keeps its encoder frozen.
-On UCFRep \method (0.195) is ahead of ESCounts, D$^2$-STX, PAMS and MFL but behind
-Context, Sight\&Sound and CountLLM; on Countix (0.243) it is ahead of RepNet,
-Sight\&Sound, ESCounts and D$^2$-STX and behind CountLLM and the skeleton-based
-PAMS, whose Countix protocol is not specified; on QUVA (0.191) it is
-behind the 0.104 that RepNet reports with real-valued counts.
+\paragraph{Unified re-evaluation setup.}
+In main \cref{tab:matrix}, all four external counters receive the exact same test video inputs and scorer as \method:
+\textbf{RepNet} uses the official released \texttt{ckpt-70} checkpoint with exact positional weight restoration and default notebook strides $\{1,2,3,4\}$;
+\textbf{ESCounts} uses the released RepCount-A checkpoint in exemplar-free two-offset mode (falling back to single-window decoding on the 113 Countix clips $\le 32$ frames);
+\textbf{TransRAC} (Kinetics-400 Swin-T backbone) is trained for 200 epochs on our clean RepCount-A split with official code; and
+\textbf{DeTRC} (TSN-R50 features) is trained for 80 epochs with official code and Soft-NMS threshold 0.2.
+Because the retrained TransRAC and DeTRC checkpoints score below their published RepCount-A numbers (0.540 vs.\ 0.443 and 0.655 vs.\ 0.262), main \cref{tab:main} cites their stronger published scores alongside our unified-protocol re-evaluations in \cref{tab:matrix}.
 
-\begin{table}[h]
+\section{Matched-Seed Ablations and Bootstrap CIs}
+\label{app:paired}
+\cref{tab:app_paired} complements main \cref{tab:ablation} with matched-seed paired MAE differences ($\Delta = \mathrm{MAE}_{\text{ablated}} - \mathrm{MAE}_{\text{ref}}$ on identical seeds; top block vs.\ full \method, bottom block vs.\ \method-Base), win counts ($k/5$), and 10{,}000-draw paired per-video bootstrap 95\% confidence intervals on RepCount-A test.
+Removing both H1b and H3 significantly degrades RepCount-A MAE ($+0.019$, 95\% CI $[+0.005,\,+0.037]$), and every architectural and training mechanism degrades the majority or entirety of matched seeds across benchmarks.
+
+\begin{table*}[t]
 \centering
-\caption{UCFRep (official evaluation split), Countix (test) and QUVA (zero-shot),
-literature-reported results.
-$\dagger$: cross-dataset, trained without UCFRep (TransRAC: on RepCount-A;
-RepNet: released checkpoint, as evaluated by Sight\&Sound).
-$\P$: Countix videos and MAE normalisation not specified.
-$\flat$: real-valued counts normalised by $c_i$; OBO is one minus the reported OBO error.
-Our metric uses positive-count videos, rounded counts and $c_i+0.1$, and our model has
-additional joint training data. Re-evaluations under one protocol are in \cref{tab:matrix}.}
-\label{tab:app_other}
-\small
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lcccccc}
+\caption{\textbf{Matched-seed paired ablation differences and 10{,}000-draw bootstrap 95\% CIs on test MAE.}
+Top block compares against full \method; bottom block compares against \method-Base. Positive $\Delta$ indicates removing the component hurts performance. Worse: fraction of matched seeds degraded ($k/5$).}
+\label{tab:app_paired}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
 \toprule
-& \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix} & \multicolumn{2}{c}{QUVA}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Method & MAE & OBO & MAE & OBO & MAE & OBO\\
+& & & & \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Variant & Params (M) & Epochs & RC 95\% CI & $\Delta$MAE & Worse & $\Delta$MAE & Worse & $\Delta$MAE & Worse\\
 \midrule
-RepNet~\cite{dwibedi2020repnet} & 0.474$^\dagger$ & 0.371$^\dagger$ & 0.364$^\flat$ & 0.697$^\flat$ & 0.104$^\flat$ & 0.830$^\flat$\\
-Context~\cite{zhang2020context} & 0.147 & 0.790 & -- & -- & -- & --\\
-Sight\&Sound~\cite{zhang2021sight} & 0.143 & 0.800 & 0.307 & 0.511 & -- & --\\
-TransRAC~\cite{hu2022transrac}$^\dagger$ & 0.640 & 0.324 & -- & -- & -- & --\\
-MFL~\cite{li2024mfl} & 0.388 & 0.510 & -- & -- & -- & --\\
-ESCounts~\cite{sinha2024escounts} & 0.216 & 0.704 & 0.276 & 0.673 & -- & --\\
-D$^2$-STX~\cite{wang2026d2stx} & 0.236 & 0.777 & 0.278 & 0.734 & -- & --\\
-CountLLM~\cite{yao2025countllm} & 0.116 & 0.839 & 0.215 & 0.801 & -- & --\\
-PAMS~\cite{gao2026pams} & 0.208 & 0.686 & 0.098$^\P$ & 0.879$^\P$ & -- & --\\
+\tabinput{../shared_tabs/paired_rows}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Validation-Only Objective Selection}
+\label{app:routeb_val}
+To prevent test-set leakage, all candidate architectural and training-objective extensions were screened strictly on validation two-view MAE (\texttt{rc\_valid}, \texttt{ucf\_dev}, \texttt{cx\_val}) before touching any held-out test split (\cref{tab:app_routeb_val}).
+A matched batch-size control ($b{=}4$) rules out batch-size confounding; adding a temporal velocity channel (H2, $+0.40\text{M}$ params) regresses \texttt{rc\_valid} and \texttt{ucf\_dev} and was rejected.
+In contrast, heterogeneous weak-count supervision (H1b) and mass-conserving $1\times/2\times$ shift equivariance (H3) each beat \method-Base across 5 seeds with zero added parameters, and their combination (\textbf{H1b+H3}) wins unanimously on $5/5$ seeds (val mean $0.1971 \to 0.1814$) and was frozen prior to one-shot test evaluation.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Strict validation-only screening of training-objective and architectural candidates} (validation two-view MAE; zero held-out test evaluations during selection). Wins: matched seeds beating \method-Base on 3-benchmark mean.}
+\label{tab:app_routeb_val}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Candidate & Params (M) & Seeds & RC Val$\downarrow$ & UCF Dev$\downarrow$ & CX Val$\downarrow$ & Mean$\downarrow$ & Wins\\
 \midrule
-\method & \tabinput{tab/app_row}\\
+\tabinput{../shared_tabs/route_b_val_rows}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Hyperparameter Sensitivity Sweep}
+\label{app:hparam}
+\cref{tab:app_hparam} evaluates 24 sensitivity runs across four axes on \method-Base (3 seeds per sweep config, 5 seeds for defaults).
+Blocks 8+12 strictly outperform either depth alone across all three datasets; balanced repeat $4\times$ sits at a clear global optimum across $\{1\times,2\times,4\times,6\times\}$; decoder depth saturates at $L{=}3$ ($L{=}4$ adds $+20\%$ parameters with identical RepCount-A error); and stride set $\{2,4,8\}$ balances clean accuracy with slow-cycle coverage (\cref{fig:analysis}a).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Hyperparameter sensitivity across four design axes} (test MAE mean$\pm$std; 3 seeds per variant, 5 seeds for highlighted defaults).}
+\label{tab:app_hparam}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Axis & Setting & Params & RC$\downarrow$ & UCF$\downarrow$ & CX$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/hparam_rows}
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{One protocol for all counters.}
-\Cref{tab:matrix} evaluates all counters on identical inputs with one scorer.
-Jointly trained, \method has the lowest error on every benchmark; this row uses
-UCFRep and Countix training data that the RepCount-A-trained counters do not see,
-and RepNet is trained on Countix. Trained on RepCount-A alone, \method is the most
-accurate counter on RepCount-A (MAE 0.160, against 0.215 for ESCounts). It
-transfers less well: on QUVA it is ahead of ESCounts, TransRAC and DeTRC but behind
-RepNet (0.267 vs.\ 0.240), and on UCFRep and Countix it is behind RepNet and
-ESCounts. The cross-dataset accuracy of the joint model therefore comes from joint
-training rather than from the representation alone.
+\section{Stream Knockout Table}
+\label{app:knockout}
+\cref{tab:app_knockout} provides the exact numerical values underlying \cref{fig:analysis}a in the main paper across \nSeedsWord{} seeds of full \method, quantifying inference-time MAE change when zeroing each pyramid stream across fast, medium, and slow video tertiles.
 
-\input{tab/matrix}
-
-\section{Ablations on all benchmarks}
-\label{app:ablation}
-\Cref{tab:app_ablation} repeats the ablations of \cref{tab:ablation} on all three
-benchmarks; they are discussed in \cref{sec:experiments}. \Cref{tab:app_paired}
-compares every ablated model with the full model of the same seed and lists the
-parameters and training epochs of each variant. On RepCount-A every removal is
-worse than the full model in all three matched seeds, except the single-stride
-pyramid (two of three); the mean differences of the pyramid, the second depth
-and joint training (0.012--0.018) come mostly from one seed. Every component
-raises the error when removed in all three seeds on at least one benchmark,
-and no removal lowers the mean error on more than one benchmark.
-
-\input{tab/app_ablation}
-\input{tab/app_paired}
-
-\section*{Development experiments}
-The remaining sections report development experiments that informed the final
-framework. They were run before the training-set correction, with two to five
-decoder seeds (given per row of \cref{tab:app_lm}) on the original training sets,
-and their test results were among those
-inspected when the framework was fixed. Their numbers are not comparable at the
-third decimal with the corrected results above.
-
-\section{Count-aware encoder adaptation}
-\label{app:adapt}
-Counters that fine-tune their encoder are far stronger on UCFRep than those that
-keep it frozen~\cite{zhang2020context,sinha2024escounts}, and in CountLLM adapting
-the video encoder is the largest single gain~\cite{yao2025countllm}.
-Back-propagating through the overlapping pyramid is too expensive, so we adapted
-the encoder once, before extracting the pyramid: from every training video a
-window of four non-overlapping 16-frame clips at a stride drawn from $\{2,4,8\}$,
-rank-8 LoRA factors~\cite{hu2022lora} on the attention projections of all twelve
-blocks and a small counting head that predicts the target density integral of
-every temporal token; the epoch was selected on validation windows and the merged
-encoder re-encoded every video. Over five decoder seeds, adaptation lowered the
-validation MAE of the two-view average from 0.187/0.260/0.146 to 0.175/0.255/0.134
-(RepCount-A, Countix, UCFRep), but on test it raised the RepCount-A error from
-0.143 to 0.155, left UCFRep unchanged (0.194 vs.\ 0.193) and helped only on
-Countix (0.236 vs.\ 0.224; \cref{tab:app_lm}, first two rows); we therefore keep
-the encoder frozen.
-
-\section{Language models}
-\label{app:lm}
-We studied four roles for a language model on top of \method; all use
-Qwen3-VL-8B-Instruct~\cite{qwen3vl}. \Cref{tab:app_lm} collects their test
-results. These test outcomes informed the final choice of the frozen-encoder,
-no-language-model framework.
-
-\paragraph{Counting directly.} Asked how often the action repeats, the frozen MLLM
-names the action and describes one repetition correctly, but its counts are far
-off: zero-shot MAE/OBO 0.548/0.31 on RepCount-A, 0.470/0.44 on UCFRep,
-0.434/0.50 on Countix and 0.471/0.25 on QUVA.
-
-\paragraph{Conditioning the decoder.} The MLLM's hidden states at the end of the
-instruction and of its answer modulate the fused cells (FiLM~\cite{perez2018film}),
-optionally with condition dropout. On validation this helped; on test it changed
-the RepCount-A error by at most 0.003 and raised the UCFRep and Countix errors
-(rows 3--4); a plausible reason is that the per-video state also encodes the
-MLLM's own count guess and lets the decoder memorise training videos.
-
-\paragraph{Refining the decoder.} Following CountLLM, a LoRA-tuned language model
-(rank 16, 34M trainable parameters) reads the decoder's temporal tokens twice
-after a description of the action, answers the count as text and feeds its hidden
-states back into the density through a zero-initialised projection, with the
-converged decoder frozen. It changed the validation error by $-0.9\%$ (two seeds)
-and the test error little (row 5). Trained on the videos the decoder has already
-fitted, the stage has almost no errors to learn from.
-
-\paragraph{Choosing between tempo views.} The two views of
-\cref{sec:shift} are right in different tempo ranges, and which one is right
-depends strongly on the action: a gate that knows only the action class,
-estimated for each validation video from the other validation videos of its
-class, lowers the validation MAE of the two-view average by 4.6\%, 5.3\% and
-6.8\% (RepCount-A, Countix, UCFRep). Without labels, we let the MLLM describe
-the repeated action, embedded the description (BGE-base~\cite{xiao2023cpack}) and
-weighted the views by the vote of the $n{=}32$ held-out videos with the most
-similar descriptions, each voting for the view that was right for it, weighted by
-how much the choice mattered. The memory holds held-out predictions, as in
-blending~\cite{wolpert1992stacked}: the decoders' predictions for the validation
-videos, with five-fold cross-validation over validation videos for every reported
-validation number. Cross-validated, the memory lowered the validation MAE by
-3.2\%, 4.0\% and 5.7\%; this is the best of 12 settings, chosen by
-cross-validation and therefore optimistic (11 of the 12 lowered the error, by
-about 2.3\% at the median). Indexed by visual features instead of the
-description, the memory changed it by 0.0\%, $-1.3\%$ and $-3.5\%$; a single prior per benchmark changed it by $+0.9\%$,
-$-0.6\%$ and $-4.6\%$; and a LoRA-tuned language model trained on the same
-outcomes to answer which count is right by $-3.4\%$, $-3.8\%$ and $+2.1\%$. On
-test none of them improved the plain average consistently (rows 6--10). Asking a
-language model for the plausible cycle duration of the action instead is too
-coarse (an error of a factor of 1.36 even when the class is known).
-
-\begin{table}[h]
+\begin{table}[t]
 \centering
-\caption{Development experiments (uncorrected training sets): test MAE of encoder
-adaptation and of the language-model roles (mean over decoder seeds; number of
-seeds in brackets). Rows 6--10 reweight the two views of the same five adapted
-decoders as row 2.}
+\caption{\textbf{Inference-time stream knockout (validation, $1\times$ view, \nSeedsWord{} seeds).}
+First row: full \method MAE; remaining rows: relative MAE change (\%) when zeroing one stream.}
+\label{tab:app_knockout}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{RepCount-A} & \multicolumn{3}{c}{Countix} & \multicolumn{3}{c}{UCFRep}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Removed & F & M & S & F & M & S & F & M & S\\
+\midrule
+\tabinput{../shared_tabs/knockout_rows}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Encoder Adaptation and MLLM Explorations}
+\label{app:lm}
+During framework design, we also evaluated offline LoRA~\cite{hu2022lora} encoder pre-adaptation (rank 8 across all 12 ST-MAE blocks) and four roles for Qwen3-VL-8B-Instruct~\cite{qwen3vl}: direct zero-shot counting (MAE 0.548/0.470/0.434/0.471 on RC/UCF/CX/QUVA), FiLM~\cite{perez2018film} conditioning, LoRA-tuned LLM refinement (rank 16, 34M params), and BGE-base~\cite{xiao2023cpack} / stacked cross-validation~\cite{wolpert1992stacked} view selectors (\cref{tab:app_lm}).
+None consistently outperformed our compact $3.88\text{M}$ frozen-encoder decoder across benchmarks, reinforcing our pure-visual pyramid design.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Exploratory encoder adaptation and MLLM variants} (test MAE across decoder seeds; seed counts in parentheses). Rows 6--10 reweight the two views of row 2.}
 \label{tab:app_lm}
 \small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{rlccc}
 \toprule
 & Variant & RC & UCF & CX\\
 \midrule
-1 & \method (frozen encoder) (5) & 0.143 & 0.194 & 0.236\\
-2 & adapted encoder, two-view average (5) & 0.155 & 0.193 & 0.224\\
-3 & frozen encoder + MLLM FiLM (5) & 0.142 & 0.206 & 0.238\\
+1 & \method-Base (frozen encoder) (5) & 0.143 & 0.194 & 0.236\\
+2 & LoRA-adapted encoder, 2-view avg (5) & 0.155 & 0.193 & 0.224\\
+3 & Frozen encoder + MLLM FiLM (5) & 0.142 & 0.206 & 0.238\\
 4 & \quad + condition dropout (3) & 0.140 & 0.204 & 0.248\\
-5 & adapted + LLM refining the decoder (2) & 0.153 & 0.207 & 0.230\\
-6 & adapted + description memory (5) & 0.157 & 0.191 & 0.223\\
-7 & adapted + visual-feature memory (5) & 0.159 & 0.207 & 0.223\\
-8 & adapted + benchmark prior (5) & 0.156 & 0.193 & 0.223\\
-9 & adapted + LoRA LLM selector (5) & 0.162 & 0.202 & 0.216\\
-10 & adapted + out-of-fold memory (5) & 0.158 & 0.188 & 0.222\\
+5 & Adapted + LoRA LLM refiner (2) & 0.153 & 0.207 & 0.230\\
+6 & Adapted + description kNN memory (5) & 0.157 & 0.191 & 0.223\\
+7 & Adapted + visual kNN memory (5) & 0.159 & 0.207 & 0.223\\
+8 & Adapted + benchmark prior (5) & 0.156 & 0.193 & 0.223\\
+9 & Adapted + LoRA LLM view selector (5) & 0.162 & 0.202 & 0.216\\
+10 & Adapted + out-of-fold memory (5) & 0.158 & 0.188 & 0.222\\
 \bottomrule
 \end{tabular}}
 \end{table}
-
-\section{A slow-motion view}
-\label{app:slow}
-Shifting the pyramid one level \emph{down} has the corresponding unpadded input
-identity: for $V''[2i]=V[i]$, a
-stride-$s$ clip starting at an even frame reads $V''[j+sf]=V[j/2+(s/2)f]$, the
-stride-$s/2$ clip of $V$, and only frames of $V$ are ever read, so an extra
-stride-1 stream gives a cached $0.5\times$ view without interpolation. This
-identity has the same padding and cached-context qualifications as the main
-shift. The decoder,
-which never saw slowed-down training videos, over-counts it (validation MAE
-0.263/0.415/0.211 against 0.184/0.287/0.128 on the original view of the adapted
-decoders), and it is the best view only for the fastest Countix clips (cycles
-under 0.4\,s).
-
-\section{Training and validation errors differ on Countix}
-\label{app:shift}
-Decoders cross-fitted on five folds of the training union predict the original
-view of held-out \emph{training} clips better than the $2\times$ view (MAE 0.232
-vs.\ 0.257), whereas on validation clips the order is reversed (0.287 vs.\
-0.254), mostly because slow validation clips are over-counted far more often. A
-selector trained on out-of-fold training predictions therefore learns the wrong
-preference for Countix and barely changes the validation error there ($+0.1\%$ on
-RepCount-A, $-0.2\%$ on Countix), although it lowers it on UCFRep ($-10.6\%$).

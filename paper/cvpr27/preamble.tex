@@ -2,23 +2,32 @@
 \usepackage{caption}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{bm}
 \usepackage{xspace}
 \usepackage{graphicx}
 \usepackage{xr}
 \usepackage{xcolor}
+\usepackage{colortbl}
 \usepackage{subcaption}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc}
 
-% user style: best values bold; improvements in dark red
+% Table styling: best values bold; key gains/deltas highlighted in dark crimson
 \definecolor{darkred}{HTML}{B00000}
+\definecolor{softrow}{HTML}{F3F6FA}
 \newcommand{\imp}[1]{{\color{darkred}#1}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\method}{TempoRAC\xspace}
-\newcommand{\TODO}[1]{\textbf{\color{red}[TODO: #1]}}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \newcommand{\R}{\mathbb{R}}
-% expandable input for generated table rows (LaTeX's \input breaks booktabs rules inside tabular)
+
+\newtheorem{proposition}{Proposition}
+
+% Expandable input for generated table rows (avoids booktabs rule conflicts)
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+
+% Auto-synchronized quantitative macros (updated automatically from verified eval JSONs)
+\input{../shared_tabs/metrics_macros}

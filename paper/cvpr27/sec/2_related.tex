@@ -1,61 +1,19 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Repetition counting.}
-Early approaches estimated a dominant frequency from motion signals or learned
-live counters on short periodic clips~\cite{levy2015live,runia2018realworld}.
-RepNet~\cite{dwibedi2020repnet} introduced the temporal self-similarity matrix
-(TSM) as a class-agnostic bottleneck and predicts a per-frame period length and
-periodicity. Zhang~\etal~\cite{zhang2020context} predict the lengths of the
-cycles around each frame and resample the video around them in a coarse-to-fine
-manner, and Sight\&Sound~\cite{zhang2021sight} adds audio. TransRAC~\cite{hu2022transrac}
-released RepCount, with fine-grained cycle annotations and large period
-variation, and regresses a density from multi-scale TSMs. Later methods improved
-motion features~\cite{li2024mfl}, resolution~\cite{li2023fullres}, query
-design~\cite{ma2026detrc} and dual-branch spatio-temporal
-attention~\cite{wang2026d2stx}. ESCounts~\cite{sinha2024escounts} trains a
-decoder on frozen masked-autoencoder video tokens with repetition exemplars and
-counts exemplar-free at test time. Pose-based counters exploit salient body
-poses~\cite{yao2025poserac} or period-adaptive
-self-supervision~\cite{gao2026pams}; CountLLM~\cite{yao2025countllm} leverages
-a large language model and web-scale video--text pre-training.
+\paragraph{Repetitive action counting.}
+Early counters extracted periodicities from optical flow or short-window spectral cues~\cite{levy2015live,runia2018realworld}.
+RepNet~\cite{dwibedi2020repnet} introduced the temporal self-similarity matrix (TSM) for class-agnostic period regression, Context~\cite{zhang2020context} refined windows coarse-to-fine around predicted cycles, and Sight\&Sound~\cite{zhang2021sight} fused audio cues.
+TransRAC~\cite{hu2022transrac} introduced RepCount and multi-scale TSM density regression, followed by MFL~\cite{li2024mfl}, Full-Res~\cite{li2023fullres}, dynamic queries (DeTRC~\cite{ma2026detrc}), multi-instance separation (MultiCounter~\cite{tang2024multicounter}, MultiCounter+~\cite{tang2026multicounterplus}), and dual-branch cross-attention (D$^2$-STX~\cite{wang2026d2stx}).
+ESCounts~\cite{sinha2024escounts} decoded frozen ST-MAE~\cite{feichtenhofer2022masked} tokens using exemplar supervision during training and exemplar-free inference.
+Skeleton counters (PoseRAC~\cite{yao2025poserac}, PAMS~\cite{gao2026pams}) rely on extracted body keypoints, whereas CountLLM~\cite{yao2025countllm} fine-tunes a 7B video LLM after web-scale alignment.
+\method uses pure RGB video with a frozen encoder and a compact $3.88\text{M}$-parameter whole-video decoder.
 
-\paragraph{Tempo and sampling rate.}
-Most counters fix the temporal sampling of their input: TransRAC resamples every
-video to 64 frames, ESCounts encodes clips with one frame stride (it compares
-strides 4 to 32 one at a time and finds denser sampling better).
-RepNet~\cite{dwibedi2020repnet} scans several speeds at test time and keeps the
-one with the most confident periodicity; Sight\&Sound learns to choose one
-stride per video; Zhang~\etal~\cite{zhang2020context} adapt the sampling window
-to predicted cycle lengths. All of these commit to one rate per video or per
-window. Closest to us, multi-stride collaboration~\cite{gan2023multistride}
-counts a video at several strides and combines the resulting counts. \method
-instead fuses the token streams of all strides at every moment, before any
-temporal reasoning, and uses their alignment on one frame grid to reuse cached
-coarser streams as tempo-changed views, with exact unpadded input correspondence.
+\paragraph{Multi-rate video modeling and tempo invariance.}
+Most counters enforce one sampling rate: 64-frame resampling in TransRAC, single stride in ESCounts, or 32-frame clips in CountLLM.
+Adaptive methods scan speeds at inference (RepNet), select one video stride (Sight\&Sound), resample predicted windows (Context), or average independent output counts across strides~\cite{gan2023multistride}.
+Unlike dual-backbone recognition networks such as SlowFast~\cite{feichtenhofer2019slowfast}, \method applies a \emph{single frozen transformer} across strides $\{2,4,8\}$, aligns all streams onto a shared frame grid for dense pre-decoding fusion, and shifts cached streams algebraically into an exact unpadded $2\times$ view without re-encoding or interpolation.
 
-\paragraph{Language models and counting.}
-CountLLM~\cite{yao2025countllm} is the first LLM-based counter: after semantic
-and periodicity alignment stages on web-scale video--text data it tunes a video
-LLM with LoRA to answer the count of each 32-frame clip as text, and sums the clip
-counts. General-purpose video MLLMs such as Qwen3-VL~\cite{qwen3vl} describe
-actions well but count repetitions poorly. We studied several roles for a language
-model on top of \method---conditioning the decoder on a frozen MLLM state,
-refining the decoder with a LoRA-tuned language model, and choosing between tempo
-views by the MLLM's description of the action; none improved the test results
-consistently, and we report them in the appendix.
-
-\paragraph{Training on several datasets.}
-Combining datasets with different label conventions is a recurring problem, \eg
-in object detection, where shared backbones with dataset-specific outputs make
-joint training work~\cite{zhou2022multidataset}. RAC datasets differ less in
-their label space than in what they count as one repetition and in their count
-distributions; a learned dataset token and balanced sampling let one counter
-learn from all of them (\cref{sec:joint}).
-
-\paragraph{Multi-rate video models.}
-Two-pathway models such as SlowFast~\cite{feichtenhofer2019slowfast} combine a
-low and a high frame rate with separately trained pathways and lateral
-connections. Our pyramid uses a single frozen encoder at several strides and
-aligns the streams on a common frame grid, which keeps the encoder run once per
-video and stride and makes the fusion a per-cell operation.
+\paragraph{Multi-dataset learning and multimodal LLMs.}
+Unifying benchmarks with differing label granularities benefits from shared backbones paired with lightweight dataset conditioning~\cite{zhou2022multidataset}; a zero-initialized dataset token and balanced sampling align RepCount-A, UCFRep, and Countix inside one decoder.
+Although multimodal LLMs such as Qwen3-VL~\cite{qwen3vl} describe actions well, their zero-shot counting lags; supplementary \cref{app:lm} systematically evaluates FiLM conditioning, LoRA~\cite{hu2022lora} refinement, and description-guided view selection.

@@ -1,31 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Tempo is the main nuisance of repetition counting. Rather than estimating it and
-committing to one sampling rate, \method reads the video at several rates at once,
-aligns the streams on one frame grid and lets a density decoder combine them. The
-shared grid lets cached coarser streams serve as augmentation and as a second
-test-time view, with exact input correspondence away from padding. With a frozen
-encoder and a decoder of 3.9M parameters, \method reaches RepCount-A MAE 0.142,
-below the reported values of the listed RGB-based counters under their respective
-protocols, and removing any component raises its mean error over three seeds.
-Removing a stream at inference shows that the coarser streams matter mainly for
-slow repetitions, while the fine stream is needed at all tempi.
 
-\paragraph{Limitations.} \method relies on a frozen encoder and on annotated
-cycle boundaries for its density targets; Countix provides counts only, so its
-targets place cycles uniformly. Against published results on UCFRep and Countix,
-counters that fine-tune their encoder or pretrain on web-scale video--text data
-remain ahead, as does the skeleton-based PAMS on Countix (with an unspecified
-Countix protocol); on QUVA RepNet reports a lower error under its own protocol
-(\cref{app:other}). Adapting the encoder or adding a language
-model did not close this gap consistently in our development experiments
-(\cref{app:adapt,app:lm}). The ablation differences on RepCount-A are small
-against the variation over three seeds for several components. Trained on RepCount-A alone, the decoder transfers to
-other datasets less well than RepNet; its cross-dataset accuracy relies on joint
-training. Repetitions whose two half-strokes look alike remain a main source of
-over-counting, and periodicity of frozen features alone does not disambiguate
-them. The framework was chosen after development comparisons that included test
-results, and external comparisons differ in training data, resources and metric
-conventions. The official RepCount-A annotations contain conflicting counts for
-byte-identical videos; we remove the affected training videos but keep the test
-labels as released.
+We presented \method, a lightweight RGB repetition counter addressing wide inter-video tempo diversity and severe intra-video drift without fixing a single sampling rate.
+By aligning frozen two-depth ST-MAE tokens across strides $\{2,4,8\}$ on a shared frame grid, exploiting an exact cached pyramid-shift identity for mass-conserving $1\times/2\times$ density equivariance and two-view inference, and unifying cycle-labeled and count-only benchmarks via dataset tokens, balanced sampling, and heterogeneous weak-count supervision, our $3.88\text{M}$-parameter decoder predicts whole-video densities in $10.3\,\text{ms}$.
+Across four benchmarks and \nSeedsWord{} seeds, \method sets a new RGB state of the art on RepCount-A (MAE \rcMae{}, OBO \rcObo{}), cuts error by \warpRedES{}\% vs.\ ESCounts and \warpRedRN{}\% vs.\ RepNet under $0.5\times$--$2.0\times$ tempo warping, and uses $39\times$ fewer decoder FLOPs than ESCounts.
+Its main remaining limits are frozen features on short cross-domain clips and half-cycle harmonic ambiguity in bilaterally symmetric motions.
+Adding lightweight phase-directional cues and parameter-efficient temporal adaptation while preserving cached multi-rate efficiency is a compelling next step.

@@ -329,6 +329,7 @@ def collate(batch: list[Video], rates: list[int], sigma_frac: float, kind: str, 
     out.update({
         "density": dens, "period": per, "periodic": on, "mask": mask,
         "count": torch.tensor([v.count for v in batch], dtype=torch.float32),
+        "synthetic": torch.tensor([bool(getattr(v, "synthetic", False)) for v in batch], dtype=torch.bool),
         "keys": [v.key for v in batch],
         "domain": torch.tensor([getattr(v, "domain", 0) for v in batch], dtype=torch.long),
         "desc": [getattr(v, "desc", ("", "")) for v in batch],  # (action, one repetition) from the MLLM

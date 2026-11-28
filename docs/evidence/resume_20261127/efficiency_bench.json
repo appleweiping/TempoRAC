@@ -1,0 +1,75 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "T": 900,
+  "encoder": {
+    "params_M": 86.395,
+    "gflops_per_clip": 360.97,
+    "ms_per_clip_b8": 8.616,
+    "vram_mb_b8": 883.1,
+    "T900_s4_clips": 57,
+    "T900_s4_gflops": 20575.6,
+    "T900_s4_ms": 491.1,
+    "T900_r248_clips": 199,
+    "T900_r248_gflops": 71834.0,
+    "T900_r248_ms": 1714.6,
+    "T900_r24816_clips": 214,
+    "T900_r24816_gflops": 77248.6,
+    "T900_r24816_ms": 1843.9
+  },
+  "decoders": {
+    "temporac_full_1view": {
+      "params_M": 3.879,
+      "gflops": 8.163,
+      "latency_ms": 5.199,
+      "peak_vram_mb": 95.45
+    },
+    "temporac_full_2view": {
+      "params_M": 3.879,
+      "gflops": 12.109,
+      "latency_ms": 10.295,
+      "peak_vram_mb": 105.24
+    },
+    "wo_pyramid_s4_2view": {
+      "params_M": 2.922,
+      "gflops": 6.374,
+      "latency_ms": 9.984,
+      "peak_vram_mb": 56.63
+    },
+    "wo_depth_b12_2view": {
+      "params_M": 3.284,
+      "gflops": 8.372,
+      "latency_ms": 10.16,
+      "peak_vram_mb": 64.96
+    }
+  },
+  "escounts_decoder": {
+    "params_M": 21.353,
+    "gflops_2offset": 471.839,
+    "latency_ms_2offset": 75.601,
+    "peak_vram_mb": 1365.82
+  },
+  "scaling": {
+    "T300": {
+      "gflops": 3.877,
+      "latency_ms": 7.789,
+      "peak_vram_mb": 56.31
+    },
+    "T900": {
+      "gflops": 12.109,
+      "latency_ms": 8.002,
+      "peak_vram_mb": 105.24
+    },
+    "T1800": {
+      "gflops": 25.708,
+      "latency_ms": 8.435,
+      "peak_vram_mb": 178.45
+    },
+    "T3600": {
+      "gflops": 57.597,
+      "latency_ms": 9.652,
+      "peak_vram_mb": 324.99
+    }
+  }
+}
