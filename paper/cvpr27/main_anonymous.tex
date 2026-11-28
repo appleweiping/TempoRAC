@@ -1,0 +1,37 @@
+% CVPR 2027 Double-Blind Review Submission — TempoRAC (Template: cvpr-org/author-kit CVPR2027-v1)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[review]{cvpr}
+\input{preamble}
+\externaldocument[][nocite]{supplement_anonymous}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{TempoRAC: Multi-Rate Two-Depth Token Pyramids for Tempo-Robust Repetition Counting}
+\author{Anonymous CVPR submission}
+
+\begin{document}
+\maketitle
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_method}
+\input{sec/4_experiments}
+\input{sec/4b_analysis}
+\input{sec/5_conclusion}
+
+\clearpage
+\raggedbottom
+% Mandatory CVPR 2027 LLM Usage Statement (excluded from the 8-page main body limit)
+\section*{LLM Usage Statement}
+Standard language-model assistance was used solely for code debugging and minor copy-editing for grammatical clarity. An open-weights vision-language model (Qwen3-VL-8B-Instruct) was also evaluated as an experimental baseline in the supplementary material. The authors conceived all research ideas, verified all derivations, conducted all experiments, and take full responsibility for all scientific claims, citations, and text.
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{../shared_bib/main}
+}
+\end{document}
