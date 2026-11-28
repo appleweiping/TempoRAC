@@ -1,0 +1,11 @@
+\method-Base (density MSE, $b{=}8$) & 3.88 & 5 & 0.1907 & 0.1402 & 0.2604 & 0.1971 & -- \\
+\midrule
+Batch-size control (Base, $b{=}4$) & 3.88 & 1 & 0.1879 & 0.1346 & 0.2465 & 0.1897 & 1/1 \\
+H2: Temporal velocity channel ($b{=}8$) & 4.28 & 1 & 0.1954 & 0.1322 & 0.2396 & 0.1891 & 1/1 \\
+H1: Pure weak Countix loss ($b{=}8$) & 3.88 & 1 & 0.1732 & 0.1315 & 0.2409 & 0.1819 & 1/1 \\
+H1+H2: Weak Countix + velocity ($b{=}8$) & 4.28 & 1 & 0.1597 & 0.1383 & 0.2354 & 0.1778 & 1/1 \\
+H1+H2+H3: Combined ($b{=}4$) & 4.28 & 1 & 0.1455 & 0.1478 & 0.2128 & 0.1687 & 1/1 \\
+\midrule
+H1b: Heterogeneous weak-count ($b{=}8$) & 3.88 & 5 & 0.1753 & 0.1384 & 0.2445 & 0.1860 & 4/5 \\
+H3: Mass-conserving $1{\times}/2{\times}$ equiv.\ ($b{=}8$) & 3.88 & 5 & 0.1791 & 0.1262 & 0.2519 & 0.1857 & 5/5 \\
+\rowcolor{softrow} \textbf{H1b+H3: Frozen \method\ ($b{=}8$)} & 3.88 & 5 & 0.1727 & 0.1334 & 0.2382 & \best{0.1814} & 5/5 \\

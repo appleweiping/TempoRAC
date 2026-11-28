@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \method, a lightweight RGB repetition counter addressing wide inter-video tempo diversity and severe intra-video drift without fixing a single sampling rate.
+By aligning frozen two-depth ST-MAE tokens across strides $\{2,4,8\}$ on a shared frame grid, exploiting an exact cached pyramid-shift identity for mass-conserving $1\times/2\times$ density equivariance and two-view inference, and unifying cycle-labeled and count-only benchmarks via dataset tokens, balanced sampling, and heterogeneous weak-count supervision, our $3.88\text{M}$-parameter decoder predicts whole-video densities in $10.3\,\text{ms}$.
+Across four benchmarks and \nSeedsWord{} seeds, \method sets a new RGB state of the art on RepCount-A (MAE \rcMae{}, OBO \rcObo{}), cuts error by \warpRedES{}\% vs.\ ESCounts and \warpRedRN{}\% vs.\ RepNet under $0.5\times$--$2.0\times$ tempo warping, and uses $39\times$ fewer decoder FLOPs than ESCounts.
+Its main remaining limits are frozen features on short cross-domain clips and half-cycle harmonic ambiguity in bilaterally symmetric motions.
+Adding lightweight phase-directional cues and parameter-efficient temporal adaptation while preserving cached multi-rate efficiency is a compelling next step.

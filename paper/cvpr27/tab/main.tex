@@ -1,0 +1,42 @@
+% Main comparison on RepCount-A (151 positive-count test videos for our scorer).
+% Literature numbers: docs/LITERATURE_NUMBERS_20261108.md; our row: temporac_cvpr/final_tables_ks.py.
+\begin{table}[t]
+\centering
+\caption{Comparison on RepCount-A (test).
+MAE$\downarrow$, OBO$\uparrow$. Our scorer:
+151 positive-count videos, rounded counts, MAE denominator $c_i+0.1$.
+Unmarked external rows are literature-reported, including third-party
+reproductions; their protocols and training data differ.
+Input: V = RGB video,
+P = pose, F = optical flow, L = large language model with web-scale video--text pretraining.
+$\ddagger$: official released checkpoint evaluated by us with our protocol.
+$\S$: trained on an 8-class, 487-video subset. $\P$: skeleton-only and self-supervised.
+\method: mean$\pm$std over three seeds of one jointly trained model per seed (two-view average).
+Lowest listed RGB-based MAE and highest listed RGB-based OBO in bold.
+The two ESCounts rows represent one framework.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllcc}
+\toprule
+Method & Venue & Input & MAE & OBO\\
+\midrule
+RepNet~\cite{dwibedi2020repnet} & CVPR'20 & V & 0.995 & 0.013\\
+Context~\cite{zhang2020context} & CVPR'20 & V & 0.879 & 0.155\\
+TransRAC~\cite{hu2022transrac} & CVPR'22 & V & 0.443 & 0.291\\
+Full-Res~\cite{li2023fullres} & arXiv'23 & V & 0.410 & 0.327\\
+MFL~\cite{li2024mfl} & WACV'24 & V+F & 0.384 & 0.386\\
+DeTRC~\cite{ma2026detrc} & IJCV'26 & V & 0.262 & 0.543\\
+D$^2$-STX~\cite{wang2026d2stx} & CVPR'26 F & V+P & 0.255 & 0.500\\
+ESCounts~\cite{sinha2024escounts} & ACCV'24 & V & 0.213 & 0.563\\
+ESCounts$^\ddagger$ & ACCV'24 & V & 0.215 & 0.556\\
+CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & 0.162 & 0.639\\
+\midrule
+PoseRAC~\cite{yao2025poserac}$^\S$ & ICONIP'24 & P & 0.236 & 0.560\\
+PAMS~\cite{gao2026pams}$^\P$ & CVPR'26 F & P & 0.129 & 0.842\\
+\midrule
+\method (ours) & & V & \tabinput{tab/main_row}\\
+\bottomrule
+\end{tabular}}
+\end{table}

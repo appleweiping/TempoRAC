@@ -1,0 +1,43 @@
+\section{Introduction}
+\label{sec:intro}
+
+Counting repetitive actions in video---such as push-ups in home fitness, joint exercises in clinical rehabilitation, gymnastics routines, or cyclical industrial operations---is a core problem in fine-grained temporal video understanding~\cite{levy2015live,runia2018realworld,dwibedi2020repnet}.
+Unlike action recognition, where semantic appearance often suffices, repetitive action counting (RAC) is dominated by \emph{tempo}.
+On RepCount-A~\cite{hu2022transrac}, per-video median cycle durations span from $0.73\,\text{s}$ to $4.87\,\text{s}$ (5th--95th percentile, a $6.6\times$ spread), and in $20.4\%$ of videos the intra-video cycle duration varies with a coefficient of variation (CV) above $25\%$ as subjects accelerate, fatigue, or pause mid-set (\cref{fig:intro}a).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../shared_figs/fig_intro.pdf}
+\vspace{-1.4em}
+\caption{\textbf{Tempo heterogeneity and non-stationary drift in RAC.}
+(a)~RepCount-A cycle durations span $6.6\times$ across videos with frequent intra-video drift ($\text{CV}>25\%$ in $20.4\%$ of videos); no single stride covers all tempi, whereas strides $\{2,4,8\}$ span $1.1$--$4.3\,\text{s}$ clips simultaneously.
+(b)~Under count-preserving $0.5\times$--$2.0\times$ piecewise tempo warping on RepCount-A test, single-rate counters degrade sharply, whereas \method preserves low error.}
+\label{fig:intro}
+\vspace{-0.8em}
+\end{figure}
+
+Existing RAC methods follow two main paradigms.
+Self-similarity methods such as RepNet~\cite{dwibedi2020repnet}, TransRAC~\cite{hu2022transrac}, and MFL~\cite{li2024mfl} extract temporal self-similarity matrices (TSMs) to localize periodic structures, while recent architectures introduce dynamic queries (DeTRC~\cite{ma2026detrc}), dual-branch spatio-temporal cross-attention (D$^2$-STX~\cite{wang2026d2stx}), frozen video-transformer density decoding (ESCounts~\cite{sinha2024escounts}), pose-based periodicity (PoseRAC~\cite{yao2025poserac}, PAMS~\cite{gao2026pams}), or video large language models (CountLLM~\cite{yao2025countllm}).
+
+Despite steady progress, current RGB counters face three core challenges:
+\textbf{(1)~Single-rate temporal bottleneck.}
+Most architectures commit to a fixed temporal sampling budget---TransRAC resamples every video to 64 frames, ESCounts encodes one fixed stride, and CountLLM queries 32-frame windows.
+A fine stride resolves fast cycles but fragments slow ones, whereas a coarse stride spans slow cycles but aliases fast motion; under non-stationary speed drift (\cref{fig:intro}b), single-rate decoders deteriorate sharply.
+\textbf{(2)~Unreliable explicit tempo routing.}
+Selecting a stride per video or window presupposes accurate local tempo estimation, yet period estimators on frozen video features match ground-truth cycle lengths within $1.5\times$ on fewer than half of real videos (\cref{sec:analysis}), causing explicit stride routers to misallocate streams.
+\textbf{(3)~Cross-dataset heterogeneity and label mismatch.}
+Public RAC benchmarks are small, differ markedly in clip length, and mix cycle-timestamped datasets (RepCount-A, UCFRep) with count-only clips (Countix); naive pooling biases long-video counts downward and forces cell-wise MSE to fit fabricated uniform peaks on Countix.
+
+To overcome these limitations, we introduce \textbf{\method}, which reads every video at multiple tempi simultaneously instead of committing to one rate.
+First, a \emph{multi-rate, two-depth token pyramid} runs one frozen ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} once per video at strides $\{2,4,8\}$ and blocks $\{8,12\}$, densely averaging overlapping clips onto a shared frame grid for per-cell fusion.
+Second, exploiting stride-proportional hops, an exact algebraic \emph{pyramid-shift identity} reuses cached coarser streams $\{\mathbf{X}^{(4)},\mathbf{X}^{(8)},\mathbf{X}^{(16)}\}$ as a $2\times$ tempo-accelerated view with exact unpadded input equivalence---providing zero-re-encoding training augmentation, paired mass-conserving $1\times/2\times$ density equivariance supervision, and two-view inference without feature interpolation.
+Third, a $3.88\text{M}$-parameter whole-video decoder couples spatial attention pooling, learned dataset tokens, balanced sampling, and heterogeneous weak-count supervision to jointly learn across RepCount-A, UCFRep, and Countix, decoding whole videos in $10.3\,\text{ms}$.
+
+Our contributions are:
+\begin{itemize}
+  \setlength\itemsep{0pt}
+  \setlength\parskip{0pt}
+  \item \textbf{Multi-rate, two-depth token pyramid:} Dense grid-aligned encoding across strides $\{2,4,8\}$ and depths $\{8,12\}$ of a single frozen encoder fuses fast motion and slow context per cell without brittle tempo routing.
+  \item \textbf{Cached pyramid shift with mass-conserving equivariance:} Reusing cached coarser streams yields an exact unpadded $2\times$ tempo view that powers both zero-overhead $1\times/2\times$ density contraction equivariance and complementary two-view inference.
+  \item \textbf{Heterogeneous lightweight decoding and benchmarks:} Coupled with weak-count supervision for count-only videos, our $3.88\text{M}$ decoder reaches state-of-the-art RGB RepCount-A accuracy (MAE \rcMae{}, OBO \rcObo{}, \nSeedsWord{} seeds), cuts tempo-warp error by \warpRedES{}\% vs.\ ESCounts and \warpRedRN{}\% vs.\ RepNet at $39\times$ fewer decoder FLOPs, and leads a unified four-benchmark suite.
+\end{itemize}

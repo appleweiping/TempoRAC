@@ -270,3 +270,178 @@
 | 2026-08-16 04:51 | /experiment-plan | MANIFEST.sha256 | implementation | Refreshed per-file checksums for MANIFEST.md and the repaired timestamped/fixed plan and tracker; the checksum file intentionally does not self-hash |
 | 2026-08-16 09:05 | /research-refine | refine-logs/temporac/TEMPORAC_CONTRACT_AMENDMENT_004_OPERATOR_MANIFEST_SCHEMA.md | implementation | Proposed serialization-only operator-manifest amendment freezing the 10,368-row JSON/array/runtime/candidate-receipt contract without P2, S0, launch, data, training, Git, or claim authority; SHA-256 `4d2d0c88c5bec31c725b856a6ba20bd21dc68410d493fd8fb0d2130d5822f58c` |
 | 2026-08-16 09:05 | /research-refine | refine-logs/temporac/TEMPORAC_CONTRACT_AMENDMENT_004_OPERATOR_MANIFEST_SCHEMA.json | implementation | Structured companion for the proposed operator-manifest serialization amendment; all live input bindings verified and status remains `PROPOSED_PENDING_FRESH_REVIEW`; SHA-256 `bc3391d0d282c896e305bd20bba96640da7f633f31e6ecc47ee866d7a6464637` |
+
+| 2026-11-04 08:32 UTC | /aris-project-install | ARIS_LOCK.md | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `b178200bbcd503dc0f7bb63a68c66597aae387d2b6022791c7c191014227dc02` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/ARIS_LOCK_PRE_CVPR.md | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `ea339ade3e314d4bf42c4bed07034a8228be19ade018ccf3a5e5d241df427be7` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/WORKFLOW.md | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `423b9762c17acfde060e504e8c1d2be7a97c48a426b69d6aa87ea0c4b1d572c9` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/reviewer-policy.json | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `4d29c05771c6fe3d47cc2fa1b626ead3c1f9d86012af55f768a1a84656aecc2b` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/READ_RECEIPT.md | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `718fb7a389ae4a414eb85f161d5acf95843e57fe76653e8a710d57313cc6449c` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/READ_RECEIPT.json | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `f7e625fcf08d1144876ee337c8931e17b265109bfa52c0c4ea831f92424d9bfe` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/INSTALL_VERIFICATION.json | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `116ab9181cacbb09cdb53a2934983af1812fcadd3a34614a1fefb7be110a1823` |
+| 2026-11-04 08:32 UTC | /aris-project-install | docs/aris/ROUTE_VERIFICATION.json | implementation | Workflow-only CVPR continuation setup; not a scientific result, experiment, reviewer verdict, or server deployment; SHA-256 `8bdc62ea7fa0081344ed3fa3479c49e58c99e9ab264abda0673f59bb3ef63735` |
+| 2026-11-04 | /research-pipeline | docs/CVPR_RESUME_20261104.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | docs/LITERATURE_DELTA_20261104.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | docs/PROJECT_INVENTORY_20261104.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | docs/SCIENTIFIC_RECOVERY_REVIEW_20261104.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | docs/RECOVERY_CODE_REVIEW_20261104.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | docs/TEMPORAC_TIMEBASE_AUDIT.md | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | src/pams/temporac/timebase_audit.py | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_timebase_audit.py | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | .aris/reviewer.json | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | CVPR continuation intake and CPU audit; no formal experiment result |
+| 2026-11-04 | /research-pipeline | README.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/PROTOCOL_AUDIT_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/MANUSCRIPT_RECONCILIATION_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/LITERATURE_REVIEW_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/NOVELTY_REVIEW_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/SPLIT_PROTOCOL_RECOVERY_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/MEDIA_AUDIT_REVIEW_20261104.json | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/literature/evidence_20261104.json | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | scripts/audit_temporac_media.py | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+| 2026-11-04 | /research-pipeline | docs/CVPR_RESUME_20261104.md | implementation | Literature, protocol, provenance and full-media preparation checkpoint; no new model performance claim |
+
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.iterations.jsonl | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/DECODE_AUDIT_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/SOURCE_INVENTORY_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/INPUT_AUDIT_REVIEW_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/INPUT_AUDIT_REVIEW_20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_POSE_CONTRACT_20261104.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/aris/READ_RECEIPT_EXTENSION_20261104_0328.md | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/media_integrity_20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/source_identity_20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/duplicate_annotations_20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/decode_progress_20261104.json | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | scripts/audit_temporac_decode.py | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | scripts/audit_temporac_sources.py | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_decode_audit.py | implementation | Completed byte/source provenance; full decode running; no model result |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_source_inventory.py | implementation | Completed byte/source provenance; full decode running; no model result |
+
+| 2026-11-04 | /research-pipeline | scripts/build_temporac_native_pose_cache.py | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_pose_cache.py | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_POSE_CACHE_20261104.md | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_POSE_REVIEW_20261104.md | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/native_projection_20261104.json | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/METRIC_CONTRACT_20261104.md | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/evidence/metric_sources_20261104.json | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Full native bbox projection; reviewed extraction implementation; no model result |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/multirep_metric_contract_v1.py | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_multirep_metric_contract_v1.py | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/MULTIREP_METRIC_REFERENCE_20261104.md | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/MULTIREP_METRIC_REVIEW_20261104.md | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/evidence/native_launch_20261104.json | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_POSE_CONTRACT_20261104.md | implementation | Reviewed CPU metric reference and full977 native generation launch; no performance claim |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_bridge_v1.py | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_time_cue_v1.py | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | scripts/build_temporac_native_learner_bridge.py | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_bridge_v1.py | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_time_cue_v1.py | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_LEARNER_BRIDGE_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_LEARNER_BRIDGE_CONTRACT_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_LEARNER_BRIDGE_REVIEW_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_LF1_CONTRACT_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_CLOCK_OVERLAY_DECISION_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/aris/NT1_LF1_READ_RECEIPT_20261104.json | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/LITERATURE_AVAILABILITY_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/literature/READ_RECEIPT_EXTENSION_20261104.json | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/evidence/runtime_snapshot_20261104_1102.json | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/evidence/nb1_engineering_review_20261104.json | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | CheckedNB1;target/loss/clock contracts;fulljobsrunning, no performance claim |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_target_nt1.py | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | src/pams/temporac/objective_lf1.py | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | scripts/build_temporac_native_targets.py | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_target_nt1.py | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_objective_lf1.py | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_LF1_20261104.md | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_LF1_REVIEW_20261104.md | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_LF1_REVIEW_20261104.json | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/evidence/nt1_lf1_executor_cpu_20261104.txt | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/evidence/nt1_lf1_cpu_integration_20261104.json | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | CheckedNT1/LF1CPUinterfaces;fulltargetqualityandtrainingpending |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_clock_overlay_v1.py | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | scripts/build_temporac_native_clock_overlay.py | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | scripts/build_temporac_qualified_native_bridge.py | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_clock_overlay_v1.py | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_CLOCK_OVERLAY_20261104.md | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_CLOCK_OVERLAY_REVIEW_20261104.md | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | docs/evidence/clock_overlay_review_20261104.json | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Checkedimmutableclockoverlayandqualifiedbuilder;fullpopulationpending |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_target_diagnostics_v1.py | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | scripts/evaluate_temporac_native_targets.py | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_target_diagnostics_v1.py | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_DIAGNOSTICS_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TARGET_DIAGNOSTICS_REVIEW_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TRAINING_CONTRACT_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/aris/NATIVE_TRAINING_CONTRACT_R1_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/evidence/target_diagnostics_review_20261104.json | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | Checkedisolateddiagnostics;NTR1R2design;realdataqualityandtrainingpending |
+
+| 2026-11-04 | /monitor-experiment | docs/FULL_DECODE_COMPLETION_20261104.md | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+| 2026-11-04 | /monitor-experiment | docs/evidence/full_decode_completion_20261104.json | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+| 2026-11-04 | /monitor-experiment | docs/NATIVE_TRAINING_CONTRACT_20261104.md | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+| 2026-11-04 | /monitor-experiment | .aris/runs/temporac-cvpr-20261104.json | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+| 2026-11-04 | /monitor-experiment | docs/EXECUTION_STATUS_20261104.md | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+| 2026-11-04 | /monitor-experiment | docs/DATA_READINESS_20261104.md | data-runtime | Full977decode complete; raw pose and full scientific experiments pending |
+
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_training_runtime_v1.py | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | src/pams/temporac/native_x0_adapter_v1.py | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | scripts/train_temporac_native_response.py | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_training_runtime_v1.py | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | tests/temporac/test_native_x0_adapter_v1.py | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TRAINING_RUNTIME_20261104.md | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | docs/NATIVE_TRAINING_RUNTIME_REVIEW_20261104.md | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | docs/evidence/native_training_runtime_review_20261104.json | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | CheckedNTR1runtime afterfour bounded fixes;fullinput/diagnosis/actualtraining pending |
+| 2026-11-04 | /run-experiment | docs/FULL_NATIVE_PRODUCTION_RUNBOOK_20261104.md | preparation | Exactfullnativecommands; rootidentifiedrepo-path defect corrected; no build executed |
+
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | src/pams/temporac/native_target_diagnostics_v1.py | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | tests/temporac/test_native_target_diagnostics_v1.py | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/NATIVE_DIAGNOSTIC_SUPPORT_FIX_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/DIAGNOSTIC_ENDPOINT_FREEZE_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/aris/DIAGNOSTIC_ENDPOINT_READ_RECEIPT_20261104.json | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/NATIVE_DIAGNOSTIC_SUPPORT_REVIEW_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/evidence/diagnostic_support_correction_20261104.json | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/FULL_NATIVE_PRODUCTION_RUNBOOK_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | .aris/runs/temporac-cvpr-20261104.json | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/EXECUTION_STATUS_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T12:56:56.256903+00:00 | /research-pipeline | docs/DATA_READINESS_20261104.md | implementation | DDF1 descriptive freeze and bounded fractional-support correction;fullproduction/results pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | .aris/runs/temporac-cvpr-20261104.json | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | configs/temporac_ntr1_count_policy_20261104.json | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/DATA_READINESS_20261104.md | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/EXECUTION_STATUS_20261104.md | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/FULL_NATIVE_CHECKPOINT_20261104.md | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/aris/FULL_CHECKPOINT_READ_RECEIPT_20261104.json | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/evidence/full_native_production_20261104.json | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | docs/evidence/ntr1_prediction_score_20261104.json | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | orchestration/run_sequence.py | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | scripts/score_temporac_native_predictions.py | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | src/pams/temporac/native_prediction_score_v1.py | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | tests/test_first_pair_gate.py | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T19:43:57.023031+00:00 | /research-implement-feature | tests/test_native_prediction_score_v1.py | checkpoint | Full production metadata and unchanged checked scoring integration; actual diagnostic/continuation/sync pending |
+| 2026-11-04T20:09:52.473828+00:00 | /result-to-claim | docs/evidence/full_native_production_20261104.json | checkpoint | Actual full977/2364 diagnosis complete; negative full/conditional/unit evidence preserved; one provisional continue_full_method_test decision |
+| 2026-11-04T20:46:11.630211+00:00 | /research-implement-feature | src/pams/temporac/native_training_runtime_v1.py; tests/test_plan_json_scalar.py; docs/evidence/ntr1_plan_json_scalar_fix_20261104.json | bounded-fix | Actual full-plan NumPy integer JSON failure retained; one-line Python int conversion; 3 artificial regressions exit0 |

@@ -1,0 +1,361 @@
+{
+  "run_id": "temporac-cvpr-20261104",
+  "executor_model": "gpt-6 (root host; exact variant not exposed)",
+  "executor_family": "openai",
+  "policy": {
+    "provisional_advances": true
+  },
+  "created": "2026-11-04T08:31:56Z",
+  "updated": "2026-11-04T14:09:52.473828-06:00",
+  "gates": {},
+  "phases": [
+    {
+      "phase": "intake",
+      "status": "provisional",
+      "artifact": "docs/CVPR_RESUME_20261104.md",
+      "verdict_id": "native-recovery-code-review-20261104",
+      "reviewer": "gpt-6-astra",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T08:38:59Z"
+    },
+    {
+      "phase": "literature-novelty",
+      "status": "provisional",
+      "artifact": "docs/NOVELTY_REVIEW_20261104.md",
+      "verdict_id": "native-novelty-review-20261104",
+      "reviewer": "gpt-6-astra",
+      "reviewer_family": "openai",
+      "review_independence": "same-family",
+      "acceptance_status": "provisional",
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T08:53:54Z"
+    },
+    {
+      "phase": "data-runtime",
+      "status": "running",
+      "artifact": "docs/EXECUTION_STATUS_20261104.md",
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T05:10:11.543368-06:00"
+    },
+    {
+      "phase": "experiments",
+      "status": "pending",
+      "artifact": null,
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T08:31:56Z"
+    },
+    {
+      "phase": "review",
+      "status": "pending",
+      "artifact": null,
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T08:31:56Z"
+    },
+    {
+      "phase": "paper",
+      "status": "pending",
+      "artifact": null,
+      "verdict_id": null,
+      "reviewer": null,
+      "reviewer_family": null,
+      "review_independence": null,
+      "acceptance_status": null,
+      "executor_model": "gpt-6 (root host; exact variant not exposed)",
+      "executor_family": "openai",
+      "updated": "2026-11-04T08:31:56Z"
+    }
+  ],
+  "delegation_policy": {
+    "routine": "gpt-6.1-sol",
+    "scientific_design": "gpt-6-astra",
+    "review_assurance": "same-family provisional"
+  },
+  "server": {
+    "environment": "4x RTX 4090; all GPUs occupied at initial inventory",
+    "ssh_authentication": "verified",
+    "credentials_in_repository": false,
+    "priority_policy": "TempoRAC and STaR-Body both high priority; separate jobs/data/GPU; no STaR interruption",
+    "deployment": "source972 prior common; new full-production/checkpoint manifests three-way verification pending"
+  },
+  "scheduler": {
+    "automation_id": "temporac-cvpr",
+    "state": "CANCELLED_BY_USER_20261105_DO_NOT_RESTART",
+    "interval_minutes": 30,
+    "state_at_original_snapshot": "ACTIVE"
+  },
+  "data_readiness": {
+    "candidate_split_counts": {
+      "train": 794,
+      "val": 183,
+      "test": 180
+    },
+    "release_identity_verified": false,
+    "source_disjointness_verified": false,
+    "media_integrity": "complete_977_zero_failures_four_train_duplicates",
+    "test_labels_read": false,
+    "source_name_proxy_overlap": {
+      "train_val": 0,
+      "train_test": 36,
+      "val_test": 42
+    },
+    "source_disjoint_test_candidate_count": 78,
+    "source_disjoint_test_candidate_verified": false,
+    "canonical_source_bytes": "complete_906_files_301_byte_ids",
+    "full_decode": "complete977_695625frames_zero_findings_archived_restored",
+    "source_disjoint_test_candidate_components": 9,
+    "train_label_conflicts": "four exact media pairs; count/period 58 versus48; preserved",
+    "native_pose": "full raw/overlay/NB1/NT1 and isolated977/2364diagnostic complete; once continuation permits frozen full development test provisionally; quality unaccepted"
+  },
+  "open_obligations": [
+    "MultiCounter+/TWCRAC primary fulltexts remain unavailable after bounded retrieval;3/5full2partial, no repeated blocked requests without new source",
+    "Confirm recording/synthesis identity and historical exposure for independent/official claims; preserveA180/B78candidate9components",
+    "Reconcile September PDF numerical tables with original raw run evidence",
+    "Full raw/overlay/NB1/NT1 and isolated diagnosis done; continue frozen full NTR1 test through actual legal_lf1 plan/lease and first-pair scoring gates",
+    "LF1/NTR1 code and DDF1 descriptive policy checked;freeze actual full source sampler/population/workload/three seeds/budget/selection/live lease after full diagnosis",
+    "Preserve four exact-video train58/48 count/period conflicts and all raw negative results",
+    "Six datasets/seven frameworks,SOTA,three component contributions,observation/hyperparameters/efficiency and final paper remain unmet"
+  ],
+  "data_runtime_substeps": {
+    "composite_sha": {
+      "status": "done",
+      "artifact": "docs/evidence/media_integrity_20261104.json"
+    },
+    "source_sha_graph": {
+      "status": "done",
+      "artifact": "docs/evidence/source_identity_20261104.json",
+      "scientific_independence": "not established"
+    },
+    "decode": {
+      "status": "done",
+      "artifact": "docs/FULL_DECODE_COMPLETION_20261104.md",
+      "pid": 1543699,
+      "pid_status": "original job complete;do not rerun"
+    },
+    "technical_review": {
+      "status": "provisional",
+      "artifact": "docs/INPUT_AUDIT_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "same_family": true,
+      "verdict": "no remaining concrete engineering blocker"
+    },
+    "native_input_design": {
+      "status": "provisional",
+      "artifact": "docs/NATIVE_POSE_CONTRACT_20261104.md",
+      "requested_reviewer": "gpt-6-astra",
+      "requested_reasoning": "xhigh",
+      "same_family": true
+    },
+    "native_input_implementation": {
+      "status": "done",
+      "artifact": "docs/NATIVE_POSE_CACHE_20261104.md",
+      "review": "same-family provisional;12 CPU tests,2 resume defects fixed/rechecked"
+    },
+    "formal_training_inputs": {
+      "status": "pending",
+      "reason": "once continuation done; new-artifact three-way sync and exact NTR1 legal_lf1 plan/live lease pending"
+    },
+    "native_projection": {
+      "status": "done",
+      "artifact": "docs/evidence/native_projection_20261104.json",
+      "videos": 977,
+      "persons": 2364
+    },
+    "native_raw_extraction": {
+      "status": "done",
+      "artifact": "docs/evidence/full_native_production_20261104.json",
+      "wrapper_pid": 1567147,
+      "child_pid": 1567156,
+      "launch_commit": "832658815c7baed2ddf2f71d751ad1ab7f607f63",
+      "first_artifact": "complete216frames2persons,notfullcache",
+      "do_not_repeat": true
+    },
+    "metric_contract": {
+      "status": "provisional",
+      "artifact": "docs/METRIC_CONTRACT_20261104.md",
+      "requested_model": "gpt-6-astra",
+      "backend_attested": false,
+      "official_count_freeze": "pending"
+    },
+    "metric_reference": {
+      "status": "provisional",
+      "artifact": "docs/MULTIREP_METRIC_REFERENCE_20261104.md",
+      "review": "docs/MULTIREP_METRIC_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "backend_attested": false,
+      "cpu_tests": 27,
+      "official_main_freeze": "pending"
+    },
+    "learner_bridge_design": {
+      "status": "provisional",
+      "requested_model": "gpt-6-astra",
+      "artifact": "docs/NATIVE_LEARNER_BRIDGE_CONTRACT_20261104.md",
+      "sha256": "f0622e664ed6ed53f123cfc7f7151a71f04b2d15f347e84114e548ddbaa9487a"
+    },
+    "learner_bridge_implementation": {
+      "status": "provisional",
+      "artifact": "docs/NATIVE_LEARNER_BRIDGE_20261104.md",
+      "review": "docs/NATIVE_LEARNER_BRIDGE_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "backend_attested": false,
+      "initial_tests": 75,
+      "final_independent_impacted_tests": 30,
+      "full_build": "done full2364;1812complete/548partial/4unusable retained"
+    },
+    "native_target_loss_design": {
+      "status": "provisional",
+      "artifact": "docs/NATIVE_TARGET_LF1_CONTRACT_20261104.md",
+      "requested_model": "gpt-6-astra",
+      "backend_attested": false,
+      "implementation": "checked_same_family_provisional;fullbuild_qualitypending",
+      "quality_diagnosis": "complete descriptive diagnostic; target quality not accepted"
+    },
+    "clock_overlay": {
+      "status": "provisional",
+      "design_status": "same-family provisional",
+      "artifact": "docs/NATIVE_CLOCK_OVERLAY_DECISION_20261104.md",
+      "reason": "late decode clocks absent from launch snapshot; raw remains immutable",
+      "full_build_order": "complete raw+decode -> freeze977 overlay -> full NB1 build2364 -> NT1 and isolated diagnosis",
+      "implementation": "checkedfivefiles",
+      "implementation_artifact": "docs/NATIVE_CLOCK_OVERLAY_20261104.md",
+      "review": "docs/NATIVE_CLOCK_OVERLAY_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "backend_attested": false,
+      "independent_impacted_tests": 61,
+      "production": "done full977;751attached/226raw-retained/0rejected"
+    },
+    "literature_availability": {
+      "status": "done",
+      "artifact": "docs/LITERATURE_AVAILABILITY_20261104.md",
+      "coverage": "3of5 full;MultiCounter+ andTWCRAC remain partial",
+      "novelty_acceptance": "not established"
+    },
+    "native_target_loss_implementation": {
+      "status": "provisional",
+      "artifact": "docs/NATIVE_TARGET_LF1_20261104.md",
+      "review": "docs/NATIVE_TARGET_LF1_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "backend_attested": false,
+      "cpu_tests": 18,
+      "independent_cpu_seconds": 24.73,
+      "policy": "hybrid unavailable;no geometry teacher execution",
+      "loss": "one class-balanced BCE criterion applied tothree branches+fused;two oldmargins deleted",
+      "full_build_and_quality": "full2364 build and diagnostic done; quality not accepted"
+    },
+    "target_quality_diagnostics": {
+      "status": "done",
+      "artifact": "docs/evidence/full_native_production_20261104.json",
+      "review": "docs/NATIVE_TARGET_DIAGNOSTICS_REVIEW_20261104.md",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "backend_attested": false,
+      "final_independent_cpu_tests": 38,
+      "real_natural_gt_read": true,
+      "full_evaluation": "completed isolated full794train/183dev; no quality acceptance"
+    },
+    "native_training_runtime": {
+      "status": "provisional",
+      "contract": "docs/NATIVE_TRAINING_CONTRACT_20261104.md",
+      "requested_designer": "gpt-6-astra",
+      "backend_attested": false,
+      "contract_sha256": "47d739d3e7d8922fdeb70169d9013e9d4d8f429d675900462d5fc3927d3e3078",
+      "code": "six new files checked in original fresh reviewer session after bounded corrections",
+      "actual_training": "not started",
+      "resource_r2": "process6GiB/free8GiB planned ceiling, actual lease+maxN pending; no whole-GPU-idle requirement",
+      "contract_revision": "R2a",
+      "original_findings": 4,
+      "artifact": "docs/NATIVE_TRAINING_RUNTIME_20261104.md",
+      "review": "docs/NATIVE_TRAINING_RUNTIME_REVIEW_20261104.md",
+      "evidence": "docs/evidence/native_training_runtime_review_20261104.json",
+      "requested_executor": "gpt-6.1-sol",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_review_reasoning": "xhigh",
+      "final_cpu_tests": 26,
+      "remaining_concrete_blockers": 0,
+      "full_plan_workload_lease": "pending complete raw/qualified targets/diagnostics"
+    },
+    "full_decode": {
+      "status": "done",
+      "artifact": "docs/FULL_DECODE_COMPLETION_20261104.md",
+      "evidence": "docs/evidence/full_decode_completion_20261104.json",
+      "videos": 977,
+      "frames": 695625,
+      "row_findings": 0,
+      "closure_issues": 0,
+      "raw_archive_sha256": "da485e71553e816bdfec950208f4f6846391260f87850cb5c0baa5ea621f5769",
+      "assurance": "same-family provisional; deterministic job completion only",
+      "do_not_repeat": true
+    },
+    "diagnostic_endpoint_policy": {
+      "status": "provisional",
+      "artifact": "docs/DIAGNOSTIC_ENDPOINT_FREEZE_20261104.md",
+      "contract_sha256": "9cd0a7add1c82ce134184d80b4ade3094974a1f7197f908f645f4ad896137ed8",
+      "requested_model": "gpt-6-astra",
+      "requested_effort": "xhigh",
+      "backend_attested": false,
+      "policy": "e_minus_s_v1/count/period/bootstrap0",
+      "natural_gt_read": false,
+      "official_certification": "not established"
+    },
+    "diagnostic_support_correction": {
+      "status": "provisional",
+      "artifact": "docs/NATIVE_DIAGNOSTIC_SUPPORT_FIX_20261104.md",
+      "review": "docs/NATIVE_DIAGNOSTIC_SUPPORT_REVIEW_20261104.md",
+      "source_sha256": "b15d323111d3f65c589364884e63760f802031b1a1dd57a9ddbca3fc65023045",
+      "requested_reviewer": "gpt-6.1-sol",
+      "requested_effort": "xhigh",
+      "backend_attested": false,
+      "independent_cpu_tests": 53,
+      "remaining_concrete_blockers": 0,
+      "full_diagnosis": "complete under original source972; all2364rows retained"
+    },
+    "prediction_score_integration": {
+      "status": "provisional",
+      "artifact": "docs/evidence/ntr1_prediction_score_20261104.json",
+      "actual_scoring": false,
+      "new_tests": false
+    },
+    "full_native_production": {
+      "status": "done",
+      "artifact": "docs/evidence/full_native_production_20261104.json",
+      "scientific_acceptance": "not established"
+    },
+    "once_full_target_continuation": {
+      "status": "provisional",
+      "decision": "continue_full_method_test",
+      "artifact": "docs/evidence/full_native_production_20261104.json",
+      "exact_runtime_eligibility": "pending_NTR1_plan",
+      "review_independence": "same-family",
+      "backend_attested": false
+    }
+  },
+  "current_checkpoint_artifact": "docs/FULL_NATIVE_CHECKPOINT_20261104.md",
+  "historical_snapshot": true,
+  "superseded_current_state": "docs/CVPR_RESUME_20261112.md and E:/ICASSP_TempoRAC/aris-work/current_status.json continuation_20261112"
+}

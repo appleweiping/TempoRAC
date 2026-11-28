@@ -1,8 +1,33 @@
-# TempoRAC: Identity-Indexed Local Tempo Routing for Multi-Person Repetitive Action Counting
+# TempoRAC: Multi-Rate Two-Depth Token Pyramids for Tempo-Robust Repetition Counting
 
-This repository was formerly named `pams-rac-reproduction`. The Python
-distribution and import package keep their original names
-(`pams-rac-reproduction`, `pams`), as does the console script `pams`.
+![TempoRAC Framework](paper/shared_figs/fig_framework.png)
+
+> **2027 Top-Conference Release (`temporac_cvpr/` & `paper/{cvpr27,iccv27,acmmm27}/`):**
+> Complete 5-seed RGB repetition counting framework built on a frozen ST-MAE ViT-B/16 multi-rate two-depth token pyramid (`s ∈ {2,4,8}`, blocks 8 & 12), algebraic cached `2×` pyramid shift, heterogeneous weak-count supervision (`H1b`), and mass-conserving `1×/2×` density equivariance (`H3`) — **3.88M trainable parameters, 12.11 decoder GFLOPs, 10.3 ms latency, 105.2 MB peak VRAM** at `T=900` frames (`39×` fewer decoder FLOPs than ESCounts, `>1,800×` smaller than 7B CountLLM).
+
+### Headline 5-Seed Results (Two-View Average, Held-Out Test Splits)
+
+| Benchmark | Metric | ESCounts (21.35M) | CountLLM (7B) | PAMS (Pose) | **TempoRAC (Ours, 3.88M RGB)** |
+|---|---|---:|---:|---:|---:|
+| **RepCount-A** | MAE↓ / OBO↑ | `0.213 / 0.563` | `0.162 / 0.639` | `0.129 / 0.842` | **`0.127 ± 0.007 / 0.758 ± 0.031`** (`c_i`-norm `0.131`) |
+| **UCFRep** (331/90 dev) | MAE↓ / OBO↑ | `0.216 / 0.704` | `0.116 / 0.839` | `0.208 / 0.686` | **`0.187 ± 0.012 / 0.726 ± 0.028`** (`1×`: `0.180 / 0.779`) |
+| **UCFRep** (421 refit) | MAE↓ / OBO↑ | `0.216 / 0.704` | `0.116 / 0.839` | `0.208 / 0.686` | **`0.189 ± 0.014 / 0.737 ± 0.025`** |
+| **Countix** | MAE↓ / OBO↑ | `0.276 / 0.673` | `0.215 / 0.801` | `0.098 / 0.879` | **`0.231 ± 0.020 / 0.676 ± 0.041`** |
+| **QUVA** (zero-shot) | MAE↓ / OBO↑ | `0.299 / 0.300` | `--` | `--` | **`0.190 ± 0.009 / 0.538 ± 0.035`** |
+| **Tempo-Warp (`0.5×–2.0×`)** | MAE↓ / OBO↑ | `0.296 / 0.470` | `--` | `--` | **`0.162 / 0.576`** (`1×`: **`0.156 / 0.630`**, `−45.5%` vs. ESCounts) |
+
+### Submission-Ready 2027 Top-Conference Papers & Artifacts
+
+- **CVPR 2027**: [`paper/cvpr27/main.pdf`](paper/cvpr27/main.pdf) (8p main + LLM Usage Statement & Refs) & [`paper/cvpr27/supplement.pdf`](paper/cvpr27/supplement.pdf)
+- **ICCV 2027**: [`paper/iccv27/main.pdf`](paper/iccv27/main.pdf) (8p main + Refs) & [`paper/iccv27/supplement.pdf`](paper/iccv27/supplement.pdf)
+- **ACM MM 2027**: [`paper/acmmm27/main.pdf`](paper/acmmm27/main.pdf) (7p main + Refs) & [`paper/acmmm27/supplement.pdf`](paper/acmmm27/supplement.pdf)
+- **Reproducible Code & Evidence**: [`temporac_cvpr/`](temporac_cvpr/), [`temporac_cvpr/final_tables_2027.py`](temporac_cvpr/final_tables_2027.py), [`paper/scripts/`](paper/scripts/), and [`docs/evidence/resume_20261127/`](docs/evidence/resume_20261127/).
+
+---
+
+### Historical Repository Archive (`pams-rac-reproduction`)
+
+This repository was formerly named `pams-rac-reproduction`. The legacy Python distribution (`pams-rac-reproduction`, `pams`), CI workflows, and earlier diagnostic records are preserved below for full provenance; natural video datasets and restricted weights are not included.
 
 > **Project status.** The newest dated records in this repository are
 > ledger entries from 2026-08-19 and raw diagnostic traces from 2026-08-22.

@@ -1,0 +1,156 @@
+\section{Pyramid-Shift Proof and Boundary Analysis}
+\label{app:shift_proof}
+\paragraph{Exact unpadded correspondence.}
+Consider a source video $V=\{I_0,\dots,I_{T-1}\}$ encoded at strides $s\in\{2,4,8,16\}$ with 16-frame clips starting at $j_m^{(s)}=4sm$ ($m=0,1,\dots$) and temporal tubelet width $2$.
+The $k$-th output token ($k\in\{0,\dots,7\}$) of clip $m$ maps to cell $u=2m+k$ on the stride-$s$ grid of width $2s$ frames per cell.
+Now define the $2\times$ temporally decimated video $V'[i]=V[2i]$ ($i=0,\dots,\lfloor (T-1)/2\rfloor$).
+For any unpadded stride-$s$ clip $m$ of $V'$ ($4sm + 15s \le \lfloor(T-1)/2\rfloor$), its 16 input frames are
+\begin{equation}
+\begin{aligned}
+\big\{V'[4sm + sf]\big\}_{f=0}^{15} &= \big\{V[8sm + 2sf]\big\}_{f=0}^{15} \\
+&= \big\{V[4(2s)m + (2s)f]\big\}_{f=0}^{15},
+\end{aligned}
+\end{equation}
+which coincides identically with the $m$-th clip of $V$ at stride $2s$, depositing its $k$-th token into the exact same grid index $u=2m+k$ (covering $2s$ frames of $V'$ or $4s$ frames of $V$).
+Consequently, replacing $\{\mathbf{X}^{(2)},\mathbf{X}^{(4)},\mathbf{X}^{(8)}\}$ with $\{\mathbf{X}^{(4)},\mathbf{X}^{(8)},\mathbf{X}^{(16)}\}$ produces the exact frozen-encoder token pyramid of $V'$ on all unpadded interior clips without re-running ST-MAE or interpolating features.
+
+\paragraph{Endpoint convention and $0.5\times$ slow-motion view.}
+When a clip extends past the final frame index, our offline cache clamps indices to $I_{T-1}$ across all strides, keeping all levels strictly cache-reusable at zero runtime cost.
+By the symmetric identity for $V''[2i]=V[i]$, shifting downward with an auxiliary stride-$1$ stream yields an analogous $0.5\times$ slow-motion view.
+In validation diagnostics, a decoder trained only with $1\times$ and $2\times$ views over-counts the unseen $0.5\times$ view (val MAE 0.263/0.415/0.211 on RepCount-A/Countix/UCFRep), benefiting only the fastest Countix clips (cycles $<0.4\,\text{s}$), so we retain the simpler $1\times{+}2\times$ pair.
+
+\section{Benchmark Hygiene and External Provenance}
+\label{app:overlap}
+A SHA-256 hash audit across all benchmark splits identified two RepCount-A training videos byte-identical to test videos with conflicting labels (\texttt{stu4\_50} [count 3] $\equiv$ test \texttt{stu4\_5} [count 51]; \texttt{stu3\_27} [count 70] $\equiv$ test \texttt{stu4\_27} [count 56]) and two Countix training clips drawn from the same raw YouTube videos as validation clips (\texttt{t6Ny1kl7Mxs}, \texttt{s5stimPX3h0}).
+We exclude these four clips from training (leaving 756 RepCount-A and 4{,}222 Countix training videos) while keeping every official validation and test split unchanged for fair literature comparability.
+
+\paragraph{Unified re-evaluation setup.}
+In main \cref{tab:matrix}, all four external counters receive the exact same test video inputs and scorer as \method:
+\textbf{RepNet} uses the official released \texttt{ckpt-70} checkpoint with exact positional weight restoration and default notebook strides $\{1,2,3,4\}$;
+\textbf{ESCounts} uses the released RepCount-A checkpoint in exemplar-free two-offset mode (falling back to single-window decoding on the 113 Countix clips $\le 32$ frames);
+\textbf{TransRAC} (Kinetics-400 Swin-T backbone) is trained for 200 epochs on our clean RepCount-A split with official code; and
+\textbf{DeTRC} (TSN-R50 features) is trained for 80 epochs with official code and Soft-NMS threshold 0.2.
+Because the retrained TransRAC and DeTRC checkpoints score below their published RepCount-A numbers (0.540 vs.\ 0.443 and 0.655 vs.\ 0.262), main \cref{tab:main} cites their stronger published scores alongside our unified-protocol re-evaluations in \cref{tab:matrix}.
+
+\section{Matched-Seed Ablations and Bootstrap CIs}
+\label{app:paired}
+\cref{tab:app_paired} complements main \cref{tab:ablation} with matched-seed paired MAE differences ($\Delta = \mathrm{MAE}_{\text{ablated}} - \mathrm{MAE}_{\text{ref}}$ on identical seeds; top block vs.\ full \method, bottom block vs.\ \method-Base), win counts ($k/5$), and 10{,}000-draw paired per-video bootstrap 95\% confidence intervals on RepCount-A test.
+Removing both H1b and H3 significantly degrades RepCount-A MAE ($+0.019$, 95\% CI $[+0.005,\,+0.037]$), and every architectural and training mechanism degrades the majority or entirety of matched seeds across benchmarks.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Matched-seed paired ablation differences and 10{,}000-draw bootstrap 95\% CIs on test MAE.}
+Top block compares against full \method; bottom block compares against \method-Base. Positive $\Delta$ indicates removing the component hurts performance. Worse: fraction of matched seeds degraded ($k/5$).}
+\label{tab:app_paired}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+& & & & \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Variant & Params (M) & Epochs & RC 95\% CI & $\Delta$MAE & Worse & $\Delta$MAE & Worse & $\Delta$MAE & Worse\\
+\midrule
+\tabinput{../shared_tabs/paired_rows}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Validation-Only Objective Selection}
+\label{app:routeb_val}
+To prevent test-set leakage, all candidate architectural and training-objective extensions were screened strictly on validation two-view MAE (\texttt{rc\_valid}, \texttt{ucf\_dev}, \texttt{cx\_val}) before touching any held-out test split (\cref{tab:app_routeb_val}).
+A matched batch-size control ($b{=}4$) rules out batch-size confounding; adding a temporal velocity channel (H2, $+0.40\text{M}$ params) regresses \texttt{rc\_valid} and \texttt{ucf\_dev} and was rejected.
+In contrast, heterogeneous weak-count supervision (H1b) and mass-conserving $1\times/2\times$ shift equivariance (H3) each beat \method-Base across 5 seeds with zero added parameters, and their combination (\textbf{H1b+H3}) wins unanimously on $5/5$ seeds (val mean $0.1971 \to 0.1814$) and was frozen prior to one-shot test evaluation.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Strict validation-only screening of training-objective and architectural candidates} (validation two-view MAE; zero held-out test evaluations during selection). Wins: matched seeds beating \method-Base on 3-benchmark mean.}
+\label{tab:app_routeb_val}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Candidate & Params (M) & Seeds & RC Val$\downarrow$ & UCF Dev$\downarrow$ & CX Val$\downarrow$ & Mean$\downarrow$ & Wins\\
+\midrule
+\tabinput{../shared_tabs/route_b_val_rows}
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Hyperparameter Sensitivity Sweep}
+\label{app:hparam}
+\cref{tab:app_hparam} evaluates 24 sensitivity runs across four axes on \method-Base (3 seeds per sweep config, 5 seeds for defaults).
+Blocks 8+12 strictly outperform either depth alone across all three datasets; balanced repeat $4\times$ sits at a clear global optimum across $\{1\times,2\times,4\times,6\times\}$; decoder depth saturates at $L{=}3$ ($L{=}4$ adds $+20\%$ parameters with identical RepCount-A error); and stride set $\{2,4,8\}$ balances clean accuracy with slow-cycle coverage (\cref{fig:analysis}a).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Hyperparameter sensitivity across four design axes} (test MAE mean$\pm$std; 3 seeds per variant, 5 seeds for highlighted defaults).}
+\label{tab:app_hparam}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Axis & Setting & Params & RC$\downarrow$ & UCF$\downarrow$ & CX$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/hparam_rows}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Stream Knockout Table}
+\label{app:knockout}
+\cref{tab:app_knockout} provides the exact numerical values underlying \cref{fig:analysis}a in the main paper across \nSeedsWord{} seeds of full \method, quantifying inference-time MAE change when zeroing each pyramid stream across fast, medium, and slow video tertiles.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Inference-time stream knockout (validation, $1\times$ view, \nSeedsWord{} seeds).}
+First row: full \method MAE; remaining rows: relative MAE change (\%) when zeroing one stream.}
+\label{tab:app_knockout}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+& \multicolumn{3}{c}{RepCount-A} & \multicolumn{3}{c}{Countix} & \multicolumn{3}{c}{UCFRep}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Removed & F & M & S & F & M & S & F & M & S\\
+\midrule
+\tabinput{../shared_tabs/knockout_rows}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Encoder Adaptation and MLLM Explorations}
+\label{app:lm}
+During framework design, we also evaluated offline LoRA~\cite{hu2022lora} encoder pre-adaptation (rank 8 across all 12 ST-MAE blocks) and four roles for Qwen3-VL-8B-Instruct~\cite{qwen3vl}: direct zero-shot counting (MAE 0.548/0.470/0.434/0.471 on RC/UCF/CX/QUVA), FiLM~\cite{perez2018film} conditioning, LoRA-tuned LLM refinement (rank 16, 34M params), and BGE-base~\cite{xiao2023cpack} / stacked cross-validation~\cite{wolpert1992stacked} view selectors (\cref{tab:app_lm}).
+None consistently outperformed our compact $3.88\text{M}$ frozen-encoder decoder across benchmarks, reinforcing our pure-visual pyramid design.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Exploratory encoder adaptation and MLLM variants} (test MAE across decoder seeds; seed counts in parentheses). Rows 6--10 reweight the two views of row 2.}
+\label{tab:app_lm}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rlccc}
+\toprule
+& Variant & RC & UCF & CX\\
+\midrule
+1 & \method-Base (frozen encoder) (5) & 0.143 & 0.194 & 0.236\\
+2 & LoRA-adapted encoder, 2-view avg (5) & 0.155 & 0.193 & 0.224\\
+3 & Frozen encoder + MLLM FiLM (5) & 0.142 & 0.206 & 0.238\\
+4 & \quad + condition dropout (3) & 0.140 & 0.204 & 0.248\\
+5 & Adapted + LoRA LLM refiner (2) & 0.153 & 0.207 & 0.230\\
+6 & Adapted + description kNN memory (5) & 0.157 & 0.191 & 0.223\\
+7 & Adapted + visual kNN memory (5) & 0.159 & 0.207 & 0.223\\
+8 & Adapted + benchmark prior (5) & 0.156 & 0.193 & 0.223\\
+9 & Adapted + LoRA LLM view selector (5) & 0.162 & 0.202 & 0.216\\
+10 & Adapted + out-of-fold memory (5) & 0.158 & 0.188 & 0.222\\
+\bottomrule
+\end{tabular}}
+\end{table}

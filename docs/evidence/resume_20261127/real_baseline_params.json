@@ -1,0 +1,44 @@
+{
+  "transrac_best": {
+    "total_M": 44.163,
+    "backbone_M": 29.694,
+    "non_backbone_M": 14.468,
+    "n_tensors": 230,
+    "sample_keys": [
+      "backbone.patch_embed.proj.weight",
+      "backbone.patch_embed.proj.bias",
+      "backbone.patch_embed.norm.weight",
+      "backbone.patch_embed.norm.bias",
+      "backbone.layers.0.blocks.0.norm1.weight",
+      "backbone.layers.0.blocks.0.norm1.bias"
+    ]
+  },
+  "swin_t_k400": {
+    "total_M": 30.002,
+    "backbone_M": 29.694,
+    "non_backbone_M": 0.308,
+    "n_tensors": 185,
+    "sample_keys": [
+      "backbone.patch_embed.proj.weight",
+      "backbone.patch_embed.proj.bias",
+      "backbone.patch_embed.norm.weight",
+      "backbone.patch_embed.norm.bias",
+      "backbone.layers.0.blocks.0.norm1.weight",
+      "backbone.layers.0.blocks.0.norm1.bias"
+    ]
+  },
+  "detrc_best": {
+    "total_M": 19.703,
+    "backbone_M": 0.0,
+    "non_backbone_M": 19.703,
+    "n_tensors": 211,
+    "sample_keys": [
+      "empty_weight",
+      "pos_embed.weight",
+      "input_proj.layers.0.weight",
+      "input_proj.layers.0.bias",
+      "query_embed.weight",
+      "transformer.encoder.layers.0.self_attn.sampling_offsets.weight"
+    ]
+  }
+}

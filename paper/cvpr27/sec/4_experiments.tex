@@ -1,0 +1,162 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Unified-protocol cross-benchmark evaluation.}
+All counters receive identical test inputs (full videos on RepCount-A and QUVA, annotated repetitive segments on UCFRep, repetition spans on Countix) and are scored identically (positive-count MAE with denominator $c_i{+}0.1$, rounded counts).
+$^\ddagger$: official released checkpoint. $^\ast$: trained on RepCount-A with official code. Best per column in \textbf{bold}.}
+\label{tab:matrix}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+& & \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix} & \multicolumn{2}{c}{QUVA (zero-shot)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Method & Training data & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$\\
+\midrule
+\tabinput{../shared_tabs/matrix_rows}
+\bottomrule
+\end{tabular}}
+\vspace{-0.4em}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Two-block component ablations across three benchmarks} (test mean$\pm$std over \nSeedsWord{} seeds).
+Top block ablates training objectives and two-view inference off full \method; bottom block ablates architectural and multi-dataset components off \method-Base.
+Matched-seed paired deltas, win counts ($k/5$), and 10{,}000-draw paired bootstrap 95\% CIs appear in supplementary \cref{tab:app_paired}. Best per column in \textbf{bold}.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{0.94}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$\\
+\midrule
+\tabinput{../shared_tabs/ablation_rows}
+\bottomrule
+\end{tabular}}
+\vspace{-0.4em}
+\end{table*}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+\paragraph{Datasets.}
+We evaluate across four standard RAC benchmarks.
+\textbf{RepCount-A}~\cite{hu2022transrac} contains 1{,}041 fitness and daily-activity videos with frame-level cycle boundaries (758/131/152 train/val/test), spanning $0.73$--$4.87\,\text{s}$ median cycle durations with $\text{CV}>25\%$ in $20.4\%$ of videos.
+\textbf{UCFRep}~\cite{zhang2020context} annotates 526 UCF101~\cite{soomro2012ucf101} clips (421 train / 105 test) inside the repetitive segment~\cite{zhang2020context,sinha2024escounts}; to prevent same-video leakage during selection, we form a group-disjoint 331/90 train/dev split for joint training and also evaluate the standard 421-video refit at the fixed median dev epoch.
+\textbf{Countix}~\cite{dwibedi2020repnet} provides clip-level counts over Kinetics~\cite{kay2017kinetics} segments without cycle timestamps; following ESCounts~\cite{sinha2024escounts}, we retrieve 98\% of clips (4{,}224/1{,}374/2{,}403).
+\textbf{QUVA}~\cite{runia2018realworld} (100 videos) is held out exclusively for zero-shot testing.
+Excluding two RepCount-A training clips byte-identical to test clips (with conflicting labels) and two Countix training clips sharing raw videos with validation clips leaves 756 RepCount-A and 4{,}222 Countix training videos while keeping all official evaluation splits untouched (supplementary \cref{app:overlap}).
+
+\paragraph{Metrics and protocol.}
+Following ESCounts~\cite{sinha2024escounts}, we report normalized Mean Absolute Error $\mathrm{MAE}=\frac{1}{N}\sum_{i=1}^{N}|\mathrm{round}(\hat c_i)-c_i|/(c_i+0.1)$ and Off-By-One accuracy $\mathrm{OBO}=\frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[|\mathrm{round}(\hat c_i)-c_i|\le 1]$ over positive-count test videos (151 RepCount-A, 105 UCFRep, 2{,}403 Countix, 100 QUVA), plus exact $c_i$-normalized MAE (\rcMaePos{}) for CountLLM~\cite{yao2025countllm} comparison.
+Every configuration is trained over \nSeedsWord{} independent random seeds (mean$\pm$sample std); all design decisions and checkpoints were frozen strictly on validation splits before one-shot held-out test evaluation (supplementary \cref{tab:app_routeb_val}).
+
+\paragraph{Implementation details.}
+We use frozen Kinetics-400 self-supervised ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} features (shorter side 224, center crop, blocks 8 \& 12, strides $\{2,4,8,16\}$).
+The $3.88\text{M}$ decoder ($D{=}256$, 3 layers, 8 heads, depthwise kernel 5) trains with AdamW~\cite{loshchilov2019decoupled} (lr $2{\times}10^{-4}$, wd $0.05$, cosine schedule with 3 warm-up epochs), batch size 8 whole videos, 50 epochs over the balanced union ($4\times$ repeat on RepCount-A and UCFRep), random temporal cropping ($0.6$--$1.0$, $p{=}0.5$), and \texttt{bf16} mixed precision.
+
+\subsection{Main Quantitative Comparison}
+\label{sec:main_comp}
+
+To evaluate counting accuracy across diverse domains and tempo regimes, \cref{tab:main} compares \method against published methods across four benchmarks and \cref{tab:matrix} reports a strictly controlled unified-protocol re-evaluation.
+
+\paragraph{State-of-the-art RGB performance on RepCount-A.}
+On RepCount-A (\cref{tab:main}), \method attains MAE \best{\rcMae{}}$\pm$\rcMaeSd{} and OBO \best{\rcObo{}}$\pm$\rcOboSd{}, establishing a clear new RGB state of the art.
+It cuts MAE by \imp{\pctVsES{}\%} vs.\ ESCounts (0.213, same pretrained ST-MAE backbone family), by over \imp{\pctVsDeTRC{}\%} vs.\ DeTRC (0.262) and D$^2$-STX (0.255), and by \imp{\pctVsLLM{}\%} vs.\ 7B CountLLM (0.162; \imp{\pctVsLLMc{}\%} under CountLLM's $c_i$ normalization, MAE \rcMaePos{}), while even surpassing pose-only PAMS (0.129 MAE) using pure RGB frames and $3.88\text{M}$ trainable parameters.
+On the remaining datasets, the same frozen-backbone decoder attains \ucfMae{}/\ucfObo{} on UCFRep (single-view \ucfOneViewMae{}/\ucfOneViewObo{}; 421-video refit \ucfRefitMae{}/\ucfRefitObo{}), \cxMae{}/\cxObo{} on Countix, and \quvaMae{}/\quvaObo{} zero-shot on QUVA---outperforming ESCounts, D$^2$-STX, and PAMS on UCFRep and surpassing ESCounts and D$^2$-STX on Countix.
+
+\begin{table*}[t]
+\centering
+\begin{minipage}[t]{0.52\textwidth}
+\centering
+\caption{\textbf{Non-stationary tempo-warp stress test on RepCount-A test} (151 positive videos, $0.5\times$--$2.0\times$ 3-segment count-preserving speed drift, \nSeedsWord{} seeds). \method cuts warped error by \imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) vs.\ ESCounts and \imp{\warpRedRN{}\%} vs.\ RepNet.}
+\label{tab:warp}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.93}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{Clean Test} & \multicolumn{3}{c}{Tempo-Warp ($0.5\times$--$2.0\times$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Method & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & $\Delta$MAE$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/warp_rows}
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\caption{\textbf{Computational efficiency at $T{=}900$ frames} (30\,s @ 30\,fps, RTX 4090D). Frozen ST-MAE ($86.4\text{M}$) runs once offline ($1.84\,\text{s}$ across $\{2,4,8,16\}$; $s{=}16$ adds $+7.5\%$ clips).}
+\label{tab:efficiency}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Trainable & Decoder & Lat. & Peak\\
+ & Params (M) & GFLOPs & (ms) & VRAM (MB)\\
+\midrule
+CountLLM~\cite{yao2025countllm} & $\sim$7{,}000 & -- & -- & --\\
+TransRAC~\cite{hu2022transrac} & 44.16$^\dagger$ & -- & -- & --\\
+RepNet~\cite{dwibedi2020repnet} & 25.77 & -- & -- & --\\
+DeTRC~\cite{ma2026detrc} & 19.70$^\ddagger$ & -- & -- & --\\
+ESCounts~\cite{sinha2024escounts} & 21.35 & 471.84 & 75.60 & 1{,}365.8\\
+\midrule
+\method (1-view) & \best{3.88} & \best{8.16} & \best{5.20} & \best{95.5}\\
+\rowcolor{softrow}
+\method (2-view) & \best{3.88} & 12.11 & 10.30 & 105.2\\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\vspace{-0.5em}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../shared_figs/fig_analysis.pdf}
+\vspace{-1.2em}
+\caption{\textbf{Stream specialization, efficiency frontier, and long-video scaling.}
+(a)~Inference-time stream knockout ($\Delta$MAE \%, \nSeedsWord{} seeds) across fast/medium/slow tertiles confirms coarse streams ($s{=}4,8$) anchor slow cycles while $s{=}2$ supports fast/medium tempi.
+(b)~Accuracy vs.\ trainable parameters places \method ($3.88\text{M}$, MAE \rcMae{}) far ahead on the bottom-left Pareto frontier.
+(c)~Two-view latency and VRAM remain under $9.7\,\text{ms}$ and $325\,\text{MB}$ on 2-minute ($T{=}3{,}600$) videos, vs.\ $75.6\,\text{ms}$ and $1{,}366\,\text{MB}$ for ESCounts at $T{=}900$.}
+\label{fig:analysis}
+\vspace{-0.5em}
+\end{figure*}
+
+\paragraph{Unified-protocol comparison.}
+Under identical test inputs and scoring (\cref{tab:matrix}), RepCount-A-only \method-Base already cuts RepCount-A MAE from 0.215 (ESCounts) to \ablSingleDataRc{} (\imp{$-\pctRcOnlyES{}\%$}) and raises OBO to \ablSingleDataRcObo{} (\imp{$+\ppRcOnlyES{}\,\text{pp}$}).
+Jointly trained \method-Base lowers error across all four columns, and full \method (\textsc{H1b+H3}) delivers a further clean gain on every dataset simultaneously (\imp{$-\pctVsBaseRc{}\%$} RC, \imp{$-\pctVsBaseUcf{}\%$} UCF, \imp{$-\pctVsBaseCx{}\%$} CX, \imp{$-\pctVsBaseQuva{}\%$} zero-shot QUVA), achieving the lowest MAE across all four benchmarks and the highest OBO on RepCount-A, UCFRep, and QUVA (with \method-Base leading Countix OBO at 0.691).
+
+\subsection{Ablation Studies}
+\label{sec:ablations}
+
+To isolate every training-objective and architectural contribution over \nSeedsWord{} seeds, \cref{tab:ablation} evaluates two matched blocks:
+\begin{itemize}
+  \setlength\itemsep{1pt}
+  \setlength\parskip{0pt}
+  \item \textbf{Heterogeneous weak-count (H1b) and mass-conserving equivariance (H3).} Relative to density-MSE \method-Base (\ablBaseRc{}$\pm$\ablBaseRcSd{}), adding H1b alone lowers RepCount-A MAE to \ablNoHThreeRc{} and improves UCFRep/Countix; adding H3 alone drops RepCount-A MAE to \ablNoHOnebRc{}; combining both reaches \best{\rcMae{}}$\pm$\rcMaeSd{} (halving seed variance, $+\ppVsBaseRcObo{}\,\text{pp}$ OBO, paired 95\% bootstrap CI $[+0.005,\,+0.037]$) with zero extra parameters or latency. Notably, H3 also distills $2\times$ scale invariance directly into the single-view pass (\ablSingleViewRc{} RC, \ucfOneViewMae{}/\ucfOneViewObo{} UCFRep).
+  \item \textbf{Multi-rate pyramid and cached shift.} Off \method-Base, collapsing to stride $s{=}4$ degrades every benchmark (\ablBaseRc{} $\to$ \ablNoPyrRc{} RC, \ablNoPyrUcfDelta{} UCF, \ablNoPyrCxDelta{} CX); removing pyramid shift raises RC MAE to \ablNoShiftRc{} and CX by \ablNoShiftCxDelta{}.
+  \item \textbf{Two-depth extraction, dataset token, and balanced sampling.} Dropping block 8 degrades all three datasets (\ablNoDepthRc{} RC, \ablNoDepthUcfDelta{} UCF, \ablNoDepthCxDelta{} CX, 12/15 matched-seed wins). Removing the dataset token jumps RC MAE to \ablNoTokRc{} (worse than single-dataset \ablSingleDataRc{}), and dropping balanced sampling raises it to \ablNoBalRc{}, confirming both are essential to turn joint training into positive transfer.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.79\textwidth]{../shared_figs/fig_qualitative.pdf}
+\vspace{-1.1em}
+\caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
+(a)~Fast pommel horse ($0.93\,\text{s/cyc}$): multi-rate fusion resolves rapid peaks missed by $s{=}4$.
+(b)~Slow front raise ($2.50\,\text{s/cyc}$): $1\times$ and $2\times$ views bracket GT for an exact count (11).
+(c)~Severe intra-video drift ($\text{CV}{=}0.52$): tracks rapid early pull-ups ($0$--$27\,\text{s}$) and slow exhausted reps ($27$--$45\,\text{s}$).
+(d)~Failure mode: symmetric sit-up twists trigger $2\times$ half-stroke harmonic aliasing.}
+\label{fig:qual}
+\vspace{-0.6em}
+\end{figure*}

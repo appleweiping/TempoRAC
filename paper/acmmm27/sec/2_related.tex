@@ -1,0 +1,17 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Repetitive action counting in video.}
+Early counters extracted dominant periodicities from optical flow or short-window frequency cues~\cite{levy2015live,runia2018realworld}.
+RepNet~\cite{dwibedi2020repnet} introduced the temporal self-similarity matrix (TSM) bottleneck for class-agnostic period estimation, Context~\cite{zhang2020context} refined windows coarse-to-fine around predicted cycles, and Sight\&Sound~\cite{zhang2021sight} integrated audio streams.
+TransRAC~\cite{hu2022transrac} contributed RepCount and multi-scale TSM density regression; subsequent works advanced motion learning (MFL~\cite{li2024mfl}), full-resolution decoding (Full-Res~\cite{li2023fullres}), dynamic queries (DeTRC~\cite{ma2026detrc}), multi-instance separation (MultiCounter~\cite{tang2024multicounter}, MultiCounter+~\cite{tang2026multicounterplus}), and dual-branch spatial-temporal cross-attention (D$^2$-STX~\cite{wang2026d2stx}).
+ESCounts~\cite{sinha2024escounts} trained an exemplar-supervised decoder atop frozen ST-MAE~\cite{feichtenhofer2022masked} clips, while pose-based PoseRAC~\cite{yao2025poserac} and PAMS~\cite{gao2026pams} rely on skeleton extraction and CountLLM~\cite{yao2025countllm} fine-tunes a 7B video LLM with web-scale video--text alignment.
+\method achieves leading RGB accuracy using only a frozen backbone and a $3.88\text{M}$-parameter decoder running in $10.3\,\text{ms}$.
+
+\paragraph{Multi-rate video modeling and tempo invariance.}
+Most counters sample every video at one rate (64-frame resampling in TransRAC, single stride in ESCounts, 32-frame clips in CountLLM) or commit per video/window to one estimated speed (RepNet~\cite{dwibedi2020repnet}, Sight\&Sound~\cite{zhang2021sight}, Context~\cite{zhang2020context}); multi-stride collaboration~\cite{gan2023multistride} combines counts only after independent decoding.
+Unlike multi-pathway recognition backbones such as SlowFast~\cite{feichtenhofer2019slowfast}, \method applies \emph{one frozen encoder} across strides $\{2,4,8\}$, aligns streams onto a shared frame grid for dense pre-decoding fusion, and shifts cached streams algebraically into an exact unpadded $2\times$ view without re-encoding.
+
+\paragraph{Multi-dataset multimedia learning and MLLMs.}
+Unifying benchmarks with distinct label granularity succeeds when shared decoders incorporate lightweight dataset conditioning~\cite{zhou2022multidataset}; our learned dataset token and balanced sampling align RepCount-A, UCFRep, and Countix within one model.
+Although general multimodal LLMs such as Qwen3-VL~\cite{qwen3vl} describe actions well, their zero-shot counting is inaccurate; supplementary experiments evaluate FiLM~\cite{perez2018film} conditioning, LoRA~\cite{hu2022lora} refinement, and description-indexed view selection, confirming the superior accuracy-to-efficiency ratio of our pure visual pyramid.

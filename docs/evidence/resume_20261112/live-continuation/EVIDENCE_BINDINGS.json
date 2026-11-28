@@ -1,0 +1,1237 @@
+[
+  {
+    "server_relative_path": "resume20261112/live-continuation/ROOT_RUNTIME_OBSERVATION.json",
+    "bytes": 2574,
+    "sha256": "2d5e4ed7040be57aa9421750e829c26c4ac5684b92bdc1868d0583c3e5ba5b0d"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-current/RACNET_CURRENT_SAFE.json",
+    "bytes": 7607,
+    "sha256": "50d2141a970cddf19a4e2888a5fc90cbed91451286c4253ec9fb492d35d175ee"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-current/PACKET_MANIFEST.json",
+    "bytes": 1349,
+    "sha256": "a236030014feea674f2f0c79296828c4298f0252ea3fe190f93ec5cc5d75706c"
+  },
+  {
+    "server_relative_path": "servercontrol/resume20261112/live-continuation/ablation-current/20261112T1754Z/COMPLETION_RECEIPT.json",
+    "bytes": 47668,
+    "sha256": "6c4baadab84608bbe64cbc29a6d3d946c917574ea05083907ae72cd4cfbb2926"
+  },
+  {
+    "server_relative_path": "servercontrol/resume20261112/live-continuation/ablation-current/20261112T1754Z/COLLECTION_SHA256.json",
+    "bytes": 6072,
+    "sha256": "c160a484b3f456ea64b77208b6b7c10cac84ccb1edea7d326f354680927cbe4d"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/DECISION.md",
+    "bytes": 18000,
+    "sha256": "eee6e58f8934b3108848e7d3e228f6558ce03bdb7ce65c4e620a52b53e0daa25"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/RUN_CONTRACT.json",
+    "bytes": 24097,
+    "sha256": "77c3d84443fb57415db3b2ed7416b3b16af5f8e8af614c41a05812802e7f8de8"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/ASSUMPTIONS.md",
+    "bytes": 3837,
+    "sha256": "6bf2b2f151495c03c72f4a37e1c33424d04249da4ef9eea2c6153b0b7b9177d7"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/one-shot-closure-checklist.md",
+    "bytes": 3901,
+    "sha256": "b76ee0a4ebc8a634e7ecce4e920ab664f58391ece2f58d280038741dad8a74d5"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/READ_RECEIPT.json",
+    "bytes": 6569,
+    "sha256": "79cbb3583e140a780efdf966130a9769fd83543af36bdc470f70159bf54e8966"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-contract-astra/SOURCE_SCHEMA_EVIDENCE.json",
+    "bytes": 123609,
+    "sha256": "f0086d53ba34acae521d164ddabb79be43650545cecf945d5045b9dfc9cd65df"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/STATUS.json",
+    "bytes": 1974,
+    "sha256": "6a2f4e2d8a15c37919d98cbfc6f763def9651f61b27f3f7373db1ec5055228eb"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/ENV_LOCK.json",
+    "bytes": 31626,
+    "sha256": "5edcc4e598861854da741d2d8d5b406b166a97db484d3b14342fdb06aa90f0c2"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/ASSET_RECEIPT.json",
+    "bytes": 1862,
+    "sha256": "90d89f4c3095c9f258ae0b088720da78d638c670a4578557f2064bb613815bee"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/BACKBONE_STATE_MAPPING.json",
+    "bytes": 73617,
+    "sha256": "10e80b80c80dd8e72cd6fc56d64b6cacd7ff75e7e693b6010b514aef49f48f3a"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/CPU_INTERFACE_CHECKS.json",
+    "bytes": 3045,
+    "sha256": "88d7548b8490873f8cd3e34434c45d3439addb1e8ce210c3d67790593c0e63d5"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/NATIVE_BUILD_RECEIPT.json",
+    "bytes": 2318,
+    "sha256": "d6065cb93b624a82cead1392e789dab396d75b3d58bf84c7eadbb770ce246ce7"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/CANDIDATE_SOURCE_MANIFEST.json",
+    "bytes": 10504,
+    "sha256": "3df586d987ba140f3705501cdd18ed0d5e6198d8208b67baa0024cc1b45eb34c"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/CANDIDATE_DIFF.patch",
+    "bytes": 19012,
+    "sha256": "23a724d29aabc4dfbd568adafee5e9f08e0612428f76602f04215b9fef74b93e"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/detrc-prerequisites/EXTRACTION_INPUT_PLAN.json",
+    "bytes": 863944,
+    "sha256": "7b48327bc125e4eddaa1ebaa48da1bc162c0195d4a9afbf5733842315abfcf20"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/ablation-successor/resume_gpu0_after_transrac.py",
+    "bytes": 17000,
+    "sha256": "6116d44c3bff0cdeaf22854eb123c537f06a9aaf5333edcd9504406d109aa0cb"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/ablation-successor/READ_ONLY_CHECK_RECEIPT.json",
+    "bytes": 3420,
+    "sha256": "07442d64c985a7596186369108996bb643f4755490810705b274353ad75d5ded"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/ablation-successor/INDEPENDENT_REVIEW.json",
+    "bytes": 12197,
+    "sha256": "7cf463039a3a40a0a82ba6be903bbd79cf522c33cc28712118483944a45ded75"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/SOURCE_MANIFEST.json",
+    "bytes": 1731,
+    "sha256": "273564e390c27d260ac6c8e8959d0545ae620f027681582f277b2a18a717f1c5"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/PUBLIC_SUMMARY.json",
+    "bytes": 3565,
+    "sha256": "64d258a8b39bbe843acb199eb583d7795f2dc0b0a0171d7120b1e9e247afcc67"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/server-evidence/CPU_CHECK.json",
+    "bytes": 107966,
+    "sha256": "2cc4e5cebcf7f1d68b195b1fb56c65e23564ee58d985f0848f1448f55afe43ff"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/TARGETED_REVIEW_FIX.json",
+    "bytes": 4233,
+    "sha256": "5499cbc89788d945d02fa8c60c245c94b48adefb3e90b2a07db2b1fa68fe4f74"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/INDEPENDENT_REVIEW.json",
+    "bytes": 12542,
+    "sha256": "2526156234b7a289c5a6802a191ced8b4dfd956ae4b48bf5dcac61f5e8d236e1"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/racnet-native-implementation/INDEPENDENT_REVIEW_FOLLOWUP.json",
+    "bytes": 7698,
+    "sha256": "6521b774822c015af481007c60627a350fd13ec4e3f902854f4569589677bc09"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/RUN_CONTRACT.json",
+    "bytes": 4393,
+    "sha256": "e41f69c549ec57762f0876595fd8aed282b87a9ebd2687cd6239a4431be52c47"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/SAFE_MANIFEST.json",
+    "bytes": 2063,
+    "sha256": "ebf898751e6e0f36a1a86ffb0175e6bca2cb8bfb601a0507932914ab1bb9fe63"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/CPU_INTEGRATION_CHECK.json",
+    "bytes": 2074,
+    "sha256": "cab627ded2f3e73286738184e72aead4fc22102ea9da952790c8b6940cbf4a33"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/CPU_RESOURCE_DELTA_CHECK.json",
+    "bytes": 2828,
+    "sha256": "c8c523808b45ec25e50b96c5ca0f7b26993bf79e0453812f526c72105371ca34"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/TARGETED_REVIEW_FIX.json",
+    "bytes": 1028,
+    "sha256": "101a27b8a277b35e21eaa0238d581b218b99209fe0fc454e6606dda00a23144f"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/INDEPENDENT_REVIEW.json",
+    "bytes": 11750,
+    "sha256": "75b6859bfd82fb6403f1eedccea8fbe4689ed6bbbb2e2df9347961e81d8dd530"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/publication-evidence/f1-final/INDEPENDENT_REVIEW_FOLLOWUP.json",
+    "bytes": 5839,
+    "sha256": "951329d1fa66683a76cc0e66c52064abbcc6ac166dbe8b5ec4759ab97ac1b1b5"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/detrc-cpu-production20261112T1853Z/FIRST_DURABLE_SAFE.json",
+    "bytes": 2109,
+    "sha256": "f0894a75597b9ef95575d5ee52d3d001fb4b5d48da1c55f97342778b1961de5b"
+  },
+  {
+    "server_relative_path": "resume20261112/live-continuation/detrc-cpu-production20261112T1853Z/FIRST_COMPLETED_VIDEO_IDENTITY.json",
+    "bytes": 60975,
+    "sha256": "c16792894b6bf859b9fd2c5f54fd7020c14d7b9bf2b7696664b849bfc0b4be5a"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation/COMPLETION_RECEIPT.json",
+    "bytes": 56631,
+    "sha256": "50f85e98c9972d128d59e066f6ebb457e926df4f2d1a93a60107d76d3612c5b2"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation/COLLECTION_SHA256.json",
+    "bytes": 10267,
+    "sha256": "2429d9ddefc84c6592afaeaf51b45e514f72f2ac0f068e489e5f52d8686efef4"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation/AGGREGATE_SAFE_REPORT.md",
+    "bytes": 2665,
+    "sha256": "8e2a928b10e851329609f8c46b5fd24733ab89e76cadc85cd61dac0619c26f67"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation/WO_SHIFT_PAIRED3_SAFE.json",
+    "bytes": 132918,
+    "sha256": "c7a7cafaafa8484e412a7e4204b1ec9c31fe3d276129df2b89dbd39425cd7270"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation/LOCAL_TRANSFER_VERIFICATION.json",
+    "bytes": 24192,
+    "sha256": "58952ba7913a946f303f8ca632a146e5eaf2339ff8d2c2331ade3c7f2a005fe8"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/CPU_COMPLETE_SAFE.json",
+    "bytes": 1415,
+    "sha256": "f6f1610627eee928265523ab7cfb651e9196bcc371e73222dd4ca37777b79a52"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/COLLECTION_MANIFEST.json",
+    "bytes": 1944,
+    "sha256": "5ffcb31be502560302283b76203361d342dc22d2fe3f3492cbbb244eab6d21f3"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/GPU1_HANDOFF_REQUEST.json",
+    "bytes": 1373,
+    "sha256": "8017bcc146e537b408af49f2baa62567c66af6575c5eb905a0678ebbb4a00a40"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/REFRESH_INPUTS_PUBLIC_SUMMARY.json",
+    "bytes": 3299,
+    "sha256": "28e4c49aa057b0a4d0a5c97797a413effeba676d831e209e02dba4c9cc201c3b"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/INDEPENDENT_REVIEW.json",
+    "bytes": 20089,
+    "sha256": "be3d0388d0a6e23f6257c02e1608d031c507c2c8bfa24f2dff2e3e0fe634d2d9"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/INDEPENDENT_REVIEW.md",
+    "bytes": 7728,
+    "sha256": "f90de7206febdcf2e97e4021de9c9f6b1741333af2d47c2f933c137431bef9ef"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/TARGETED_INPUT_REFRESH_FIXTURE.json",
+    "bytes": 2649,
+    "sha256": "4d2ee6c88f4888cec9fb4aa6f0f55d772d8cd085077e6de8f0a0e499695c5456"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/SPEC.md",
+    "bytes": 1185,
+    "sha256": "7ff3cdaa9334f3755538f01b589f377946e97745adb398539607093db53a6ca2"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/ASSUMPTIONS.md",
+    "bytes": 1468,
+    "sha256": "f9e43c8bd297818938b57857e6a5492eb9d593f03fccd0eb79e1fe36848d3ada"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/BUILD_NOTE.md",
+    "bytes": 2194,
+    "sha256": "2c650315cf6b54145931ea8c32b2acafe863f61e9b0f7bddf071856174f04c61"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final/FUTURE_QUALIFICATION.md",
+    "bytes": 4861,
+    "sha256": "9fccddb872c896097e869d0ea4d596c8c2e893cc2615b598e18cdf97cc27036a"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/REFRESH_INPUTS_PUBLIC_SUMMARY.json",
+    "bytes": 3859,
+    "sha256": "7f34ac785ea8e5e365e44418eac08fa42d549af6882b791497a699d7f293769c"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/TARGETED_FIX.md",
+    "bytes": 1322,
+    "sha256": "48f2153c64993a384c737f798bfeb01939e87f844e4bdc9d4be0a596c8dc0b8f"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/TARGETED_PRODUCER_STATUS_FIXTURE.json",
+    "bytes": 1955,
+    "sha256": "b73e73ca78558ad176eb58edc78d4d582ae0ec9dba8e789bf919838f8e97e10f"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/FINAL_CANDIDATE_IDENTITY.json",
+    "bytes": 1155,
+    "sha256": "27d009f787514a1acc64cb0b20d0201db6bdce4546b751ffb0348a037aa468c6"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/INDEPENDENT_REVIEW_FOLLOWUP.json",
+    "bytes": 15359,
+    "sha256": "a2897fea08fce60e4610f273be9c0ef6c50fc70183481dc773e094932ce806e6"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/publication-final-r1/INDEPENDENT_REVIEW_FOLLOWUP.md",
+    "bytes": 8177,
+    "sha256": "facabb96602e43c45a98aff1fcb17fba0d6e89b2591e16682b9d1168cd619262"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation-token-s1/COMPLETION_RECEIPT.json",
+    "sha256": "3d6f8f6401e06131f5f81c1de32cc0d9ccdf82319e4fb71413564835da34749b",
+    "bytes": 27943
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation-token-s1/COLLECTION_SHA256.json",
+    "sha256": "ed2807585723439c749e67cba12e9ad2052b6502895829632201a6b1d0d9725a",
+    "bytes": 6424
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation-token-s1/public/COMPLETION_PUBLIC_SUMMARY.json",
+    "sha256": "440972211774685b6e6500cbb455bdd8b679692e1dbf3a0ae34cb6d5e0877b46",
+    "bytes": 9808
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation-token-s1/public/SAFE_REPORT.md",
+    "sha256": "d4f3bb05666e7d67ad90acf6175dbc727360f432326eeda52e749165750f2598",
+    "bytes": 1452
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/ablation-token-s1/LOCAL_TRANSFER_VERIFICATION.json",
+    "bytes": 9208,
+    "sha256": "d17127e8891705530b69b8ebbf4f4ca11de7fe83564ed2125c668d324e13f320"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/GPU_PRODUCTION_LAUNCH.json",
+    "bytes": 1253,
+    "sha256": "5724996b1ae52941fd2d3b47e9740b40655d1a224eaebc7bad1574dc2162e341"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/ROOT_GPU_RELEASE.json",
+    "bytes": 3055,
+    "sha256": "b974cdb1dc08e7986af233ef4ba0bb24a720e5034e650ec973b9c060be930ef7"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/GPU1_HELD_LANE.json",
+    "bytes": 487,
+    "sha256": "71cf338ea8ad0fd28c0976bf7832753d883cd842ea85531c11bdcd5ba0cb00ff"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc/run_existing_three_stages.sh",
+    "bytes": 1072,
+    "sha256": "b00af2cfabe0155b4050ab60fab9da684a921ffee1a5aef4c6f0d652a79c99d1"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-gpu-first-durable/FIRST_DURABLE_SAFE.json",
+    "bytes": 2054,
+    "sha256": "15a50b4d22c01c9a2fcfb91463ed59bc18de949c99da709d1fc58700593c8f13"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/FEATURES_COMPLETE_FIRST_TRAIN_SAFE.json",
+    "bytes": 5257,
+    "sha256": "df470b2689a10d4e6abb621901f4a8215ad00f1594a4a1be7363d278a0fc7218"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/FEATURES_COMPLETE.json",
+    "bytes": 647,
+    "sha256": "ec03f0c1ce2bf7d4afdc419c3ce262dcfdaac5c096332a1a14ee2530d408464c"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/extract_OUTCOME.json",
+    "bytes": 298,
+    "sha256": "e3070174cd9d72ef9885c167f4c674c4925071b2b57547b6d5bf3b042f269698"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/train_RESOURCE_RECEIPT.json",
+    "bytes": 235,
+    "sha256": "afeb3c953d2bd016411a62381df6336ee78ac849e79ef04fff3d4e90177bc82e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/BUDGET_AT_FIRST_TRAIN.json",
+    "bytes": 275,
+    "sha256": "fe2e7c954d7b5b5b507eaefebdea2c74281ee458c9de44e6312ee404d4f7137f"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/rc_train.h5.identity.json",
+    "bytes": 260,
+    "sha256": "0c9bb6619d2a9b4133757f9a49aeb59fbe28b3b4b6323fa5a8ba50a6fb085dc7"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/rc_valid.h5.identity.json",
+    "bytes": 259,
+    "sha256": "4c2295349f8812d2f9258e10eb26deb3972aec57789eedd3a67c74441b42a2dd"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/rc_test.h5.identity.json",
+    "bytes": 259,
+    "sha256": "da261cc7690c49fe74ae9098763918ef4c2c75bdc6f5f2007cfd4664396686f5"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/ucf_test.h5.identity.json",
+    "bytes": 258,
+    "sha256": "84a5fe7667baf5e48f71933ef111d5ee8f8674eeb761618b8e2dec28afccd2dd"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/test.h5.identity.json",
+    "bytes": 254,
+    "sha256": "4e6fb80aaae296bc85f8de37f82cfd77b507d819a2566c966a7a2da01e01282e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/SAFE_SUMMARY.md",
+    "bytes": 1796,
+    "sha256": "2a9c08a27cbcff76e37e2351268a849fb148bbc173f1d0c9c9a5e98b628880b7"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/ACCEPTANCE.md",
+    "bytes": 1483,
+    "sha256": "6053b6963ace7614a949806d6daaef4eaccf5969137788f1abf82be834c6b35b"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/COLLECTION_MANIFEST.json",
+    "bytes": 2258,
+    "sha256": "53d87ab35ce0a1d24122718b21d4ce011bed3fbc93b9ef9525ae8a94d517092e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/TRANSFER_VERIFIED.json",
+    "bytes": 3234,
+    "sha256": "2bc9137df29ff2145f2757d652a471e644cd5f0d4f6bedd861a4e1bf51d587e1"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-features-complete/PUBLICATION_BINDINGS.json",
+    "bytes": 4478,
+    "sha256": "a1afb3ea992a8736de3c288048696082e0fee8dfbbf3fd244320edb4ef708f61"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/author-complete-refresh/AUTHOR_COMPLETE_REFRESH_PUBLIC.json",
+    "bytes": 4441,
+    "sha256": "37b8d0a2580c106686dfc87012cca09dd9c7037a4474d337fd3bf9799043f78c"
+  },
+  {
+    "bytes": 3199,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/ASSUMPTIONS.md",
+    "sha256": "8e9588f2c79a453eb87f01fa6aca82009947e68d51d9c112bc3433fd76f80cdd"
+  },
+  {
+    "bytes": 3589,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/BUILD_NOTE.md",
+    "sha256": "3d6f5fe3761d03c23393e662aa99329419deacb606bd0e0224900caf07344476"
+  },
+  {
+    "bytes": 9947,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/CANDIDATE_TRACKED.diff",
+    "sha256": "274537438ac7db6cedcd8525af1f8ab5cc1ddf1ea29dc9d44f88d6b3ff7d7d37"
+  },
+  {
+    "bytes": 16,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/CPU_COMMAND_EXIT.json",
+    "sha256": "1b2f5a083325c33035cb246dcb6ceb08b00a036dfd9bf30e39aa76843a88af4f"
+  },
+  {
+    "bytes": 16,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/CPU_CONTINUATION_EXIT.json",
+    "sha256": "d24219f6de94b955cf36d25bd2aca88e2d35eef45b9317b7083f55ec8fe9653c"
+  },
+  {
+    "bytes": 7098,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/MISSING5_PUBLIC_SUMMARY.json",
+    "sha256": "4ee08ef2e41b03edfdd056fef95bfa78b9ae17a1609a6ef68fae956651e919b4"
+  },
+  {
+    "bytes": 22069,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/NEW_NATIVE_RECOVERY.diff",
+    "sha256": "5a1d4b870773d0dd6d0a1fe0dbfeb3779c4d5b463561d7d6993b720bc90da72c"
+  },
+  {
+    "bytes": 3296,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/PUBLIC_CONTRACT_PROJECTION.json",
+    "sha256": "2837bf79ec8bd7b029414e9a52aecdc7958713c86fc6aafc6d91a828bfb6371b"
+  },
+  {
+    "bytes": 2798,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/PUBLIC_SOURCE_ALLOWLIST.json",
+    "sha256": "166b70f1779f382c3b02a51a886e7458d0ee2ff243f774c102e3065409ec7d39"
+  },
+  {
+    "bytes": 787,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/READ_RECEIPT.md",
+    "sha256": "611081bbc55e650950e6eabbd41b965aaecd23c24a9d6807f44cd22d2634bae5"
+  },
+  {
+    "bytes": 1104,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/SPEC.md",
+    "sha256": "2e0a68d3baf34373a83051363fede286a16c17460a3174c97da201aec49ff027"
+  },
+  {
+    "bytes": 3470,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/TARGETED_V2_METADATA_CLOSURE.json",
+    "sha256": "2b76effaccc10d46e6e367f445620556a811f626fc750766be1895506e86dae2"
+  },
+  {
+    "bytes": 3470,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/TARGETED_V2_METADATA_CLOSURE.log",
+    "sha256": "c4bf3084f807d436f4c7173620e00a919d363c6459f07fa414f7372a874d4566"
+  },
+  {
+    "bytes": 23168,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/AMENDMENT_FIRST_CPU_PRIVATE.json",
+    "sha256": "c783a2596252f4e7b6a15459b647ac2ef338b4bec29aa9e7145d8e5e2d101733"
+  },
+  {
+    "bytes": 5461,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/CORRECTION_SYMMETRY.json",
+    "sha256": "b414c973cf906b69bb1de435cc220c7ee2ecbed818406071506e199c16080ea1"
+  },
+  {
+    "bytes": 5982,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/CORRECTION_SYMMETRY.md",
+    "sha256": "aaa5f12318c22443c1131aca9362b8719148082b41f624986c22c9152ff77fb6"
+  },
+  {
+    "bytes": 23168,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/DECISION.json",
+    "sha256": "c783a2596252f4e7b6a15459b647ac2ef338b4bec29aa9e7145d8e5e2d101733"
+  },
+  {
+    "bytes": 10122,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/DECISION.md",
+    "sha256": "769e6899620d66f26925ea5ba9dfc93a0a10c3e21e3aa6b7feba7d77ef8ea2ae"
+  },
+  {
+    "bytes": 5416,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/gen_refTSM.import_math_candidate.py",
+    "sha256": "f47796a12ea198100919f0afa82d47cda7045e84ac305f68b0e53f33fe1e02ab"
+  },
+  {
+    "bytes": 5404,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/astra/gen_refTSM.official.py",
+    "sha256": "227285c31f3007b7406eac2bc9060eb8f9b6968d7e741bfee12858ff3b0e3c0f"
+  },
+  {
+    "bytes": 348147,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/AUTHOR_ASSET_RECOVERY_CLOSURE.json",
+    "sha256": "8638135f2d7ffd00d67b4d5077bc73b3aa157639d88aefe42fc59f35e2bed790"
+  },
+  {
+    "bytes": 107966,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/CPU_CHECK.json",
+    "sha256": "2cc4e5cebcf7f1d68b195b1fb56c65e23564ee58d985f0848f1448f55afe43ff"
+  },
+  {
+    "bytes": 4144,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/CPU_MISSING5_V2.json",
+    "sha256": "1efd4c5cc7991aaa20fcd394dde7d0edac2bef6d200ebc3ab36b4d0909ea02eb"
+  },
+  {
+    "bytes": 954,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/ENV_SPEC.json",
+    "sha256": "79c72ab821023d136daeaa9819798c3413b812172cd7194319ccd07c715c7ab4"
+  },
+  {
+    "bytes": 3817,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/RUNTIME.json",
+    "sha256": "a7600c92f521481d8fc9951aa142c17bf3423ccec5b1021a3ed33984d7d20f2e"
+  },
+  {
+    "bytes": 24883,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/RUN_CONTRACT_MISSING5_V1.json",
+    "sha256": "2d84eab08d1822413b13fe10ea7be89d8f569cf1cab9275ea3747133ee0f3b9b"
+  },
+  {
+    "bytes": 25776,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/RUN_CONTRACT_MISSING5_V2.json",
+    "sha256": "38aadb4a99a356a3385663e9baff85b17fc67994c135bf10084b0057b303ee1f"
+  },
+  {
+    "bytes": 96997,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/READINESS.json",
+    "sha256": "80c5a53bc79d93577d128d9e92ddd223adbf2967e48aedc974ebc8dad26d9d03"
+  },
+  {
+    "bytes": 14762,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/READINESS_missing5_v2.json",
+    "sha256": "f2ee5f1bec0c359f85535e2f40dbc15fa9de8bf951a86c0e684dfffd4da3de0a"
+  },
+  {
+    "bytes": 3581848,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/inputs_missing5_v2.json",
+    "sha256": "0b91fe2dfa16f63ba17c7fe4cc82213c9ec619f096c39d1eacfc7d15c7781930"
+  },
+  {
+    "bytes": 177451,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/prediction_inputs_missing5_v2.json",
+    "sha256": "2f5a6cffb030f0e2fcf6719eb1774566143c6122f4f3b65b155e788ebdba146c"
+  },
+  {
+    "bytes": 41747,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/quva_raw_inputs.json",
+    "sha256": "bec7945a10956f417b230d048676339916d08f507de796187b31d8845dae5d43"
+  },
+  {
+    "bytes": 43722,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/raw_feature_inputs105.json",
+    "sha256": "d160a3bd61fcb41d1355f33b8236ba85d62863a09beb6cdba642582ac1b7d43b"
+  },
+  {
+    "bytes": 55779,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/score_labels.json",
+    "sha256": "765bf85191edc78e7a3c48f77d671b7e66b2b804bcc21a12ce43b218167b00ba"
+  },
+  {
+    "bytes": 562673,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/inputs/targets.json",
+    "sha256": "6311c28dee85941a857e42d73c234e876ae5b63ceac0ec32495bb29f49716db4"
+  },
+  {
+    "bytes": 1212,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/missing5_recovery_v1/STU5_3_ACCEPTANCE_V2.json",
+    "sha256": "a722138358c92ba4598adff783a210a5cb0121bd2c8c2785b4fd8a7c312cbf55"
+  },
+  {
+    "bytes": 7008,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/baseline/missing5_recovery_v1/TSM_COMPLETE_V2.json",
+    "sha256": "493470259f3c1b45d000bd88d5141ea66057e3b673c9a1f6c3644c68fe4e99d1"
+  },
+  {
+    "bytes": 7008,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/cpu-continuation-v2/CPU_CONTINUATION_RESULT.json",
+    "sha256": "493470259f3c1b45d000bd88d5141ea66057e3b673c9a1f6c3644c68fe4e99d1"
+  },
+  {
+    "bytes": 1866,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/cpu-production/CPU_RESULT.json",
+    "sha256": "218823d74af2c1107747fdc85a6ff8d7ea23073c7d696442e42783066e28e3c5"
+  },
+  {
+    "bytes": 3424,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/cpu-production/NEW_TSM_ASYMMETRY_DIAGNOSTIC.json",
+    "sha256": "f93f84d157eba6dd80167c0e36e455045557833a2ea53af91178c26c6c631a50"
+  },
+  {
+    "bytes": 1490,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/cpu-production/PARITY.json",
+    "sha256": "b8a98b973058123976fbb09b67f85b0d0b43ec4a6f55f251d0fee2c34212e50b"
+  },
+  {
+    "bytes": 3920,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/cpu-production/TSM_PRODUCTION_PROGRESS.json",
+    "sha256": "7889759aa3afb8240c1abbe489c73cf0f3b456cdf5552786a1b92b9658f2ac4b"
+  },
+  {
+    "bytes": 1835656,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_train__stu5_3.npy",
+    "sha256": "88c7462cf4aa2ecb792fe32b6f033dc226a61e62fef15e265c22ba5b76e977ef"
+  },
+  {
+    "bytes": 3444,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_train__stu5_3.npy.json",
+    "sha256": "7f93029f0bb2192190ffcfbef447c30210b9da6e9916441908bc26086fe5d83d"
+  },
+  {
+    "bytes": 720128,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_train__val568.npy",
+    "sha256": "7744fb268d0b083ee32573f6801f84eef284836233e3ac389b486e1bde7f186e"
+  },
+  {
+    "bytes": 2916,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_train__val568.npy.json",
+    "sha256": "ffe3ac109f3c9d03598a9678335bb3933e4bbfbc3c84829b3cc31c515a271eec"
+  },
+  {
+    "bytes": 5120128,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_valid__stu6_0.npy",
+    "sha256": "b96e1002a996b6c53efaa6e6ae1212671d62dd61d304abcee9bd7fc5e03fd375"
+  },
+  {
+    "bytes": 2109,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/new_TSMs/rc_valid__stu6_0.npy.json",
+    "sha256": "32e60968e1dd16f2e87b4ef5f2757d7e9258885bc8b314f8bfbab73276678c6b"
+  },
+  {
+    "bytes": 13172,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/original-author/FAILURE_003.json",
+    "sha256": "4a2391048346dc07feb24a11639907761451845127d7da0a24e783bad7e34876"
+  },
+  {
+    "bytes": 14352,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/private/original-author/STATE.json",
+    "sha256": "9bd861d90bd490f55c9eab0d904d82dddeb580a4c8f0441f9164bf50ae21f9cb"
+  },
+  {
+    "bytes": 2539,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/README.md",
+    "sha256": "332de517e3f925ac3c6db517b6bec30bf2af2f57a55f35b330f85a4dcbac8384"
+  },
+  {
+    "bytes": 9363,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/cpu_recovery/run_missing2_once.py",
+    "sha256": "069a12526a9789a62bacb731023c48519eb461201ab6c4b756edc0e80b08e681"
+  },
+  {
+    "bytes": 11092,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/cpu_recovery/run_once_tsm.py",
+    "sha256": "80578397bf2aeef637d5c28f28ed06a8ee196cee0d3da15cb6af1c190d3cfbfb"
+  },
+  {
+    "bytes": 9559,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/native_common.py",
+    "sha256": "8fa18e68260c5376463816ae1a36c369071cc58f417d67bb1198fa64adc669a3"
+  },
+  {
+    "bytes": 18087,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/native_engine.py",
+    "sha256": "e74f300f6eaac84a3eed54e154c9e705913d7b892f4d8f2a1f4125743e437739"
+  },
+  {
+    "bytes": 7592,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/native_extract.py",
+    "sha256": "24b77b5f0bb0627c343c2fd02c11ed5ff10bfaaad90c64984f5792d4cecfd89e"
+  },
+  {
+    "bytes": 20253,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/native_inputs.py",
+    "sha256": "5944e540b7273a591e8d8e30246123c9fd46d08a5496517e3c628caca9eb185c"
+  },
+  {
+    "bytes": 20950,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/native_recovery.py",
+    "sha256": "9abc552789ba8dd326b59b9277e501766f46e46de6125ccb072d47a605ecdc15"
+  },
+  {
+    "bytes": 13345,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/source/run.py",
+    "sha256": "8560a57a22ad718d62ed3109f5d890554fcd87c5b956a8ed6ac04d1fa747f216"
+  },
+  {
+    "bytes": 6458,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/targeted_metadata_closure.py",
+    "sha256": "cb8bab849ba3391bfb1aa44de64ef27eba4a40d3205806e285d2171b00f3bccb"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/REVIEW_READY.json",
+    "bytes": 4186,
+    "sha256": "e67a46aa3bd7c47ead9af78f56cb4254e0eb6a34a6148facc80fb676ab36b8c9"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/TRANSFER_VERIFIED_V2.json",
+    "bytes": 431,
+    "sha256": "12f8e447c0366103baa235d7f2123cde0c3e52d582348945db0ae4f72d574c8b"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-candidate-v2/PUBLICATION_BINDINGS.json",
+    "bytes": 16351,
+    "sha256": "444f66dc97c485cf33b4611769c019e787d927be9b892d91f46b8f6d8e59be62"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-status-v2/BUILD_NOTE.md",
+    "bytes": 3630,
+    "sha256": "67b9c431c016e7eed5e94a5036d948e0f80bf732362c97dc2764f82ef9189fa9"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/review-status-v2/STATUS_CORRECTION.json",
+    "bytes": 612,
+    "sha256": "6e85304dff25a3b64566eb96624a76ead03048df1bf2d50a046ba6cfb799f5f9"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_REVIEW.json",
+    "bytes": 27859,
+    "sha256": "a2555be5f78d0522ff94cc31dd6c154d6010b3bd5765fe8803538e1635072103"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_REVIEW.md",
+    "bytes": 10059,
+    "sha256": "d960a31212c9dcae1ef336891e90c0d7f388fff3d0779a95cdaadd51a48e117c"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_REVIEW_ACCEPTANCE.md",
+    "bytes": 2051,
+    "sha256": "d3cd840641233e686a2265379a415b8a7130cb51f64e2f0a2bdf1a1d2251915f"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_REVIEW_PROMPT.md",
+    "bytes": 5821,
+    "sha256": "8e58f1d36a8bb771442828006f670bbeffefdbb83636d4dc288c276894ea47a0"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_READ_IDENTITIES.json",
+    "bytes": 41647,
+    "sha256": "18ec5a75575d7ea92d79c3ff37c0ede4a128fe8367f080c8f3cc5611fc911977"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/INDEPENDENT_METADATA_INSPECTION.json",
+    "bytes": 159787,
+    "sha256": "8182bc60c0b48f6d2f109be03069180123176f83523df3d85a273a25310ad87e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-implementation/independent_metadata_inspection.py",
+    "bytes": 7334,
+    "sha256": "b03ae953df99d6028e6fbef8319a455eaa9247cb341fea873a3e000e0b694773"
+  },
+  {
+    "bytes": 12806,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/run_racnet_missing5_full.py",
+    "sha256": "00106817d7ffd2a9921a86bfb583ad32766641dd093dbf9c887fabdf4dc3763e"
+  },
+  {
+    "bytes": 1812,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_INTERFACE.md",
+    "sha256": "ddd7c176090c4f8b99e2d9dd9b64da1c0b1d3592ab0a74514734392ab87668ae"
+  },
+  {
+    "bytes": 4944,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/runner_metadata_fixture.py",
+    "sha256": "e7c245b2fb6515a32f84a778f762b132c09ef401cec542038a3dcb8adc8f3f87"
+  },
+  {
+    "bytes": 688,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_METADATA_FIXTURE.json",
+    "sha256": "b2b5fa83cc6173858f1c70122e40d44a4c5fd5e3959cf38908c4e8bfa784ae5c"
+  },
+  {
+    "bytes": 737,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_METADATA_FIXTURE.log",
+    "sha256": "bfcb6016ae82d207f911d3785ec52c7d08bc8f89f4af8de1a5905f5eee9c4f4b"
+  },
+  {
+    "bytes": 926,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_SOURCE_ALLOWLIST.json",
+    "sha256": "f2f12c24ee23d25a12a6661463643d622dfc4a0fc25fe44fcb0a521f62a9a685"
+  },
+  {
+    "bytes": 865,
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_READY.json",
+    "sha256": "9b973161a860e36513043e88db60b2dbf66224da942e4e36c37d988a8588996f"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/missing5-full-runner-v1/RUNNER_BINDINGS.json",
+    "bytes": 1751,
+    "sha256": "08c035a4e314b2ded3d48933b8fa08ce5381f6b5c572c5aca454f4f10be47b29"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/FULL_COMPLETION_RECEIPT.json",
+    "bytes": 4477,
+    "sha256": "9c5bb62af2a0cab7a78205f1c7ef2a6101d95a8bb4994caa22125ecf393b0307"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/PRIOR_FULL_ARM_COMPLETION.json",
+    "bytes": 1490,
+    "sha256": "c4c712f7fee9f9586c5af93b338fca1926c194c2025a1f8a56e2fa375027f64d"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/FINAL_METRICS_SAFE.json",
+    "bytes": 6111,
+    "sha256": "043b4bf17969bdaaa30f12d8c89357c30682691a5c44694a22b4ac62fb3055d3"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/PROCESS_GPU_TERMINAL_SAFE.json",
+    "bytes": 429,
+    "sha256": "e3222b3dc3e593c682f902e47bd58c3014d598fbccbd69a8de6fe263d64ccd24"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/ZERO_COUNT_PRESERVATION_SAFE.json",
+    "bytes": 484,
+    "sha256": "955d3920c583632fd9cd5125e99673f7b84972c6b35c2587a33ac43ee0c8c887"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/SAFE_SUMMARY.md",
+    "bytes": 2331,
+    "sha256": "7c4967afd608cf95f7b9c07413d2cdd3ab6ef0165a97f87b9a34fb7b2c76c224"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/ACCEPTANCE.md",
+    "bytes": 1773,
+    "sha256": "7004b1d7b10b32cbb3fb7979b6d68cefabf7debbc2614d6784d8e83a7dd38ff6"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/SELECTED_CHECKPOINT.json",
+    "bytes": 409,
+    "sha256": "8dcf12da3b132452da8be50b13bfc91ad96a2f416cc7400d7e7564dd393f8a4e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/train_OUTCOME.json",
+    "bytes": 298,
+    "sha256": "e3070174cd9d72ef9885c167f4c674c4925071b2b57547b6d5bf3b042f269698"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/evaluate_OUTCOME.json",
+    "bytes": 298,
+    "sha256": "e3070174cd9d72ef9885c167f4c674c4925071b2b57547b6d5bf3b042f269698"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/BUDGET.json",
+    "bytes": 217,
+    "sha256": "afdd81b44d9f46dd909cb9177695433500350230dbdb5e8b3bdaacf3ad40b784"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/train_RESOURCE_RECEIPT.json",
+    "bytes": 235,
+    "sha256": "afeb3c953d2bd016411a62381df6336ee78ac849e79ef04fff3d4e90177bc82e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/evaluate_RESOURCE_RECEIPT.json",
+    "bytes": 235,
+    "sha256": "30c5308ac6419acef7513e4c56da652fc9767eeaf6133d72daf758ffeec2175e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/raw/PREDICTIONS_COMPLETE.json",
+    "bytes": 326,
+    "sha256": "747b53c304339569e2ecc2258859adb22ff0463600e96a034273cef19d2dcbdc"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/PUBLICATION_BINDINGS.json",
+    "bytes": 5090,
+    "sha256": "06dc2a3f17d42a4f1ad9e8113f34eef75c6ff4448a3d7244452954b3abc55cf9"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/COLLECTION_MANIFEST.json",
+    "bytes": 79404,
+    "sha256": "d0b42af63cd1dd7b5f9e173ae9cdb7364e53b8612eb67e2b071e2bd004e2fac4"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/TRANSFER_VERIFIED.json",
+    "bytes": 104633,
+    "sha256": "714961c7d6f9495749344144fc96d197675c2314e182213ca37676ce035c2361"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/detrc-full-completion/SUPPLEMENT_TRANSFER_VERIFIED.json",
+    "bytes": 1294,
+    "sha256": "04a8a51937589cadac17c0d431f79ac6bc3ee2da2938ead49757b99622c8d88e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/racnet/resource-state-20261113T012754Z/RESOURCE_STATE.json",
+    "bytes": 837,
+    "sha256": "12e0e4812b4e34c0a34a482e670832a4c4902414cfa2bbd013857c534ec0fa70"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/build_aggregate_packet.py",
+    "bytes": 16941,
+    "sha256": "c67ed3b9cd1c3c5fa38eee7deefb7794b6c4de0fc38d9371f216e79de35f8fd7"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/ACCEPTANCE_PLAN.md",
+    "bytes": 1679,
+    "sha256": "0c9c77b6bcc9852341cacf6fe85628f3c3876ae48cb8cfbd0858ccd3b95e4945"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/COMPARISON_SAFE.json",
+    "bytes": 27313,
+    "sha256": "2e6bf530d0eb7f9df78d89bdc29f5629bf2fd99031bc224c3ba2a247913dfa58"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/SOURCE_BINDINGS.json",
+    "bytes": 3179,
+    "sha256": "b6fdc32e9f07d443b37fd037f35e4a498ad77c02195ab1a2c6903221b736e6b7"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/PERFORMANCE_TABLES.md",
+    "bytes": 14370,
+    "sha256": "89d8a4779467f47a1f708699e269b0d28cfc3671d404f3a6f1909503f9d20d0c"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/ACCEPTANCE.md",
+    "bytes": 1032,
+    "sha256": "fd815e5544633538e44106900dd5ce74ea4e08a9e328649741d7ad860672a55a"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/PACKET_SHA256.json",
+    "bytes": 950,
+    "sha256": "54bd0e39b03774b33884a61996b5daa54cdc40cba6e18e984d38beb80aab240e"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/document_metric_coverage.py",
+    "bytes": 4226,
+    "sha256": "614c2966278075a6b46da6fc70a0e2f9aae0f085d7636e6e312b428f266ff3a1"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/CONTEXT_READ_RECEIPT.json",
+    "bytes": 1631,
+    "sha256": "d571b8eb3df933928887b34c45475be6514d2efcfdaf04eb6417c3b61cb59ad2"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/ZERO_COUNTS_AGGREGATE.json",
+    "bytes": 1769,
+    "sha256": "e50e6257124e9e326a8c0d0e0786e8d238c6696ff050b80682e08abce36e30a3"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/DIAGNOSTIC_SUPPLEMENT.md",
+    "bytes": 1244,
+    "sha256": "29fddd703664654fa25ae1933025bf918d5874ceae165d3aae2209570d762b40"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/AGGREGATE_QA_RECEIPT.json",
+    "bytes": 662,
+    "sha256": "55463e9619e320b3e7ac68036f355ca0045c44426c2c8d6ecc8caab5e4886f89"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/FINAL_PACKET_SHA256.json",
+    "bytes": 1831,
+    "sha256": "cfd24c0d4257bdd036b41f5b9d0b213dd882807b8a998e934eafe79dbf461bc2"
+  },
+  {
+    "server_relative_path": "resume20261112/continuation-2244/completed-external-comparison/TRANSFER_VERIFICATION.json",
+    "bytes": 3071,
+    "sha256": "5660e5963ff73d62982bd04d88083fe02a32fcdb0bf76df572f0f6a76a68bec6"
+  },
+  {
+    "server_relative_path": "resume20261112/group-completion/group_summary.json",
+    "bytes": 67918,
+    "sha256": "a4f5349fa187d9511e381176dafc3ac63b7cd867802e1a49a9d33e7ed6c9e0ee"
+  },
+  {
+    "server_relative_path": "resume20261112/group-completion/COMPLETION_RECEIPT.json",
+    "bytes": 5722,
+    "sha256": "8ae7d88b76d6b26cb29aff8fd8051a939e3a3e65bc1160cf612f8e72dbbb0907"
+  },
+  {
+    "server_relative_path": "resume20261111analysis/baseline_source_audit.json",
+    "bytes": 6721,
+    "sha256": "5e050a739b63b5c0703043258beeb073bcc5f96d559a675dd1a7d53ac899ca8c"
+  },
+  {
+    "server_relative_path": "resume20261111analysis/provenance.json",
+    "bytes": 58349,
+    "sha256": "e001bb69ca8fce74078f12c8dae7c2aef5efa3c2d0e59d86c429c6e4f6831906"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/runs/repnet-full357-v4/metrics.json",
+    "bytes": 5407,
+    "sha256": "154ccf020b3e037f37dfd23e5ea8118c47a50eb2c8a2d9ae31cae9aa4f2dfa6a"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/runs/repnet-full357-v4/config.json",
+    "bytes": 5040,
+    "sha256": "8c7097c1096c2ad0375a7adc7d66a43eecb925238f9de511664ab3c4cbfe6901"
+  },
+  {
+    "server_relative_path": "external-baselines-20261112/FULL357_RECEIPT.json",
+    "bytes": 1715,
+    "sha256": "86675021a558c60693cda33d4590a94d0abd2d81f5be033ba626002ed58b9357"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/RUN_CONTRACT.json",
+    "bytes": 4393,
+    "sha256": "e41f69c549ec57762f0876595fd8aed282b87a9ebd2687cd6239a4431be52c47"
+  },
+  {
+    "server_relative_path": "source_snapshots/489dc77b91a21d21215784ff49961edb20dab4fb/temporac_cvpr/metrics.py",
+    "bytes": 1929,
+    "sha256": "fce39c727fc2f139254d20b7b3833e2b9e1dcfebfe23c45be0b69c1669cb83c0"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/driver/score.py",
+    "bytes": 3400,
+    "sha256": "d6ff5350ae60c20c53f45c3b9838bf55245fcc60996c7d83bab7bb03c1d94846"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/driver/inference.py",
+    "bytes": 4637,
+    "sha256": "76ffbaa848497f81f738fa3cd0b164018874581bc32e137c96480e7c47422184"
+  },
+  {
+    "server_relative_path": "baselines/detrc_native_v1/driver/prepare.py",
+    "bytes": 6683,
+    "sha256": "5ec9a27d8b2a3f9bdfdd96bd33e68a157914c9e9709f6b2a49545b693bad3b0b"
+  },
+  {
+    "server_relative_path": "runs/baselines/escounts_official/result.json",
+    "bytes": 452,
+    "sha256": "3fb57fea8678f1e88ae4d7f4b36641d5b06b844fec98d55a09e83a77f1188743"
+  },
+  {
+    "server_relative_path": "runs/baselines/escounts_official_ucfrep/result.json",
+    "bytes": 361,
+    "sha256": "e97a7b2d1dbf54f1b2c8811494a653a651291e5ee41a358987769d9ff6b5eed4"
+  },
+  {
+    "server_relative_path": "runs/baselines/escounts_official_quva/result.json",
+    "bytes": 300,
+    "sha256": "e1d6ba16ad01760a8fa129775ee90a6dbfd6345ae829bfabe25b041f5445281c"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/ASSUMPTIONS.md",
+    "bytes": 997,
+    "sha256": "56cff594c8f619ddde48138108f55a3d688390940d83586b233999b1bf593b3e"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/BUILD_NOTE.md",
+    "bytes": 1800,
+    "sha256": "8efcd889d3dc2db8ce8dbbf94bf9e125cbe814dfbcd55491f9a66ccaebeb6830"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/INVOCATION.md",
+    "bytes": 1701,
+    "sha256": "2af7071334a06053c8fa63bca28aa43d7ee5761b58f0efd00568760bcd6da4c9"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/METADATA_FIXTURE.json",
+    "bytes": 898,
+    "sha256": "543f17742c39d5973394fed914ab8acbfe256cf095426271bb908838882c320e"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/metadata_fixture.py",
+    "bytes": 11008,
+    "sha256": "3b9c2087b01f0847efccb26ce62569ae7c3d6a99f0e47443beb2ca84880d1cd7"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/READ_RECEIPT.json",
+    "bytes": 1266,
+    "sha256": "465b11b3011e9255494379784506c807d104353b9b6c9ac6c24f5f12b4b608ee"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/resume_gpu1_after_racnet.py",
+    "bytes": 17560,
+    "sha256": "9a4857a68f54ac526a95b008e4e222943e4983f6e17fcdb8b7bc2971d64abcad"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/REVIEW_READY.json",
+    "bytes": 1385,
+    "sha256": "d3ec164b100ba809948f288ef51d395f4641cc9064385da9cb450ac530da1f6b"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/SOURCE_ALLOWLIST.json",
+    "bytes": 453,
+    "sha256": "d889036d592e024525619da8c13e6d22637f8bd0247b5d0843c4d6dd4454fc18"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/SPEC.md",
+    "bytes": 828,
+    "sha256": "d3df9ec40a6726beaea535922a246d45384e1c856841041a48a1ca0d449cbc5b"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/STATIC_PARSE.json",
+    "bytes": 104,
+    "sha256": "80dddd2aa3539c009bd784808b3eabc59959b07ba7869be76ca6ad5194b4227b"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/static_parse.py",
+    "bytes": 316,
+    "sha256": "5ec5cade0b3f8d1d4cc9ad0b0710d84ac8d3dfa8de4a3db503832556ca4b5ac6"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/verify_transfer.py",
+    "bytes": 538,
+    "sha256": "becb1541527fc91e99abb0db23bb377cb2c9a9a371deef387f7f5df9e36eb936"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/PACKET_BINDINGS.json",
+    "bytes": 2183,
+    "sha256": "bdfebec89507ee6fbff5a557f9fa09ac1ad96787982b2d91d166f710f62b6d00"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/TRANSFER_VERIFIED.json",
+    "bytes": 123,
+    "sha256": "7dc4243ca0433ee1cc45382b8af31bd89d06fa736a2d68f73fa1e7366ec92b84"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/INDEPENDENT_REVIEW.json",
+    "bytes": 33250,
+    "sha256": "562c668c19fbb627e773ef57b735590336e58bb41303772b1af71f6fad5a2313"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/INDEPENDENT_REVIEW.md",
+    "bytes": 10944,
+    "sha256": "9ec6dce99a218c9c3879a03f755e8663916330c90486ed6b297f4172bcca302b"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/ACCEPTANCE.md",
+    "bytes": 3165,
+    "sha256": "5bdca9c9948eff6a5a43e7215b21fa15a5b9c5d8c3be8cd82058a7fc4eb6c53d"
+  },
+  {
+    "server_relative_path": "resume20261113/ablation-after-racnet/INDEPENDENT_REVIEW_TRANSFER.json",
+    "bytes": 1625,
+    "sha256": "4c2c0bd427fbe1390a268f9ff8445761c320911cf01e06e4f78b4f2f6c010db2"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/FULL_COMPLETION_RECEIPT.json",
+    "bytes": 4555,
+    "sha256": "758d54b5ed4420e7305153dad1418751338c5acfa91a45ea3f6d2898a4895b7d"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/FINAL_METRICS_SAFE.json",
+    "bytes": 4411,
+    "sha256": "25640b08b3db78cd9f117ee407f15fa59196c257d7ec2257cf15859ee0684641"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/ZERO_COUNT_PRESERVATION_SAFE.json",
+    "bytes": 121,
+    "sha256": "c8ae072183a2cc43eba4fe18d9ba38ad6088414a63d8bb33c1658feeee392d97"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/PROCESS_GPU_TERMINAL_SAFE.json",
+    "bytes": 596,
+    "sha256": "7839b25fdf576f12dbeb81d87d28e39953a392ce72dc01e3c6e619f15f79a2e2"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/SAFE_ALLOWLIST_MANIFEST.json",
+    "bytes": 1068,
+    "sha256": "63591202275c51f8109290feb29d34691c0f565169f1a9190f3befbdd2546421"
+  },
+  {
+    "server_relative_path": "resume20261113/transrac-full-completion/evidence/COLLECTION_TRANSFER_RECEIPT.json",
+    "bytes": 604,
+    "sha256": "0d143be37e5e2186e5afe1c042c17713d254da64a96115c92247cba3c8a69d67"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/append_transrac.py",
+    "bytes": 13023,
+    "sha256": "6319ed74fcc02fabd5e332ceed7bb3bc16ad26b527f69abfd0be17705c07ef64"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/COMPARISON_SAFE.json",
+    "bytes": 57754,
+    "sha256": "2edfa6a64332396679d028dea14d86b488889b63449898c01379d81214c2eb77"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/PERFORMANCE_TABLES.md",
+    "bytes": 8936,
+    "sha256": "97c109d0c2fb4da9b2321031fac0b8ce0fbcba9851d50a7c904fc4e6deb48d26"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/ACCEPTANCE.md",
+    "bytes": 1509,
+    "sha256": "2ee420e9febeca356661256251b48ba4f8fe12350a0e3e31596cbdee26733a9f"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/SOURCE_BINDINGS.json",
+    "bytes": 1402,
+    "sha256": "7cb74eae36d21b532de9b3f52abce1e16e4d248c5c5097c63d97604652aeb851"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/PACKET_SHA256.json",
+    "bytes": 784,
+    "sha256": "18e947faad49a99ec8d9b38762821194d80d67b8200164ea053070846cb2b6d0"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/TRANSFER_VERIFICATION.json",
+    "bytes": 1854,
+    "sha256": "38814990e30e24990fdb8a7e3ec5e24328c62ae92137421536c1afacccc86331"
+  },
+  {
+    "server_relative_path": "resume20261113/external-comparison-transrac/SAFE_ALLOWLIST_MANIFEST.json",
+    "bytes": 1610,
+    "sha256": "02d346bc5cea4fc32271f1534d02337ce51b5c7e55a5e45f4467f88ffc22a97a"
+  }
+]

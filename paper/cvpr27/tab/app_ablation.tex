@@ -1,0 +1,20 @@
+% Component ablations on all three benchmarks (test). Rows written by temporac_cvpr/final_tables_ks.py.
+\begin{table*}[h]
+\centering
+\caption{Ablations on all three benchmarks (test, mean$\pm$sample std over three
+seeds; corrected training sets). ``One model per dataset'': a RepCount-A-only,
+a UCFRep-only and a Countix-only decoder, each scored on its own benchmark.
+Best per column in bold.}
+\label{tab:app_ablation}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & MAE & OBO & MAE & OBO & MAE & OBO\\
+\midrule
+\tabinput{tab/app_ablation_rows}
+\bottomrule
+\end{tabular}
+\end{table*}

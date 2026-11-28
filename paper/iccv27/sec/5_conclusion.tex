@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced \method, a tempo-invariant RGB repetition counting framework built around a grid-aligned multi-rate, two-depth token pyramid and an exact algebraic cached pyramid shift.
+By fusing frozen ST-MAE streams across strides $\{2,4,8\}$ and blocks $\{8,12\}$ per temporal cell, turning cached coarser streams $\{4,8,16\}$ into both mass-conserving $1\times/2\times$ density equivariance supervision and zero-re-encoding two-view inference, and unifying cycle-labeled and count-only benchmarks via dataset tokens, balanced sampling, and heterogeneous weak-count supervision, our compact $3.88\text{M}$-parameter decoder avoids both single-rate truncation and brittle tempo routing.
+Extensive evaluations across four benchmarks and \nSeedsWord{} seeds establish state-of-the-art RGB RepCount-A accuracy (MAE \rcMae{}, OBO \rcObo{}), \warpRedES{}\% lower error than ESCounts and \warpRedRN{}\% lower error than RepNet under $0.5\times$--$2.0\times$ non-stationary tempo warping, and $39\times$ lower decoder compute than ESCounts.
+Remaining limitations center on frozen backbone generalization on short cross-domain clips and half-cycle harmonic ambiguity in bilaterally symmetric motions.
+Extending multi-rate pyramids with phase-directional motion cues and lightweight temporal backbone adaptation offers a clear path forward.

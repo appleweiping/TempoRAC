@@ -1,0 +1,19 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Repetitive action counting.}
+Early counters extracted periodicities from optical flow or short-window spectral cues~\cite{levy2015live,runia2018realworld}.
+RepNet~\cite{dwibedi2020repnet} introduced the temporal self-similarity matrix (TSM) for class-agnostic period regression, Context~\cite{zhang2020context} refined windows coarse-to-fine around predicted cycles, and Sight\&Sound~\cite{zhang2021sight} fused audio cues.
+TransRAC~\cite{hu2022transrac} introduced RepCount and multi-scale TSM density regression, followed by MFL~\cite{li2024mfl}, Full-Res~\cite{li2023fullres}, dynamic queries (DeTRC~\cite{ma2026detrc}), multi-instance separation (MultiCounter~\cite{tang2024multicounter}, MultiCounter+~\cite{tang2026multicounterplus}), and dual-branch cross-attention (D$^2$-STX~\cite{wang2026d2stx}).
+ESCounts~\cite{sinha2024escounts} decoded frozen ST-MAE~\cite{feichtenhofer2022masked} tokens using exemplar supervision during training and exemplar-free inference.
+Skeleton counters (PoseRAC~\cite{yao2025poserac}, PAMS~\cite{gao2026pams}) rely on extracted body keypoints, whereas CountLLM~\cite{yao2025countllm} fine-tunes a 7B video LLM after web-scale alignment.
+\method uses pure RGB video with a frozen encoder and a compact $3.88\text{M}$-parameter whole-video decoder.
+
+\paragraph{Multi-rate video modeling and tempo invariance.}
+Most counters enforce one sampling rate: 64-frame resampling in TransRAC, single stride in ESCounts, or 32-frame clips in CountLLM.
+Adaptive methods scan speeds at inference (RepNet), select one video stride (Sight\&Sound), resample predicted windows (Context), or average independent output counts across strides~\cite{gan2023multistride}.
+Unlike dual-backbone recognition networks such as SlowFast~\cite{feichtenhofer2019slowfast}, \method applies a \emph{single frozen transformer} across strides $\{2,4,8\}$, aligns all streams onto a shared frame grid for dense pre-decoding fusion, and shifts cached streams algebraically into an exact unpadded $2\times$ view without re-encoding or interpolation.
+
+\paragraph{Multi-dataset learning and multimodal LLMs.}
+Unifying benchmarks with differing label granularities benefits from shared backbones paired with lightweight dataset conditioning~\cite{zhou2022multidataset}; a zero-initialized dataset token and balanced sampling align RepCount-A, UCFRep, and Countix inside one decoder.
+Although multimodal LLMs such as Qwen3-VL~\cite{qwen3vl} describe actions well, their zero-shot counting lags; supplementary \cref{app:lm} systematically evaluates FiLM conditioning, LoRA~\cite{hu2022lora} refinement, and description-guided view selection.

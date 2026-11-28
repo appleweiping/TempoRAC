@@ -1,0 +1,58 @@
+\subsection{Efficiency, Tempo-Warp, and Mechanism Analysis}
+\label{sec:analysis}
+
+\paragraph{Computational efficiency and long-video scaling.}
+To evaluate real-world multimedia deployment efficiency, \cref{tab:efficiency} and \cref{fig:analysis}b--c profile exact parameter counts, FLOPs (\texttt{FlopCounterMode}), latency, and peak VRAM on an RTX 4090D.
+With only $3.88\text{M}$ trainable parameters ($5.5\times$ smaller than ESCounts and $>1{,}800\times$ smaller than 7B CountLLM), two-view \method executes in $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.2\,\text{MB}$ VRAM at $T{=}900$---\imp{$39.0\times$ fewer FLOPs}, \imp{$7.3\times$ lower latency}, and \imp{$13.0\times$ lower peak VRAM} than ESCounts ($471.84$ GFLOPs, $75.6\,\text{ms}$, $1{,}366\,\text{MB}$).
+Because spatial attention pooling condenses each grid cell to $256$ channels before temporal reasoning, \method scales smoothly to 2-minute ($3{,}600$-frame) recordings in just $9.65\,\text{ms}$ and $325\,\text{MB}$ VRAM.
+
+\paragraph{Non-stationary tempo-warp stress test.}
+To test robustness under severe intra-video speed drift, we warp all 152 RepCount-A test videos with count-preserving 3-segment speed profiles spanning $0.5\times$--$2.0\times$ (\cref{tab:warp}).
+Single-stride ESCounts degrades sharply ($0.215 \to \warpEsMae{}$, $+37.8\%$, OBO $0.556 \to \warpEsObo{}$) and RepNet rises to \warpRnMae{}.
+\method maintains \warpFullMae{} MAE (2-view) and \warpFullOneViewMae{} MAE / \best{\warpFullOneViewObo{}} OBO (1-view)---\imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) below ESCounts and \imp{\warpRedRN{}\%} below RepNet, outperforming ESCounts' clean-video performance even under severe distortion.
+Adding H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\warpHThreeRedES{}\%} below ESCounts), verifying that mass-conserving contraction directly hardens drift invariance and distills it into single-view decoding.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{../shared_figs/fig_qualitative.pdf}
+\Description{Four qualitative RepCount-A test examples with real frames and predicted event density curves covering fast tempo, slow tempo with two-view synergy, high intra-video drift, and symmetric half-stroke aliasing failure.}
+\vspace{-1.1em}
+\caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
+(a)~Fast pommel horse ($0.93\,\text{s/cyc}$): resolves rapid cycles missed by $s{=}4$.
+(b)~Slow front raise ($2.50\,\text{s/cyc}$): $1\times$ and $2\times$ views bracket GT for exact count (11).
+(c)~Severe fatigue drift ($\text{CV}{=}0.52$): adapts from rapid early pull-ups to slow exhausted reps.
+(d)~Failure mode: symmetric sit-up twists induce $2\times$ half-stroke harmonic aliasing.}
+\label{fig:qual}
+\vspace{-0.5em}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Hyperparameter sensitivity across four design axes} (24 runs on \method-Base; 3 seeds per variant, 5 seeds for highlighted defaults).}
+\label{tab:hparam}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.92}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Axis & Setting & Params & RC$\downarrow$ & UCF$\downarrow$ & CX$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/hparam_rows}
+\bottomrule
+\end{tabular}}
+\vspace{-0.4em}
+\end{table}
+
+\paragraph{Stream specialization, sensitivity sweep, and routing.}
+Zeroing one stream at inference (\cref{fig:analysis}a; supplementary \cref{S-tab:app_knockout}) shows that dropping $s{=}4$ or $s{=}8$ changes fast-tertile error by only $1\%$--$14\%$ yet spikes slow-tertile error by $42\%$--$91\%$, whereas dropping $s{=}2$ hits fast/medium cycles hardest ($+191\%$ RepCount-A, $+201\%$ UCFRep).
+The 24-run sensitivity sweep (\cref{tab:hparam}) confirms that Blocks 8+12 strictly outperform either depth alone across all three benchmarks, balanced repeat $4\times$ is the global optimum over $\{1\times,2\times,6\times\}$, and decoder depth saturates at $L{=}3$.
+Meanwhile, autocorrelation period estimates on frozen ST-MAE tokens agree with ground-truth periods within $1.5\times$ on only $46\%$ of RepCount-A videos (tempogram $43\%$), explaining why learned tempogram routers (val MAE $0.212$--$0.240$) and oracle-period gates ($0.205$) trail dense concatenation ($0.189$--$0.204$).
+Finally, cycle-length stratification confirms unweighted two-view averaging cancels opposite-sign biases across slow Countix ($\ge 96$ frames) and mixed-tempo RepCount-A clips while ultra-short UCFRep cycles favor the $1\times$ pass (\ucfOneViewMae{}/\ucfOneViewObo{}).
+
+\subsection{Qualitative Results and Failure Analysis}
+\label{sec:qual}
+\cref{fig:qual} pairs predicted event densities with real RepCount-A frames across four regimes.
+\method accurately tracks high-frequency pommel horse swings (\cref{fig:qual}a, $32.9$ vs.\ GT $34$; $s{=}4$ gives $31.4$), combines $1\times$ ($10.0$) and $2\times$ ($11.5$) predictions on slow front raises for exact count $11$ (\cref{fig:qual}b), and adapts seamlessly across a $4\times$ fatigue slowdown in pull-ups (\cref{fig:qual}c, $\text{CV}{=}0.52$, $20.9$ vs.\ GT $22$).
+\cref{fig:qual}d illustrates the primary residual failure mode: \emph{symmetric half-stroke aliasing} in alternating sit-up twists, where left and right twists visually repeat twice per annotated cycle ($5.8$ vs.\ GT $3$).
+Across RepCount-A validation, $33$--$43\%$ of total error comes from such $1.15\times$--$2.4\times$ over-counts, where frozen-feature periodicity peaks at true period $p$ over $p/2$ in only $48\%$ of cycles (versus $88\%$ normally).
