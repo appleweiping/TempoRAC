@@ -1,66 +1,6 @@
 \subsection{In-Depth Analysis}
 \label{sec:analysis}
 
-\begin{table*}[t]
-\centering
-\begin{minipage}[t]{0.52\textwidth}
-\centering
-\caption{\textbf{Non-stationary tempo-warp stress test on RepCount-A test} (151 positive videos, $0.5\times$--$2.0\times$ 3-segment piecewise speed drift, \nSeedsWord{} seeds). \method reduces warped error by \imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) vs.\ ESCounts and \imp{\warpRedRN{}\%} vs.\ RepNet.}
-\label{tab:warp}
-\scriptsize
-\setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{0.93}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lccccc}
-\toprule
-& \multicolumn{2}{c}{Clean Test} & \multicolumn{3}{c}{Tempo-Warp ($0.5\times$--$2.0\times$)}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-6}
-Method & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & $\Delta$MAE$\downarrow$\\
-\midrule
-\tabinput{../shared_tabs/warp_rows}
-\bottomrule
-\end{tabular}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.45\textwidth}
-\centering
-\caption{\textbf{Computational efficiency at $T{=}900$ frames} (30\,s @ 30\,fps, RTX 4090D). Frozen ST-MAE ($86.4\text{M}$) runs once offline ($1.84\,\text{s}$ across $\{2,4,8,16\}$; $s{=}16$ adds $+7.5\%$ clips).}
-\label{tab:efficiency}
-\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{0.95}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-Method & Trainable & Decoder & Lat. & Peak\\
- & Params (M) & GFLOPs & (ms) & VRAM (MB)\\
-\midrule
-CountLLM~\cite{yao2025countllm} & $\sim$7{,}000 & -- & -- & --\\
-TransRAC~\cite{hu2022transrac} & 44.16$^\dagger$ & -- & -- & --\\
-RepNet~\cite{dwibedi2020repnet} & 25.77 & -- & -- & --\\
-DeTRC~\cite{ma2026detrc} & 19.70$^\ddagger$ & -- & -- & --\\
-ESCounts~\cite{sinha2024escounts} & 21.35 & 471.84 & 75.60 & 1{,}365.8\\
-\midrule
-\method (1-view) & \best{3.88} & \best{8.16} & \best{5.20} & \best{95.5}\\
-\rowcolor{softrow}
-\method (2-view) & \best{3.88} & 12.11 & 10.30 & 105.2\\
-\bottomrule
-\end{tabular}}
-\end{minipage}
-\vspace{-0.5em}
-\end{table*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.96\textwidth]{../shared_figs/fig_analysis.pdf}
-\vspace{-1.2em}
-\caption{\textbf{Stream specialization, efficiency frontier, and long-video scaling.}
-(a)~Stream knockout ($\Delta$MAE \%, \nSeedsWord{} seeds) across fast/medium/slow tertiles demonstrates coarse-stream specialization on slow cycles and fine-stream reliance on fast/medium cycles.
-(b)~Accuracy vs.\ trainable parameters places \method ($3.88\text{M}$, MAE \rcMae{}) alone on the bottom-left Pareto frontier.
-(c)~Two-view decoder latency and VRAM remain under $9.7\,\text{ms}$ and $325\,\text{MB}$ up to $T{=}3{,}600$ frames, vs.\ $75.6\,\text{ms}$ and $1{,}366\,\text{MB}$ for ESCounts at $T{=}900$.}
-\label{fig:analysis}
-\vspace{-0.5em}
-\end{figure*}
-
 \paragraph{Non-stationary tempo-warp robustness.}
 To evaluate resilience under abrupt intra-video speed shifts, we apply a count-preserving 3-segment piecewise temporal warp ($0.5\times$--$2.0\times$ speed) to all 152 RepCount-A test videos (\cref{tab:warp}).
 Single-stride ESCounts degrades severely ($0.215 \to \warpEsMae{}$, $+37.8\%$, OBO $0.556 \to \warpEsObo{}$) and RepNet rises to \warpRnMae{}.
@@ -73,21 +13,8 @@ A 24-run sensitivity sweep (supplementary \cref{tab:app_hparam}) further confirm
 Meanwhile, autocorrelation period estimation on frozen ST-MAE tokens lands within $1.5\times$ of ground truth on only $46\%$ of RepCount-A videos (local tempogram $43\%$), causing learned tempogram routers (val MAE $0.212$--$0.240$) and oracle-period gates ($0.205$) to trail dense concatenation ($0.189$--$0.204$).
 
 \paragraph{Two-view bias cancellation and efficiency.}
-Cycle-length stratification explains why unweighted $1\times{+}2\times$ averaging works without tempo thresholds: on slow Countix cycles ($\ge 96$ frames), $1\times$ over-counts ($1.37\times$, MAE $0.487$) while $2\times$ cuts MAE to $0.287$; on rapid UCFRep cycles ($12$--$24$ frames), $2\times$ under-counts ($0.74\times$, MAE $0.252$ vs.\ $0.100$), matching UCFRep's single-view edge (\ucfOneViewMae{}/\ucfOneViewObo{}).
+Cycle-length stratification explains why unweighted two-view ($1\times$ and $2\times$) averaging works without tempo thresholds: on slow Countix cycles ($\ge 96$ frames), $1\times$ over-counts ($1.37\times$, MAE $0.487$) while $2\times$ cuts MAE to $0.287$; on rapid UCFRep cycles ($12$--$24$ frames), $2\times$ under-counts ($0.74\times$, MAE $0.252$ vs.\ $0.100$), matching UCFRep's single-view edge (\ucfOneViewMae{}/\ucfOneViewObo{}).
 Profiled via \texttt{FlopCounterMode} on RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), two-view \method requires $3.88\text{M}$ params, $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.2\,\text{MB}$ VRAM at $T{=}900$---\imp{$39.0\times$ fewer FLOPs}, \imp{$7.3\times$ faster}, and \imp{$13.0\times$ less VRAM} than ESCounts---scaling smoothly to 2-minute ($3{,}600$-frame) videos in $9.65\,\text{ms}$ and $325\,\text{MB}$.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.90\textwidth]{../shared_figs/fig_qualitative.pdf}
-\vspace{-1.1em}
-\caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
-(a)~Fast pommel horse ($0.93\,\text{s/cyc}$): multi-rate fusion tracks sharp peaks missed by $s{=}4$.
-(b)~Slow front raise ($2.50\,\text{s/cyc}$): $1\times$ and $2\times$ views bracket GT to hit the exact count (11).
-(c)~Severe fatigue drift ($\text{CV}{=}0.52$): smoothly tracks fast initial pull-ups and slow final reps.
-(d)~Failure case: symmetric sit-up twists induce $2\times$ half-stroke harmonic aliasing.}
-\label{fig:qual}
-\vspace{-0.6em}
-\end{figure*}
 
 \subsection{Qualitative Results and Failure Analysis}
 \label{sec:qual}

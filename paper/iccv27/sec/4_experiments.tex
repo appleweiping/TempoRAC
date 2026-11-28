@@ -85,6 +85,66 @@ Method & Training data & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO
 \vspace{-0.5em}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\begin{minipage}[t]{0.52\textwidth}
+\centering
+\caption{\textbf{Non-stationary tempo-warp stress test on RepCount-A test} (151 positive videos, $0.5\times$--$2.0\times$ 3-segment piecewise speed drift, \nSeedsWord{} seeds). \method reduces warped error by \imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) vs.\ ESCounts and \imp{\warpRedRN{}\%} vs.\ RepNet.}
+\label{tab:warp}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.93}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{Clean Test} & \multicolumn{3}{c}{Tempo-Warp ($0.5\times$--$2.0\times$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Method & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & $\Delta$MAE$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/warp_rows}
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\caption{\textbf{Computational efficiency at $T{=}900$ frames} (30\,s @ 30\,fps, RTX 4090D). Frozen ST-MAE ($86.4\text{M}$) runs once offline ($1.84\,\text{s}$ across $\{2,4,8,16\}$; $s{=}16$ adds $+7.5\%$ clips).}
+\label{tab:efficiency}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.95}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Trainable & Decoder & Lat. & Peak\\
+ & Params (M) & GFLOPs & (ms) & VRAM (MB)\\
+\midrule
+CountLLM~\cite{yao2025countllm} & $\sim$7{,}000 & -- & -- & --\\
+TransRAC~\cite{hu2022transrac} & 44.16$^\dagger$ & -- & -- & --\\
+RepNet~\cite{dwibedi2020repnet} & 25.77 & -- & -- & --\\
+DeTRC~\cite{ma2026detrc} & 19.70$^\ddagger$ & -- & -- & --\\
+ESCounts~\cite{sinha2024escounts} & 21.35 & 471.84 & 75.60 & 1{,}365.8\\
+\midrule
+\method (1-view) & \best{3.88} & \best{8.16} & \best{5.20} & \best{95.5}\\
+\rowcolor{softrow}
+\method (2-view) & \best{3.88} & 12.11 & 10.30 & 105.2\\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\vspace{-0.5em}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../shared_figs/fig_analysis.pdf}
+\vspace{-1.2em}
+\caption{\textbf{Stream specialization, efficiency frontier, and long-video scaling.}
+(a)~Stream knockout ($\Delta$MAE \%, \nSeedsWord{} seeds) across fast/medium/slow tertiles demonstrates coarse-stream specialization on slow cycles and fine-stream reliance on fast/medium cycles.
+(b)~Accuracy vs.\ trainable parameters places \method ($3.88\text{M}$, MAE \rcMae{}) alone on the bottom-left Pareto frontier.
+(c)~Two-view decoder latency and VRAM remain under $9.7\,\text{ms}$ and $325\,\text{MB}$ up to $T{=}3{,}600$ frames, vs.\ $75.6\,\text{ms}$ and $1{,}366\,\text{MB}$ for ESCounts at $T{=}900$.}
+\label{fig:analysis}
+\vspace{-0.5em}
+\end{figure*}
+
 \paragraph{Unified-protocol evaluation.}
 Under identical inputs and scoring (\cref{tab:matrix}), RepCount-A-only \method-Base already lowers MAE from 0.215 (ESCounts) to \ablSingleDataRc{} (\imp{$-\pctRcOnlyES{}\%$}) and raises OBO to \ablSingleDataRcObo{} (\imp{$+\ppRcOnlyES{}\,\text{pp}$}).
 Jointly trained \method-Base improves all four columns, and full \method (\textsc{H1b+H3}) advances MAE on every benchmark further (\imp{$-\pctVsBaseRc{}\%$} RC, \imp{$-\pctVsBaseUcf{}\%$} UCF, \imp{$-\pctVsBaseCx{}\%$} CX, \imp{$-\pctVsBaseQuva{}\%$} zero-shot QUVA), winning MAE on all four datasets and OBO on three of four (with \method-Base leading Countix OBO at 0.691).
@@ -117,3 +177,16 @@ To isolate each training and architectural component over \nSeedsWord{} seeds, \
 \textbf{(1)~Heterogeneous weak-count (H1b) and equivariance (H3):} Starting from density-MSE \method-Base (\ablBaseRc{}$\pm$\ablBaseRcSd{}), adding H1b lowers RC MAE to \ablNoHThreeRc{}, adding H3 lowers it to \ablNoHOnebRc{}, and combining both reaches \best{\rcMae{}}$\pm$\rcMaeSd{} (halving seed variance, $+\ppVsBaseRcObo{}\,\text{pp}$ OBO, paired 95\% bootstrap CI $[+0.005,\,+0.037]$) with zero extra test cost, while distilling $2\times$ invariance into the single-view pass (\ablSingleViewRc{} RC, \ucfOneViewMae{}/\ucfOneViewObo{} UCFRep).
 \textbf{(2)~Multi-rate pyramid and cached shift:} Off \method-Base, single-stride $s{=}4$ raises error everywhere (\ablBaseRc{} $\to$ \ablNoPyrRc{} RC, \ablNoPyrUcfDelta{} UCF, \ablNoPyrCxDelta{} CX); dropping pyramid shift degrades RC to \ablNoShiftRc{} and CX by \ablNoShiftCxDelta{}.
 \textbf{(3)~Two-depth extraction, dataset token, and balanced sampling:} Removing block 8 hurts every dataset (\ablNoDepthRc{} RC, \ablNoDepthUcfDelta{} UCF, \ablNoDepthCxDelta{} CX, 12/15 wins); removing the dataset token (\ablNoTokRc{}) or balanced sampling (\ablNoBalRc{}) destroys positive multi-dataset transfer vs.\ single-dataset training (\ablSingleDataRc{}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{../shared_figs/fig_qualitative.pdf}
+\vspace{-1.1em}
+\caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
+(a)~Fast pommel horse ($0.93\,\text{s/cyc}$): multi-rate fusion tracks sharp peaks missed by $s{=}4$.
+(b)~Slow front raise ($2.50\,\text{s/cyc}$): $1\times$ and $2\times$ views bracket GT to hit the exact count (11).
+(c)~Severe fatigue drift ($\text{CV}{=}0.52$): smoothly tracks fast initial pull-ups and slow final reps.
+(d)~Failure case: symmetric sit-up twists induce $2\times$ half-stroke harmonic aliasing.}
+\label{fig:qual}
+\vspace{-0.6em}
+\end{figure*}

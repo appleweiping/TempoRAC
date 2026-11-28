@@ -3,12 +3,11 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{../shared_figs/fig_framework.pdf}
-\vspace{-1.4em}
-\caption{\textbf{Architecture of \method.}
-A frozen ST-MAE ViT-B/16 encoder processes the input video (shown with real RepCount-A squat frames) once per stride $s\in\{2,4,8\}$ (plus auxiliary cached $s{=}16$) at depths 8 and 12, densely averaging overlapping clips onto a shared frame grid (\cref{sec:pyramid}).
-Shifting cached streams upward produces an exact unpadded $2\times$ tempo-accelerated view without re-encoding (\cref{sec:shift}).
-Spatial attention pooling, per-cell cross-rate fusion with a dataset token $\mathbf{e}_d$, a 3-layer temporal encoder, and a softplus density head predict $\hat d(t)$ in one pass, trained with heterogeneous weak-count supervision ($\mathcal{L}_{\text{het}}$) and mass-conserving $1\times/2\times$ equivariance ($\mathcal{L}_{\text{eq}}$) at zero added inference cost (\cref{sec:decoder,sec:joint}).}
+\includegraphics[width=0.74\textwidth]{../shared_figs/fig_framework.png}
+\vspace{-0.8em}
+\caption{\textbf{Problem diagnosis and architecture of \method.}
+\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift/pseudo-peak bias.
+\emph{Bottom:} \method encodes real RepCount-A squat frames through three stages: (1)~a frozen ST-MAE (blocks 8 \& 12) multi-rate token pyramid at strides $\{2,4,8\}$ plus cached $s{=}16$ (\cref{sec:pyramid}); (2)~algebraic $2\times$ pyramid shift, spatial attention pooling, dataset-token per-cell fusion, and zero-overhead losses $\mathcal{L}_{\text{het}}+\mathcal{L}_{\text{eq}}$ (\cref{sec:shift,sec:joint}); and (3)~a $3.88\text{M}$ whole-video decoder averaging $1\times$ and $2\times$ counts in $10.3\,\text{ms}$ (\cref{sec:decoder}).}
 \label{fig:framework}
 \vspace{-0.6em}
 \end{figure*}

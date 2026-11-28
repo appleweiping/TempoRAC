@@ -14,16 +14,16 @@ Adding H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{../shared_figs/fig_qualitative.pdf}
+\includegraphics[width=0.72\textwidth]{../shared_figs/fig_qualitative.pdf}
 \Description{Four qualitative RepCount-A test examples with real frames and predicted event density curves covering fast tempo, slow tempo with two-view synergy, high intra-video drift, and symmetric half-stroke aliasing failure.}
-\vspace{-1.1em}
+\vspace{-1.2em}
 \caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
 (a)~Fast pommel horse ($0.93\,\text{s/cyc}$): resolves rapid cycles missed by $s{=}4$.
 (b)~Slow front raise ($2.50\,\text{s/cyc}$): $1\times$ and $2\times$ views bracket GT for exact count (11).
 (c)~Severe fatigue drift ($\text{CV}{=}0.52$): adapts from rapid early pull-ups to slow exhausted reps.
 (d)~Failure mode: symmetric sit-up twists induce $2\times$ half-stroke harmonic aliasing.}
 \label{fig:qual}
-\vspace{-0.5em}
+\vspace{-1.2em}
 \end{figure*}
 
 \begin{table}[t]
@@ -32,7 +32,7 @@ Adding H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\
 \label{tab:hparam}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{0.92}
+\renewcommand{\arraystretch}{0.83}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{llcccc}
 \toprule
@@ -41,7 +41,7 @@ Axis & Setting & Params & RC$\downarrow$ & UCF$\downarrow$ & CX$\downarrow$\\
 \tabinput{../shared_tabs/hparam_rows}
 \bottomrule
 \end{tabular}}
-\vspace{-0.4em}
+\vspace{-0.8em}
 \end{table}
 
 \paragraph{Stream specialization, sensitivity sweep, and routing.}
