@@ -1,4 +1,9 @@
-"""Build and AutoTeX-verify a self-contained arXiv LaTeX submission archive (.tar.gz) for TempoRAC."""
+"""Build and AutoTeX-verify a self-contained arXiv LaTeX submission archive (.tar.gz) for TempoRAC.
+
+All custom \\tabinput{} table fragments and metrics_macros.tex are expanded inline into standard
+LaTeX so arXiv Submission v1.5's static dependency scanner recognizes 100% of archived files as
+'Used by: main.tex' with zero false 'Not used' deletion prompts.
+"""
 from __future__ import annotations
 import re, shutil, subprocess, tarfile
 from pathlib import Path
@@ -97,9 +102,16 @@ def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 
 
-def rewrite_paths(text: str) -> str:
+def inline_tabinputs(text: str) -> str:
+    """Replace every \\tabinput{../shared_tabs/<name>} with the verbatim table row lines."""
+    def _repl(m: re.Match) -> str:
+        stem = m.group(1)
+        fp = SHARED_TABS / f"{stem}.tex"
+        assert fp.exists(), f"Missing table fragment: {fp}"
+        return fp.read_text(encoding="utf-8").rstrip("\r\n")
+
+    text = re.sub(r"\\tabinput\{\.\./shared_tabs/([A-Za-z0-9_\-]+)\}", _repl, text)
     text = text.replace("../shared_figs/", "figs/")
-    text = text.replace("../shared_tabs/", "tabs/")
     text = text.replace("../shared_bib/main", "main")
     return text
 
@@ -111,33 +123,32 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1) Populate clean self-contained staging directory (zero ../ paths)
+    # 1) Populate clean self-contained staging directory (zero ../ paths, zero \tabinput)
     (STAGE_DIR / "sec").mkdir()
     (STAGE_DIR / "figs").mkdir()
-    (STAGE_DIR / "tabs").mkdir()
 
     (STAGE_DIR / "main.tex").write_text(ARXIV_MAIN_TEX, encoding="utf-8", newline="\n")
 
-    # Clean preamble (remove xr and rewrite metrics_macros path)
+    # Clean preamble: remove xr, remove \tabinput macro, inline metrics_macros.tex directly
     pre = (CVPR_DIR / "preamble.tex").read_text(encoding="utf-8")
     pre = re.sub(r"^\s*\\usepackage\{xr\}\s*\r?\n", "", pre, flags=re.MULTILINE)
-    pre = rewrite_paths(pre)
+    pre = re.sub(r"^.*\\newcommand\{\\tabinput\}.*\r?\n", "", pre, flags=re.MULTILINE)
+    macros = (SHARED_TABS / "metrics_macros.tex").read_text(encoding="utf-8").rstrip("\r\n")
+    pre = pre.replace(r"\input{../shared_tabs/metrics_macros}", macros)
     (STAGE_DIR / "preamble.tex").write_text(pre, encoding="utf-8", newline="\n")
 
     shutil.copy2(CVPR_DIR / "cvpr.sty", STAGE_DIR / "cvpr.sty")
+    # Temporary for BibTeX generation only (omitted from final archive since main.bbl is bundled)
     shutil.copy2(CVPR_DIR / "ieeenat_fullname.bst", STAGE_DIR / "ieeenat_fullname.bst")
     shutil.copy2(SHARED_BIB / "main.bib", STAGE_DIR / "main.bib")
 
     for name in SEC_FILES:
         txt = (CVPR_DIR / "sec" / name).read_text(encoding="utf-8")
-        txt = rewrite_paths(txt)
+        txt = inline_tabinputs(txt)
         (STAGE_DIR / "sec" / name).write_text(txt, encoding="utf-8", newline="\n")
 
     for name in USED_FIGS:
         shutil.copy2(SHARED_FIGS / name, STAGE_DIR / "figs" / name)
-
-    for p in sorted(SHARED_TABS.glob("*.tex")):
-        shutil.copy2(p, STAGE_DIR / "tabs" / p.name)
 
     # 2) Compile in STAGE_DIR with BibTeX to produce exact main.bbl
     for cmd, tag in [
@@ -154,25 +165,23 @@ def main() -> None:
 
     assert (STAGE_DIR / "main.bbl").exists(), "main.bbl missing after BibTeX!"
 
-    # 3) Package clean POSIX .tar.gz with ONLY source + main.bbl + figures (NO .pdf output, NO .bib, NO .aux/.log)
+    # 3) Package clean POSIX .tar.gz with ONLY files directly referenced via standard LaTeX
     include_files = [
         "main.tex",
         "main.bbl",
         "preamble.tex",
         "cvpr.sty",
-        "ieeenat_fullname.bst",
     ]
     include_files += [f"sec/{n}" for n in SEC_FILES]
     include_files += [f"figs/{n}" for n in USED_FIGS]
-    include_files += [f"tabs/{p.name}" for p in sorted((STAGE_DIR / "tabs").glob("*.tex"))]
 
-    # Verify zero ../ paths remain in any archived .tex file
     for rel in include_files:
         fp = STAGE_DIR / rel
         assert fp.exists(), f"Missing {fp}"
         if rel.endswith(".tex"):
             body = fp.read_text(encoding="utf-8")
             assert "../" not in body, f"Forbidden relative parent path in {rel}"
+            assert "\\tabinput" not in body, f"Unexpanded \\tabinput in {rel}"
 
     with tarfile.open(OUT_TAR, "w:gz", format=tarfile.PAX_FORMAT) as tf:
         for rel in include_files:
@@ -203,7 +212,6 @@ def main() -> None:
     for w in warns[:25]:
         print("  ", w)
 
-    # Verify zero [?] or ?? in extracted text
     if shutil.which("pdftotext"):
         txt = run(["pdftotext", str(SIM_DIR / "main.pdf"), "-"], SIM_DIR).stdout
         bad_q = re.findall(r"\[?\?\]|\?\?", txt)
