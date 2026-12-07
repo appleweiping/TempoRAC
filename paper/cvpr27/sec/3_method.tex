@@ -1,13 +1,13 @@
-\section{Method: TempoRAC}
+\section{TempoRAC}
 \label{sec:method}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{../shared_figs/fig_framework.png}
 \vspace{-0.8em}
-\caption{\textbf{Problem diagnosis and overview of the \method framework.}
-\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift/pseudo-peak bias.
-\emph{Bottom:} \method processes real video frames (RepCount-A squats) through three stages: (1)~a frozen ST-MAE (blocks 8 \& 12) multi-rate token pyramid at strides $\{2,4,8\}$ plus cached $s{=}16$ (\cref{sec:pyramid}); (2)~algebraic $2\times$ pyramid shift, spatial attention pooling, dataset-token per-cell fusion, and zero-overhead training losses $\mathcal{L}_{\text{het}}+\mathcal{L}_{\text{eq}}$ (\cref{sec:shift,sec:joint}); and (3)~a $3.88\text{M}$ whole-video decoder averaging $1\times$ and $2\times$ counts in $10.3\,\text{ms}$ (\cref{sec:decoder}).}
+\caption{\textbf{Problem diagnosis and overview of \method.}
+\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift bias.
+\emph{Bottom:} \method combines a frozen multi-rate token pyramid (Stage~1), algebraic $2\times$ pyramid shift with equivariant weak-count training (Stage~2), and a whole-video counting decoder with two-view averaging (Stage~3).}
 \label{fig:framework}
 \vspace{-0.6em}
 \end{figure*}
@@ -20,7 +20,7 @@ Given an untrimmed RGB video $V=\{I_0,\dots,I_{T-1}\}$ of $T$ frames containing 
 \label{eq:count_integral}
 \end{equation}
 As shown in \cref{fig:framework}, \method comprises four modular components:
-(i)~a \emph{multi-rate, two-depth token pyramid} aligning frozen streams across strides $\{2,4,8\}$ (\cref{sec:pyramid});
+(i)~a \emph{multi-rate two-depth token pyramid} aligning frozen streams across strides $\{2,4,8\}$ (\cref{sec:pyramid});
 (ii)~a \emph{cached pyramid shift} reusing coarser streams $\{4,8,16\}$ as an exact $2\times$ view (\cref{sec:shift});
 (iii)~a \emph{spatial attention pooling and whole-video temporal decoder} fusing all rates per cell (\cref{sec:decoder}); and
 (iv)~\emph{heterogeneous joint supervision with mass-conserving equivariance} across cycle-labeled and count-only datasets (\cref{sec:joint}).
@@ -45,19 +45,11 @@ To preserve motion geometry attenuated by MAE's final pixel-reconstruction block
 
 \subsection{Cached Pyramid Shift}
 \label{sec:shift}
-Dense encoding with stride-proportional clip hops induces an exact scale-shift symmetry across pyramid levels.
+Dense encoding with stride-proportional clip hops induces an exact scale-shift symmetry across pyramid levels:
+\emph{Let $V'$ be the $2\times$ temporally decimated video defined by $V'[i]=V[2i]$; for every unpadded clip starting at frame $j$ of $V'$, the stride-$s$ clip of $V'$ has identical input frames, clip start positions, and cell boundaries to the stride-$2s$ clip of $V$ starting at frame $2j$.}
+Indeed, a stride-$s$ clip of $V'$ at $j$ samples $\{V'[j+sf]\}_{f=0}^{15} = \{V[2j+2sf]\}_{f=0}^{15}$, identically matching the stride-$2s$ clip of $V$ at $2j$; clip starts $j=4sm$ in $V'$ map to $2j=4(2s)m$ in $V$, and each $2s$-frame cell of $V'$ corresponds to one $4s$-frame stride-$2s$ cell of $V$.
 
-\begin{proposition}[Exact Unpadded Pyramid-Shift Correspondence]
-\label{prop:shift}
-Let $V'$ be the $2\times$ temporally decimated video defined by $V'[i]=V[2i]$.
-For every unpadded clip starting at frame $j$ of $V'$, the stride-$s$ clip of $V'$ has identical input frames, clip start positions, and cell boundaries to the stride-$2s$ clip of $V$ starting at frame $2j$.
-\end{proposition}
-\begin{proof}
-A stride-$s$ clip of $V'$ at $j$ samples $\{V'[j+sf]\}_{f=0}^{15} = \{V[2j+2sf]\}_{f=0}^{15}$, identically matching the stride-$2s$ clip of $V$ at $2j$.
-Clip starts $j=4sm$ in $V'$ map to $2j=4(2s)m$ in $V$, matching the exact stride-$2s$ hop schedule; each $2s$-frame cell of $V'$ corresponds to one $4s$-frame stride-$2s$ cell of $V$.
-\end{proof}
-
-By \cref{prop:shift}, shifting the cached pyramid one level upward,
+By this exact correspondence, shifting the cached pyramid one level upward,
 \begin{equation}
 \big\{\mathbf{X}^{(2)},\,\mathbf{X}^{(4)},\,\mathbf{X}^{(8)}\big\}
 \;\longleftarrow\;
@@ -90,9 +82,9 @@ A 3-layer pre-norm \emph{Temporal Encoder} (depthwise temporal conv $k{=}5$, 8-h
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Comparison with state-of-the-art methods across four benchmarks.}
-MAE$\downarrow$, OBO$\uparrow$. Input: V = RGB video, F = flow, A = audio, P = pose, L = 7B video LLM + web-scale pretraining.
-$^\ddagger$: official checkpoint under our scorer. $^\dagger$: cross-dataset without UCFRep. $^\S$: 8-class 487-video subset. $^\flat$: real-valued counts normalized by $c_i$.
+\caption{\textbf{Comparison with state-of-the-art RGB and video-LLM counters across four benchmarks.}
+MAE$\downarrow$, OBO$\uparrow$. Input: V = RGB video, F = flow, P = auxiliary pose branch, L = 7B video LLM + web-scale pretraining.
+$^\ddagger$: official checkpoint under our scorer. $^\dagger$: cross-dataset without UCFRep. $^\flat$: real-valued counts normalized by $c_i$.
 Best RGB-only results in \textbf{bold}. \method: mean$\pm$std over \nSeedsWord{} seeds (two-view average).}
 \label{tab:main}
 \scriptsize
@@ -105,9 +97,9 @@ Best RGB-only results in \textbf{bold}. \method: mean$\pm$std over \nSeedsWord{}
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
 Method & Venue & Input & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$\\
 \midrule
+Huang~\etal~\cite{huang2020improving} & CVPR'20 & V & 0.527 & 0.159 & -- & -- & -- & -- & -- & --\\
 RepNet~\cite{dwibedi2020repnet} & CVPR'20 & V & 0.995 & 0.013 & 0.474$^\dagger$ & 0.371$^\dagger$ & 0.364$^\flat$ & 0.697$^\flat$ & \best{0.104}$^\flat$ & \best{0.830}$^\flat$\\
-Context~\cite{zhang2020context} & CVPR'20 & V & 0.879 & 0.155 & 0.147 & 0.790 & -- & -- & -- & --\\
-Sight\&Sound~\cite{zhang2021sight} & CVPR'21 & V+A & -- & -- & 0.143 & 0.800 & 0.307 & 0.511 & -- & --\\
+Context~\cite{zhang2020context} & CVPR'20 & V & 0.879 & 0.155 & \best{0.147} & \best{0.790} & -- & -- & -- & --\\
 TransRAC~\cite{hu2022transrac} & CVPR'22 & V & 0.443 & 0.291 & 0.640$^\dagger$ & 0.324$^\dagger$ & -- & -- & -- & --\\
 Full-Res~\cite{li2023fullres} & arXiv'23 & V & 0.410 & 0.327 & -- & -- & -- & -- & -- & --\\
 MFL~\cite{li2024mfl} & WACV'24 & V+F & 0.384 & 0.386 & 0.388 & 0.510 & -- & -- & -- & --\\
@@ -115,10 +107,8 @@ ESCounts~\cite{sinha2024escounts} & ACCV'24 & V & 0.213 & 0.563 & 0.216 & 0.704 
 ESCounts$^\ddagger$ & ACCV'24 & V & 0.215 & 0.556 & 0.342$^\dagger$ & 0.467$^\dagger$ & 0.400$^\dagger$ & 0.486$^\dagger$ & 0.299 & 0.300\\
 DeTRC~\cite{ma2026detrc} & IJCV'26 & V & 0.262 & 0.543 & -- & -- & -- & -- & -- & --\\
 D$^2$-STX~\cite{wang2026d2stx} & CVPR'26F & V+P & 0.255 & 0.500 & 0.236 & 0.777 & 0.278 & 0.734 & -- & --\\
-CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & 0.162 & 0.639 & 0.116 & 0.839 & 0.215 & 0.801 & -- & --\\
 \midrule
-PoseRAC~\cite{yao2025poserac}$^\S$ & ICONIP'24 & P & 0.236 & 0.560 & -- & -- & -- & -- & -- & --\\
-PAMS~\cite{gao2026pams} & CVPR'26F & P & 0.129 & 0.842 & 0.208 & 0.686 & 0.098 & 0.879 & -- & --\\
+CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & 0.162 & 0.639 & 0.116 & 0.839 & 0.215 & 0.801 & -- & --\\
 \midrule
 \rowcolor{softrow}
 \tabinput{../shared_tabs/main_our_row}
@@ -143,16 +133,16 @@ We therefore supervise $\mathcal{B}_{\text{cnt}}$ via normalized integral Smooth
 with $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, and $\lambda_{\text{sup}}{=}25$.
 
 \paragraph{Mass-conserving pyramid-shift equivariance (H3).}
-Rather than treating \cref{prop:shift} only as stochastic data augmentation, we operationalize it directly as an equivariance objective.
+Rather than treating the scale-shift identity only as stochastic data augmentation, we operationalize it directly as an equivariance objective.
 For every shift-eligible video in a batch (remaining cycles $\ge 8$ frames after $2\times$ shift), both the $1\times$ pyramid and the cached $2\times$-shifted pyramid traverse the shared decoder, producing $\hat d_{1\times}(t)$ and $\hat d_{2\times}(u)$.
 Because each shifted cell $u$ spans two base-grid cells, exact mass conservation defines the contracted density $\tilde d_{1\times}(u) = \hat d_{1\times}(2u) + \hat d_{1\times}(2u{+}1)$.
 We minimize symmetric stop-gradient ($\mathrm{sg}[\cdot]$) density contraction error $\mathcal{L}_{\text{eq},d}$ and relative count discrepancy $\mathcal{L}_{\text{eq},c}$:
 \begin{align}
 \mathcal{L}_{\text{eq},d} &= \frac{1}{2\sum_u m_u}\sum_u m_u \Big[\big(\hat d_{2\times}(u){-}\mathrm{sg}[\tilde d_{1\times}(u)]\big)^2 \nonumber\\[-2pt]
 &\qquad\qquad\qquad\qquad\; + \big(\tilde d_{1\times}(u){-}\mathrm{sg}[\hat d_{2\times}(u)]\big)^2\Big], \label{eq:loss_eqd}\\
-\mathcal{L}_{\text{eq}} &= 100\,\mathcal{L}_{\text{eq},d} + 0.25\,\mathcal{L}_{\text{eq},c}, \nonumber\\
+\mathcal{L}_{\text{eq}} &= 100\,\mathcal{L}_{\text{eq},d} + 0.25\,\mathcal{L}_{\text{eq},c}, \label{eq:loss_eq}\\
 \mathcal{L}_{\text{total}} &= \tfrac{1}{2}\big(\mathcal{L}_{\text{het}}^{(1\times)}{+}\mathcal{L}_{\text{het}}^{(2\times)}\big) + 0.2\,\mathcal{L}_{\text{eq}},
-\label{eq:loss_eq}
+\label{eq:loss_total}
 \end{align}
 with $\mathcal{L}_{\text{eq},c} = \frac{|\hat c_{2\times}-\mathrm{sg}[\hat c_{1\times}]| + |\hat c_{1\times}-\mathrm{sg}[\hat c_{2\times}]|}{2\max(1,\,\frac{1}{2}\mathrm{sg}[\hat c_{1\times}+\hat c_{2\times}])}$.
 

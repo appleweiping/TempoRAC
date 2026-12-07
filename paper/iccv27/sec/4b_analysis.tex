@@ -5,7 +5,7 @@
 To evaluate resilience under abrupt intra-video speed shifts, we apply a count-preserving 3-segment piecewise temporal warp ($0.5\times$--$2.0\times$ speed) to all 152 RepCount-A test videos (\cref{tab:warp}).
 Single-stride ESCounts degrades severely ($0.215 \to \warpEsMae{}$, $+37.8\%$, OBO $0.556 \to \warpEsObo{}$) and RepNet rises to \warpRnMae{}.
 \method holds \warpFullMae{} MAE (2-view) and \warpFullOneViewMae{} MAE / \best{\warpFullOneViewObo{}} OBO (1-view)---\imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) below ESCounts and \imp{\warpRedRN{}\%} below RepNet, beating ESCounts' clean score even under severe distortion.
-Adding H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\warpHThreeRedES{}\%} below ESCounts), verifying that mass-conserving scale-shift supervision directly fortifies temporal drift invariance and distills it into single-view decoding.
+Removing the multi-rate pyramid degrades warped MAE from $0.172$ to $0.193$, while adding H3 equivariance alone achieves \best{\warpHThreeMae{}} warped MAE (\imp{\warpHThreeRedES{}\%} below ESCounts), verifying that multi-rate fusion supplies the scale basis and mass-conserving contraction fortifies drift invariance.
 
 \paragraph{Stream knockout, sensitivity sweep, and dense fusion vs.\ routing.}
 Zeroing individual streams at inference across tempo tertiles (\cref{fig:analysis}a; supplementary \cref{tab:app_knockout}) shows that dropping $s{=}4$ or $s{=}8$ changes fast-tertile MAE by only $1\%$--$14\%$ yet spikes slow-tertile MAE by $42\%$--$91\%$, whereas dropping $s{=}2$ hurts fast cycles most ($+191\%$ RepCount-A, $+201\%$ UCFRep).
@@ -14,11 +14,12 @@ Meanwhile, autocorrelation period estimation on frozen ST-MAE tokens lands withi
 
 \paragraph{Two-view bias cancellation and efficiency.}
 Cycle-length stratification explains why unweighted two-view ($1\times$ and $2\times$) averaging works without tempo thresholds: on slow Countix cycles ($\ge 96$ frames), $1\times$ over-counts ($1.37\times$, MAE $0.487$) while $2\times$ cuts MAE to $0.287$; on rapid UCFRep cycles ($12$--$24$ frames), $2\times$ under-counts ($0.74\times$, MAE $0.252$ vs.\ $0.100$), matching UCFRep's single-view edge (\ucfOneViewMae{}/\ucfOneViewObo{}).
-Profiled via \texttt{FlopCounterMode} on RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), two-view \method requires $3.88\text{M}$ params, $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.2\,\text{MB}$ VRAM at $T{=}900$---\imp{$39.0\times$ fewer FLOPs}, \imp{$7.3\times$ faster}, and \imp{$13.0\times$ less VRAM} than ESCounts---scaling smoothly to 2-minute ($3{,}600$-frame) videos in $9.65\,\text{ms}$ and $325\,\text{MB}$.
+Profiled via PyTorch FlopCounterMode on RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), two-view \method requires $3.88\text{M}$ params, $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.2\,\text{MB}$ VRAM at $T{=}900$---\imp{$39.0\times$ fewer FLOPs}, \imp{$7.3\times$ faster}, and \imp{$13.0\times$ less VRAM} than ESCounts---scaling smoothly to 2-minute ($3{,}600$-frame) videos in $9.65\,\text{ms}$ and $325\,\text{MB}$.
 
-\subsection{Qualitative Results and Failure Analysis}
+\subsection{Qualitative Results, Failure Analysis, and Limitations}
 \label{sec:qual}
 \cref{fig:qual} compares predicted event densities with real RepCount-A test frames.
 \method resolves rapid pommel-horse cycles (\cref{fig:qual}a, $32.9$ vs.\ GT $34$; $s{=}4$ gives $31.4$), combines complementary $1\times$ ($10.0$) and $2\times$ ($11.5$) predictions on slow front raises for exact count $11$ (\cref{fig:qual}b), and adapts cleanly across a $4\times$ fatigue slowdown in pull-ups (\cref{fig:qual}c, $\text{CV}{=}0.52$, $20.9$ vs.\ GT $22$).
 \cref{fig:qual}d highlights the primary residual failure mode: \emph{half-stroke harmonic aliasing} on alternating sit-up twists, where visually symmetric left/right sub-strokes generate two peaks per annotated cycle ($5.8$ vs.\ GT $3$).
 Across RepCount-A validation, $33$--$43\%$ of total error stems from such $1.15\times$--$2.4\times$ over-counts, where frozen-feature periodicity peaks at true period $p$ over $p/2$ in only $48\%$ of cycles (versus $88\%$ on normal videos).
+A secondary limitation involves frozen Kinetics-400 features on short cross-domain clips (e.g., QUVA non-human motions or ultra-short UCFRep cycles), where $2\times$ shift can compress cycles below 8 frames; single-view decoding already reaches $0.779$ UCFRep OBO, pointing toward lightweight phase-directional cues and horizon-aware fusion.

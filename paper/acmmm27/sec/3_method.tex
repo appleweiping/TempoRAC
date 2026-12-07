@@ -1,14 +1,14 @@
-\section{Methodology}
+\section{TempoRAC}
 \label{sec:method}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.68\textwidth]{../shared_figs/fig_framework.png}
-\Description{Two-tier TempoRAC architecture diagram on a white background showing top single-rate tempo bottleneck diagnosis with three failure modes and bottom three-stage TempoRAC framework using real RepCount-A squat frames: Multi-Rate Token Pyramid with frozen ST-MAE blocks 8 and 12, Cached Shift and Equivariant Training with weak-count and mass-conserving losses, and Whole-Video Counting Decoder with two-view averaging.}
+\Description{Two-tier TempoRAC architecture diagram on a white background showing top single-rate tempo bottleneck diagnosis with three failure modes and bottom three-stage TempoRAC framework using real RepCount-A squat frames: Multi-Rate Token Pyramid with frozen ST-MAE, Cached Shift and Equivariant Training with weak-count and mass-conserving losses, and Whole-Video Counting Decoder with two-view averaging.}
 \vspace{-0.8em}
-\caption{\textbf{Problem diagnosis and overview of the \method framework.}
-\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift/pseudo-peak bias.
-\emph{Bottom:} \method processes real RepCount-A squat frames through three stages: (1)~a frozen ST-MAE (blocks 8 \& 12) multi-rate token pyramid at strides $\{2,4,8\}$ plus cached $s{=}16$ (\cref{sec:pyramid}); (2)~algebraic $2\times$ pyramid shift, spatial attention pooling, dataset-token fusion, and zero-overhead training losses $\mathcal{L}_{\text{het}}+\mathcal{L}_{\text{eq}}$ (\cref{sec:shift,sec:joint}); and (3)~a $3.88\text{M}$ whole-video decoder averaging $1\times$ and $2\times$ counts in $10.3\,\text{ms}$ (\cref{sec:decoder}).}
+\caption{\textbf{Problem diagnosis and overview of \method.}
+\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift bias.
+\emph{Bottom:} \method combines a frozen multi-rate token pyramid (Stage~1), algebraic $2\times$ pyramid shift with equivariant weak-count training (Stage~2), and a whole-video counting decoder with two-view averaging (Stage~3).}
 \label{fig:framework}
 \vspace{-0.5em}
 \end{figure*}
@@ -21,7 +21,7 @@ Given an RGB video $V=\{I_0,\dots,I_{T-1}\}$ of $T$ frames containing $c\ge 0$ r
 \label{eq:count_integral}
 \end{equation}
 As shown in \cref{fig:framework}, \method couples four compact stages:
-(i)~a \emph{multi-rate, two-depth token pyramid} (\cref{sec:pyramid});
+(i)~a \emph{multi-rate two-depth token pyramid} (\cref{sec:pyramid});
 (ii)~a \emph{cached pyramid shift} yielding an exact unpadded $2\times$ tempo view (\cref{sec:shift});
 (iii)~a \emph{spatial attention pooling and whole-video temporal decoder} (\cref{sec:decoder}); and
 (iv)~\emph{heterogeneous joint supervision and mass-conserving equivariance} across cycle-labeled and count-only benchmarks (\cref{sec:joint}).
@@ -47,13 +47,8 @@ To preserve motion geometry attenuated in MAE's final reconstruction block~\cite
 \subsection{Cached Pyramid Shift}
 \label{sec:shift}
 Stride-proportional hops induce an exact scale-shift symmetry across cached pyramid levels:
-\begin{proposition}[Exact Unpadded Pyramid-Shift Correspondence]
-\label{prop:shift}
-For the $2\times$ temporally decimated video $V'[i]=V[2i]$, every unpadded stride-$s$ clip of $V'$ starting at frame $j$ has identical input frames, hop positions, and cell boundaries to the stride-$2s$ clip of $V$ starting at frame $2j$.
-\end{proposition}
-\begin{proof}
-A stride-$s$ clip of $V'$ at $j$ reads $\{V'[j+sf]\}_{f=0}^{15}=\{V[2j+2sf]\}_{f=0}^{15}$, matching the stride-$2s$ clip of $V$ at $2j$; clip starts $j=4sm$ map to $2j=4(2s)m$, and each $2s$-frame cell of $V'$ maps to one $4s$-frame stride-$2s$ cell of $V$.
-\end{proof}
+\emph{For the $2\times$ temporally decimated video $V'[i]=V[2i]$, every unpadded stride-$s$ clip of $V'$ starting at frame $j$ has identical input frames, hop positions, and cell boundaries to the stride-$2s$ clip of $V$ starting at frame $2j$.}
+Indeed, a stride-$s$ clip of $V'$ at $j$ reads $\{V'[j+sf]\}_{f=0}^{15}=\{V[2j+2sf]\}_{f=0}^{15}$, matching the stride-$2s$ clip of $V$ at $2j$; clip starts $j=4sm$ map to $2j=4(2s)m$, and each $2s$-frame cell of $V'$ maps to one $4s$-frame stride-$2s$ cell of $V$.
 
 Shifting cached streams upward by one level,
 \begin{equation}
@@ -97,15 +92,15 @@ We replace full-weight pseudo-peak regression with normalized integral Smooth-L1
 where $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, and $\lambda_{\text{sup}}{=}25$.
 
 \paragraph{Mass-conserving pyramid-shift equivariance (H3).}
-We directly operationalize \cref{prop:shift} as paired training supervision.
+We directly operationalize the scale-shift identity as paired training supervision.
 For every shift-eligible video (remaining cycles $\ge 8$ frames), both $1\times$ and cached $2\times$ pyramids run through the shared decoder, yielding $\hat d_{1\times}(t)$ and $\hat d_{2\times}(u)$.
 Under exact $2\times$ contraction, each shifted cell $u$ sums two base cells, $\tilde d_{1\times}(u)=\hat d_{1\times}(2u)+\hat d_{1\times}(2u{+}1)$, supervised via symmetric stop-gradient ($\mathrm{sg}[\cdot]$) density contraction $\mathcal{L}_{\text{eq},d}$ and relative count conservation $\mathcal{L}_{\text{eq},c}$:
 \begin{align}
 \mathcal{L}_{\text{eq},d} &= \frac{1}{2\sum_u m_u}\sum_u m_u \Big[\big(\hat d_{2\times}(u){-}\mathrm{sg}[\tilde d_{1\times}(u)]\big)^2 \nonumber\\[-2pt]
 &\qquad\qquad\qquad\qquad\; + \big(\tilde d_{1\times}(u){-}\mathrm{sg}[\hat d_{2\times}(u)]\big)^2\Big], \label{eq:loss_eqd}\\
-\mathcal{L}_{\text{eq}} &= 100\,\mathcal{L}_{\text{eq},d} + 0.25\,\mathcal{L}_{\text{eq},c}, \nonumber\\
+\mathcal{L}_{\text{eq}} &= 100\,\mathcal{L}_{\text{eq},d} + 0.25\,\mathcal{L}_{\text{eq},c}, \label{eq:loss_eq}\\
 \mathcal{L}_{\text{total}} &= \tfrac{1}{2}\big(\mathcal{L}_{\text{het}}^{(1\times)}{+}\mathcal{L}_{\text{het}}^{(2\times)}\big) + 0.2\,\mathcal{L}_{\text{eq}},
-\label{eq:loss_eq}
+\label{eq:loss_total}
 \end{align}
 with $\mathcal{L}_{\text{eq},c} = \frac{|\hat c_{2\times}-\mathrm{sg}[\hat c_{1\times}]| + |\hat c_{1\times}-\mathrm{sg}[\hat c_{2\times}]|}{2\max(1,\,\frac{1}{2}\mathrm{sg}[\hat c_{1\times}+\hat c_{2\times}])}$.
 Only the $3.88\text{M}$ decoder trains via AdamW~\cite{loshchilov2019decoupled} (frozen ST-MAE, crops $p{=}0.5$); both $\mathcal{L}_{\text{het}}$ and $\mathcal{L}_{\text{eq}}$ are training-only, preserving exact $3.88\text{M}$ parameters and $10.3\,\text{ms}$ test latency.

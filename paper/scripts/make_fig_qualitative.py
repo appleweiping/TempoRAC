@@ -17,14 +17,15 @@ OUT_DIR = REPO / "paper" / "shared_figs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["DejaVu Sans", "Arial"],
-    "font.size": 8.0,
-    "axes.titlesize": 8.5,
-    "axes.labelsize": 7.8,
-    "xtick.labelsize": 7.0,
-    "ytick.labelsize": 7.0,
-    "legend.fontsize": 7.2,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 8.4,
+    "axes.titlesize": 9.0,
+    "axes.labelsize": 8.2,
+    "xtick.labelsize": 7.4,
+    "ytick.labelsize": 7.4,
+    "legend.fontsize": 7.6,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })

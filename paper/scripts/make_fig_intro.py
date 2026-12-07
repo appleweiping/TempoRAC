@@ -20,14 +20,15 @@ OUT_DIR = REPO / "paper/shared_figs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["DejaVu Sans", "Arial"],
-    "font.size": 7.8,
-    "axes.titlesize": 8.4,
-    "axes.labelsize": 7.8,
-    "xtick.labelsize": 7.0,
-    "ytick.labelsize": 7.0,
-    "legend.fontsize": 6.9,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 8.2,
+    "axes.titlesize": 8.8,
+    "axes.labelsize": 8.2,
+    "xtick.labelsize": 7.5,
+    "ytick.labelsize": 7.5,
+    "legend.fontsize": 7.3,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
@@ -76,21 +77,23 @@ def make_fig(warp_numbers: dict | None = None):
 
     # Shaded 16-frame clip span for each pyramid stride @ 30fps: s=2 -> 1.07s, s=4 -> 2.13s, s=8 -> 4.27s
     for x, col, lab, dx, ha in [
-        (1.07, "#DC2626", "$s{=}2$\n(1.1s)",  0.08, "left"),
-        (2.13, "#D97706", "$s{=}4$\n(2.1s)",  0.08, "left"),
-        (4.27, "#0D9488", "$s{=}8$\n(4.3s)", -0.09, "right"),
+        (1.07, "#DC2626", "$s{=}2$\n(1.1s)",  0.09, "left"),
+        (2.13, "#D97706", "$s{=}4$\n(2.1s)",  0.09, "left"),
+        (4.27, "#0D9488", "$s{=}8$\n(4.3s)", -0.10, "right"),
     ]:
         ax0.axvline(x, color=col, ls="--", lw=1.15, zorder=4)
-        ax0.text(x + dx, 132, lab, color=col, fontsize=6.5, fontweight="bold", va="top", ha=ha, zorder=5)
+        ax0.text(x + dx, 138, lab, color=col, fontsize=7.0, fontweight="bold", va="top", ha=ha, zorder=5)
 
+    # Place summary callout strictly in open upper-right space (x > 4.42) so s=8 line never touches it
     ax0.text(
-        0.975, 0.56,
-        f"5–95% span: {p5:.2f}–{p95:.2f} s (6.6×)\nIntra-video CV > 25%: {frac_cv25:.1f}%",
-        transform=ax0.transAxes, ha="right", va="top", fontsize=6.4, color="#0F172A",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CBD5E1", alpha=0.96, lw=0.6),
+        0.985, 0.94,
+        f"5–95%: {p5:.2f}–{p95:.2f} s\n(6.6× span)\nCV > 25%: {frac_cv25:.1f}%",
+        transform=ax0.transAxes, ha="right", va="top", fontsize=6.8, color="#0F172A",
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="white", edgecolor="#CBD5E1", alpha=0.98, lw=0.65),
+        zorder=6,
     )
     ax0.set_xlim(0.2, 6.2)
-    ax0.set_ylim(0, 140)
+    ax0.set_ylim(0, 146)
     ax0.set_xlabel("Per-video median cycle duration (s)")
     ax0.set_ylabel("Videos")
     ax0.set_title("(a) Wide Tempo Spread & Drift (RepCount-A)", fontweight="bold", loc="left", pad=5)
