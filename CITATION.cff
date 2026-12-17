@@ -1,12 +1,16 @@
 cff-version: 1.2.0
-message: "If you use this independent reproduction, cite both the original paper and this repository."
-title: "PAMS RAC Reproduction"
+message: "If you use TempoRAC in your research, please cite this repository."
+title: "TempoRAC: Lightweight Multi-Rate Token Pyramids for Tempo-Invariant Video Repetition Counting"
 type: software
-version: 0.1.0
+authors:
+  - family-names: "Yan"
+    given-names: "Weiping"
+    affiliation: "University of Minnesota, Twin Cities"
 license: Apache-2.0
-repository-code: "https://github.com/appleweiping/pams-rac-reproduction"
-date-released: 2026-07-27
+repository-code: "https://github.com/appleweiping/TempoRAC"
+url: "https://github.com/appleweiping/TempoRAC"
 keywords:
-  - repetitive action counting
-  - self-supervised learning
+  - video repetition counting
+  - multi-rate token pyramid
+  - temporal equivariance
   - computer vision

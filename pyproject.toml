@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "pams-rac-reproduction"
 version = "0.1.0"
-description = "Independent, auditable reproduction of PAMS for repetitive action counting"
+description = "TempoRAC: Lightweight Multi-Rate Token Pyramids for Tempo-Invariant Video Repetition Counting"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10,<3.13"
-authors = [{ name = "PAMS Reproduction Contributors" }]
+authors = [{ name = "Weiping Yan" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: Apache Software License",
