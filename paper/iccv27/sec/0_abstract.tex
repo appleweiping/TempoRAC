@@ -1,8 +1,8 @@
 \begin{abstract}
-Video repetition counting is fundamentally a multi-scale temporal problem, as action cycles span nearly an order of magnitude across videos and drift within single performances.
-Existing RGB counters fix one clip stride or a uniform frame budget, trading temporal resolution against slow-cycle coverage while degrading under speed drift and count-only label mismatch.
-We present \method, a lightweight architecture combining multi-rate grid alignment, algebraic scale-shift reuse, and equivariant multi-dataset training over one frozen transformer.
-A frozen ST-MAE token pyramid at strides $\{2,4,8\}$ and blocks $\{8,12\}$ aligns fast motion and slow context per cell, while shifting cached streams to $\{4,8,16\}$ yields an exact unpadded $2\times$ view without re-encoding.
-A $3.88\text{M}$ whole-video decoder unifies RepCount-A, UCFRep, and Countix via dataset tokens, weak-count supervision, and mass-conserving $1\times/2\times$ equivariance at zero test overhead.
-Experiments across four benchmarks and \nSeedsWord{} seeds establish state-of-the-art RGB RepCount-A accuracy (MAE \rcMae{}, OBO \rcObo{}), \warpRedES{}\% lower tempo-warp error than ESCounts (\warpRedRN{}\% vs.\ RepNet), and $39\times$ fewer decoder FLOPs.
+Video repetition counting is fundamentally a multi-scale temporal problem, as action cycles span nearly an order of magnitude across videos and drift markedly within single performances.
+However, existing RGB counters fix one clip stride or a uniform frame budget, trading temporal resolution against slow-cycle coverage while degrading under non-stationary speed drift and count-only label mismatch.
+To address these challenges, we present \method, a lightweight architecture combining multi-rate grid alignment, algebraic scale-shift reuse, and equivariant multi-dataset training over one frozen video transformer.
+Specifically, a frozen ST-MAE token pyramid across strides $\{2,4,8\}$ and blocks $\{8,12\}$ aligns fast motion and multi-second context per cell, while shifting cached streams upward to $\{4,8,16\}$ synthesizes an exact unpadded $2\times$ tempo view without backbone re-encoding.
+Furthermore, a $3.88\text{M}$-parameter whole-video decoder unifies RepCount-A, UCFRep, and Countix via dataset tokens, heterogeneous weak-count supervision, and mass-conserving $1\times/2\times$ density equivariance at zero test overhead.
+Experiments across four public benchmarks establish state-of-the-art RGB RepCount-A accuracy (MAE \rcMae{}, OBO \rcObo{}), cut non-stationary tempo-warp error by \warpRedES{}\% over ESCounts and \warpRedRN{}\% over RepNet, and require $\effFlopsRatio{}\times$ fewer decoder FLOPs than ESCounts.
 \end{abstract}

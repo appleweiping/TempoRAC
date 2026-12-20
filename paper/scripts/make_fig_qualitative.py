@@ -1,5 +1,5 @@
 """Generate Figure 4: Qualitative density & real RepCount-A frame showcase.
-Reads E:/ICASSP_TempoRAC/TempoRAC-CVPR/tmp/qual_pack/qual_export/ and outputs vector PDF + 300-DPI PNG.
+Reads tmp/qual_pack/qual_export/ and outputs vector PDF + 300-DPI PNG.
 """
 from __future__ import annotations
 import json
@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
+REPO = Path(__file__).resolve().parents[2]
 QROOT = REPO / "tmp" / "qual_pack" / "qual_export"
 OUT_DIR = REPO / "paper" / "shared_figs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

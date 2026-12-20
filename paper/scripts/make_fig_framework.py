@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
+REPO = Path(__file__).resolve().parents[2]
 ICON_SHEET = REPO / "tmp/icons/icons_sheet.jpg"
 FRAMES_DIR = REPO / "tmp/qual_pack/qual_export/frames/stu6_63"
 SC_PATH = REPO / "tmp/qual_pack/qual_export/showcase_curves.json"

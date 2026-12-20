@@ -1,9 +1,9 @@
 \section{Introduction}
 \label{sec:intro}
 
-Estimating how many times a cyclic activity occurs in untrimmed video---spanning athletic drills, physical therapy, gymnastics, and industrial inspection---requires temporal models that remain invariant to dramatic changes in action speed~\cite{levy2015live,runia2018realworld,dwibedi2020repnet}.
-In real-world benchmarks such as RepCount-A~\cite{hu2022transrac}, per-video median cycle durations span $0.73\,\text{s}$ to $4.87\,\text{s}$ (5th--95th percentile, a $6.6\times$ dynamic range), and $20.4\%$ of videos exhibit substantial intra-video tempo drift ($\text{CV}>25\%$) as performers accelerate, fatigue, or pause (\cref{fig:intro}a).
-No single clip stride spans this range: dense strides fragment slow cycles, whereas coarse strides alias rapid repetitions.
+Estimating how many times a cyclic activity occurs in untrimmed video---spanning athletic drills, clinical telerehabilitation, gymnastics, and industrial inspection---requires temporal models that remain invariant to dramatic variations in action speed~\cite{levy2015live,runia2018realworld,dwibedi2020repnet}\ifanon\footnote{Anonymous code and evaluation scripts: \url{https://anonymous.4open.science/r/TempoRAC-2027}.}\fi.
+In real-world benchmarks such as RepCount-A~\cite{hu2022transrac}, per-video median cycle durations span $0.73\,\text{s}$ to $4.87\,\text{s}$ (5th--95th percentile, a $6.63\times$ dynamic range), and $20.40\%$ of multi-cycle videos exhibit substantial intra-video tempo drift ($\text{CV}>25.00\%$) as performers accelerate, fatigue, or pause mid-set (\cref{fig:intro}a).
+Consequently, no single clip stride spans this range: dense strides fragment slow cycles, whereas coarse strides alias rapid repetitions.
 
 \begin{figure}[t]
 \centering
@@ -11,29 +11,30 @@ No single clip stride spans this range: dense strides fragment slow cycles, wher
 \vspace{-1.4em}
 \caption{\textbf{Tempo spread and non-stationary drift in RAC.}
 (a)~RepCount-A cycle duration distribution overlaid with multi-rate clip spans $\{2,4,8\}$.
-(b)~RepCount-A test MAE under clean vs.\ $0.5\times$--$2.0\times$ non-stationary tempo warping.}
+(b)~RepCount-A test MAE under clean vs.\ $0.5\times$--$2.0\times$ piecewise tempo warping.}
 \label{fig:intro}
 \vspace{-0.8em}
 \end{figure}
 
 Prior approaches tackle repetition counting through temporal self-similarity matrices (RepNet~\cite{dwibedi2020repnet}, TransRAC~\cite{hu2022transrac}, MFL~\cite{li2024mfl}, HTRM-Net~\cite{li2025htrm}), dynamic action queries (DeTRC~\cite{ma2026detrc}), dual-branch cross-attention (D$^2$-STX~\cite{wang2026d2stx}), frozen video-transformer density decoding (ESCounts~\cite{sinha2024escounts}), pose periodicity (PoseRAC~\cite{yao2025poserac}, PAMS~\cite{gao2026pams}), video diffusion priors (DiffRAC~\cite{xiao2026diffrac}), and video large language models (CountLLM~\cite{yao2025countllm}).
-Yet three core bottlenecks persist for RGB video counting:
-\textbf{(1)~Single-rate temporal aliasing and truncation.}
-Fixing a uniform frame budget (64 frames in TransRAC) or a single clip stride (ESCounts) forces one sampling grid onto every action speed, causing sharp accuracy drops under mid-video tempo shifts (\cref{fig:intro}b).
-\textbf{(2)~Fragility of explicit tempo estimation.}
-Routing clips to an adaptive stride requires reliable local period estimation, yet autocorrelation and tempogram probes on frozen visual encoders agree with ground-truth periods within $1.5\times$ on fewer than half of real-world videos (\cref{sec:analysis}), causing explicit routing to trail dense fusion.
-\textbf{(3)~Cross-dataset prior and annotation mismatch.}
-Individual RAC datasets are small, follow disparate length distributions, and mix cycle-timestamped benchmarks (RepCount-A, UCFRep) with count-only datasets (Countix); naive pooling biases long-video counts downward and forces cell-wise MSE to fit fabricated uniform peaks on Countix.
 
-To address these challenges, we propose \textbf{\method}, a compact counting framework that encodes every video concurrently across multiple temporal sampling rates while enforcing algebraic scale-shift equivariance and heterogeneous multi-dataset supervision.
-A single frozen ST-MAE ViT-B/16 encoder~\cite{feichtenhofer2022masked} processes each video once at strides $\{2,4,8\}$ ($1.1$--$4.3\,\text{s}$ clip horizons) across intermediate (block 8) and final (block 12) layers, densely averaging overlapping clips onto a shared temporal grid for cell-by-cell fusion.
-Because clip hops and token spans scale linearly with stride, shifting the cached pyramid upward to $\{\mathbf{X}^{(4)},\mathbf{X}^{(8)},\mathbf{X}^{(16)}\}$ satisfies an exact algebraic unpadded correspondence to a $2\times$ temporally decimated video---enabling paired mass-conserving $1\times/2\times$ density equivariance during training and complementary two-view inference without backbone re-encoding or feature interpolation.
-Combined with learned dataset tokens, balanced sampling, and heterogeneous weak-count supervision for count-only videos, a $3.88\text{M}$-parameter whole-video decoder predicts complete videos in $10.3\,\text{ms}$.
-Our main contributions are summarized as follows:
+Despite these advances, diagnostic probing of frozen ST-MAE ViT-B/16~\cite{feichtenhofer2022masked}, ESCounts~\cite{sinha2024escounts}, and RepNet~\cite{dwibedi2020repnet}---selected because ST-MAE ViT-B/16 is the exact self-supervised backbone underlying exemplar-free RGB counting in ESCounts while RepNet represents multi-speed TSM scanning, isolating temporal sampling limits from spatial representation quality---exposes three core bottlenecks:
+\textbf{(1)~Single-rate temporal aliasing and truncation.}
+Fixing a uniform frame budget (64 frames in TransRAC) or a single clip stride (ESCounts) imposes one sampling grid across all action speeds, causing sharp accuracy degradation under mid-video tempo shifts (\cref{fig:intro}b).
+\textbf{(2)~Fragility of explicit tempo estimation.}
+Routing clips to an adaptive stride requires reliable local period estimation; however, autocorrelation and tempogram probes on frozen ST-MAE tokens fail to match ground-truth periods within $1.5\times$ on over $54\%$ of RepCount-A videos (\cref{sec:analysis}), causing explicit stride gates to trail dense fusion.
+\textbf{(3)~Cross-dataset prior and annotation mismatch.}
+Public RAC datasets follow disparate duration distributions and mix cycle-timestamped benchmarks (RepCount-A, UCFRep) with count-only clips (Countix); naive pooling biases long-video counts downward and forces cell-wise MSE to fit fabricated uniform peaks on Countix.
+
+To address these challenges, we propose \method, a compact counting framework that encodes every video concurrently across multiple temporal sampling rates while enforcing algebraic scale-shift equivariance and heterogeneous multi-dataset supervision.
+Specifically, one frozen ST-MAE ViT-B/16 encoder processes each video once at strides $\{2,4,8\}$ ($1.07$--$4.27\,\text{s}$ clip horizons) across intermediate (block 8) and final (block 12) layers, densely averaging overlapping clips onto a shared temporal grid for per-cell fusion.
+Moreover, because clip hops and token spans scale linearly with stride, shifting the cached pyramid upward to $\{\mathbf{X}^{(4)},\mathbf{X}^{(8)},\mathbf{X}^{(16)}\}$ satisfies an exact algebraic unpadded equivalence to a $2\times$ temporally decimated video---enabling paired mass-conserving $1\times/2\times$ density equivariance during training and complementary two-view inference without backbone re-encoding or feature interpolation.
+Combined with learned dataset tokens, balanced sampling, and heterogeneous weak-count supervision, a $3.88\text{M}$-parameter whole-video decoder predicts 30-second videos in $10.30\,\text{ms}$.
+Our main contributions are threefold:
 \begin{itemize}
-  \setlength\itemsep{1pt}
+  \setlength\itemsep{0pt}
   \setlength\parskip{0pt}
-  \item \textbf{Grid-aligned multi-rate two-depth token pyramid:} Dense overlap-averaged encoding across strides $\{2,4,8\}$ and depths $\{8,12\}$ of one frozen video transformer enables moment-by-moment multi-tempo fusion without explicit tempo routing.
-  \item \textbf{Algebraic pyramid-shift equivariance:} We derive an exact unpadded scale-shift identity on the aligned pyramid and turn it into both a zero-overhead mass-conserving $1\times/2\times$ density equivariance objective and two-view inference without re-encoding.
-  \item \textbf{Heterogeneous lightweight decoding and evaluation:} Paired with weak-count supervision on count-only clips, our $3.88\text{M}$ decoder sets a new RGB state of the art on RepCount-A (MAE \rcMae{}, OBO \rcObo{} over \nSeedsWord{} seeds), cuts tempo-warp error by \warpRedES{}\% vs.\ ESCounts and \warpRedRN{}\% vs.\ RepNet at $39\times$ lower decoder FLOPs, and leads a unified four-benchmark protocol.
+  \item \textbf{Empirical tempo-drift and routing diagnosis:} We demonstrate why single-rate RGB counters degrade under non-stationary speed drift and show that frozen-feature period estimators fail on over $54\%$ of videos, rendering explicit stride routing inferior to dense multi-rate fusion (\cref{fig:intro,sec:analysis}).
+  \item \textbf{Grid-aligned multi-rate pyramid and exact cached tempo-shift equivariance:} We build a $\{2,4,8\}\times\{8,12\}$ frozen token pyramid and establish an exact unpadded scale-shift equivalence (Proposition~\ref{prop:shift}) powering zero-re-encoding $1\times/2\times$ mass-conserving density equivariance and two-view inference (\cref{sec:pyramid,sec:shift}).
+  \item \textbf{Heterogeneous whole-video decoding and four-benchmark verification:} Unifying cycle-labeled and count-only benchmarks via weak-count supervision in a $3.88\text{M}$ decoder sets a new RGB state of the art on RepCount-A (\rcMae{} MAE, \rcObo{} OBO), cuts tempo-warp error by \warpRedES{}\% over ESCounts at $\effFlopsRatio{}\times$ fewer decoder FLOPs, and leads all four benchmarks under a unified protocol (\cref{sec:joint,sec:experiments}).
 \end{itemize}

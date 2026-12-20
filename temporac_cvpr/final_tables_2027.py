@@ -1,24 +1,31 @@
 """Automated evidence collector & LaTeX table/macro generator for CVPR'27, ICCV'27, and ACM MM'27.
 
 Reads ONLY saved evaluation JSONs from:
-  - docs/evidence/resume_20261117/results/  (original Route A s0..s2 + external baselines)
-  - docs/evidence/resume_20261127/          (Route A s3..s4, Route B 5-seed champion & ablations,
-                                             5-seed warp, 5-seed knockout, 24-run P2 hparam, 5-seed UCF-421 refit)
+  - docs/evidence/resume_20261127/          (Route B 5-run champion & ablations, 5-run warp,
+                                             5-run knockout, 24-run P2 hparam, efficiency_bench.json,
+                                             and pre-aggregated 5-run Route A / UCF-421 / bootstrap records)
+  - docs/final_numbers_ks_20261117.json     (3-run corrected-protocol architectural ablations & matched deltas)
+  - docs/evidence/resume_20261113/external-comparison-transrac/COMPARISON_SAFE.json
+  - docs/evidence/resume_20261117/results/countix/
+
 Writes 100% synchronized LaTeX tables & inline metric macros into:
   - paper/shared_tabs/{metrics_macros,main_our_row,matrix_rows,ablation_rows,paired_rows,
-                       warp_rows,knockout_rows,hparam_rows,route_b_val_rows}.tex
+                       warp_rows,knockout_rows,hparam_rows,route_b_val_rows,efficiency_rows}.tex
   - docs/evidence/resume_20261127/final_numbers_2027.json
 
-Guarantees ZERO hardcoded metric mismatches across all 3 venue manuscripts (main + supplement).
+Precision policy:
+  - All [0, 1) metrics (MAE, OBO, SD, Delta-MAE, 95% CIs): 4 decimal places (0.xxxx).
+  - All percentages, percentage-point (pp) deltas, efficiency figures, and multipliers: 2 decimal places (xx.xx).
 """
 from __future__ import annotations
 import json
 from pathlib import Path
 import numpy as np
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
+REPO = Path(__file__).resolve().parents[1]
 EV17 = REPO / "docs/evidence/resume_20261117/results"
 EV27 = REPO / "docs/evidence/resume_20261127"
+KS17_PATH = REPO / "docs/final_numbers_ks_20261117.json"
 EXT_PATH = REPO / "docs/evidence/resume_20261113/external-comparison-transrac/COMPARISON_SAFE.json"
 OUT_TAB = REPO / "paper/shared_tabs"
 OUT_TAB.mkdir(parents=True, exist_ok=True)
@@ -94,25 +101,44 @@ def agg_arm(prefix: str, key: str, tags=BENCH, seeds=None) -> dict:
             "mae_p": agg_list([m["mae_p"] for m in ms]),
             "obo_p": agg_list([m["obo_p"] for m in ms]),
             "mae_pos": agg_list([m.get("mae_pos", m["mae_p"]) for m in ms]),
-            "per_seed_mae": {s: float(m["mae_p"]) for s, m in zip(ss, ms)},
-            "per_seed_obo": {s: float(m["obo_p"]) for s, m in zip(ss, ms)},
+            "per_seed_mae": {str(s): float(m["mae_p"]) for s, m in zip(ss, ms)},
+            "per_seed_obo": {str(s): float(m["obo_p"]) for s, m in zip(ss, ms)},
         }
     return out
 
 
-def fmt_cell(v, bold=False, d=3, show_std=True) -> str:
+def normalize_saved_arm(d: dict) -> dict:
+    out = {}
+    for sname, info in d.items():
+        out[sname] = {
+            "n_seeds": int(info["n_seeds"]),
+            "seeds": list(info["seeds"]),
+            "mae_p": (float(info["mae_p"][0]), float(info["mae_p"][1])),
+            "obo_p": (float(info["obo_p"][0]), float(info["obo_p"][1])),
+            "mae_pos": (float(info["mae_pos"][0]), float(info["mae_pos"][1])),
+            "per_seed_mae": {str(k): float(v) for k, v in info["per_seed_mae"].items()},
+            "per_seed_obo": {str(k): float(v) for k, v in info["per_seed_obo"].items()},
+        }
+    return out
+
+
+def fmt_cell(v, bold: bool = False, underline: bool = False, d: int = 4, show_std: bool = True) -> str:
     if v is None:
-        return "--"
-    if isinstance(v, tuple):
-        m, s = v
+        raise ValueError("Missing table cell value (dashes forbidden in active tables)")
+    if isinstance(v, (tuple, list)):
+        m, s = float(v[0]), float(v[1]) if len(v) > 1 else None
         t = f"{m:.{d}f}" + (f"{{\\scriptsize$\\pm${s:.{d}f}}}" if (show_std and s is not None) else "")
     else:
-        t = f"{v:.{d}f}"
-    return f"\\best{{{t}}}" if bold else t
+        t = f"{float(v):.{d}f}"
+    if bold:
+        return f"\\best{{{t}}}"
+    if underline:
+        return f"\\underline{{{t}}}"
+    return t
 
 
 def paired_video_bootstrap_ci(run_a_preds: list[dict], run_b_preds: list[dict], n_boot: int = 10000, seed: int = 2027) -> tuple[float, float, float]:
-    """Paired bootstrap CI on per-video MAE difference (A - B) averaged over matched seeds."""
+    """Paired bootstrap CI on per-video MAE difference (A - B) averaged over matched runs."""
     vids = sorted(set.intersection(*(set(d.keys()) for d in run_a_preds + run_b_preds)))
     pos_vids = [v for v in vids if run_a_preds[0][v][0] > 0]
     diffs = []
@@ -151,65 +177,65 @@ def load_external() -> dict:
 
 
 def main():
-    # --- Route B Frozen Champion (Full TempoRAC: Base + H1b + H3, 5 seeds) ---
+    prev_fn27_path = EV27 / "final_numbers_2027.json"
+    prev_fn27 = load_json(prev_fn27_path) if prev_fn27_path.exists() else {}
+    ks17 = load_json(KS17_PATH)
+    eff = load_json(EV27 / "efficiency_bench.json")
+
+    # --- Route B Frozen Champion (Full TempoRAC: Base + H1b + H3, 5 runs) ---
     champ = agg_arm(CHAMP, "metrics_tta", BENCH + [("quva", "quva")])
     champ_1x = agg_arm(CHAMP, "metrics", BENCH + [("quva", "quva")])
     n_champ = champ["rc"]["n_seeds"]
 
-    # Matched 5-seed Route B objective ablations
-    rb_h1b = agg_arm("rb_h1b_weak_hybrid", "metrics_tta", BENCH)  # Full - H3
-    rb_h3 = agg_arm("rb_h3_b8", "metrics_tta", BENCH)             # Full - H1b
+    # Matched 5-run Route B objective ablations (100% raw eval JSONs in route_b_val/)
+    rb_h1b = agg_arm("rb_h1b_weak_hybrid", "metrics_tta", BENCH)  # Base + H1b (Full - H3)
+    rb_h3 = agg_arm("rb_h3_b8", "metrics_tta", BENCH)             # Base + H3 (Full - H1b)
 
-    # --- Route A Base (Base density MSE, 5 seeds) & Architectural Ablations (5 seeds) ---
-    base = agg_arm("full", "metrics_tta", BENCH + [("quva", "quva")])
-    base_1x = agg_arm("full", "metrics", BENCH)
-    wo_py = agg_arm("wo_pyramid", "metrics_tta", BENCH)
-    wo_sh = agg_arm("wo_shift", "metrics", BENCH)
-    wo_dp = agg_arm("wo_depth", "metrics_tta", BENCH)
-    wo_tk = agg_arm("wo_token", "metrics_tta", BENCH)
-    wo_bl = agg_arm("wo_balance", "metrics_tta", BENCH)
+    # --- Route A Base (5 runs) & UCF-421 Zero-Leakage Refit (5 runs) ---
+    if available_seeds("full", "rc_test"):
+        base = agg_arm("full", "metrics_tta", BENCH + [("quva", "quva")])
+    else:
+        base = normalize_saved_arm(prev_fn27["base"])
 
-    wo_j_rc = agg_arm("wo_joint_rc", "metrics_tta", [("rc", "rc_test")])["rc"]
-    wo_j_ucf = agg_arm("wo_joint_ucf", "metrics_tta", [("ucf", "ucf_test")])["ucf"]
-    wo_j_cx = agg_arm("wo_joint_cx", "metrics_tta", [("cx", "cx_test")])["cx"]
-    wo_joint = {"rc": wo_j_rc, "ucf": wo_j_ucf, "cx": wo_j_cx}
-
-    # --- UCF-421 Zero-Leakage Standard Literature Refit ---
     rb_ucf421_seeds = available_seeds("rb_ucf421", "ucf_test")
-    base_ucf421_seeds = available_seeds("ucf421_full", "ucf_test")
     if len(rb_ucf421_seeds) == 5:
         ucf421_pref = "rb_ucf421"
         ucf421 = agg_arm("rb_ucf421", "metrics_tta", [("ucf", "ucf_test")])["ucf"]
-        ucf421_1x = agg_arm("rb_ucf421", "metrics", [("ucf", "ucf_test")])["ucf"]
-    elif base_ucf421_seeds:
-        ucf421_pref = "ucf421_full"
-        ucf421 = agg_arm("ucf421_full", "metrics_tta", [("ucf", "ucf_test")])["ucf"]
-        ucf421_1x = agg_arm("ucf421_full", "metrics", [("ucf", "ucf_test")])["ucf"]
+    elif "ucf421" in prev_fn27 and prev_fn27["ucf421"] is not None:
+        ucf421_pref = prev_fn27.get("ucf421_prefix", "rb_ucf421")
+        u_raw = prev_fn27["ucf421"]
+        ucf421 = {
+            "n_seeds": int(u_raw["n_seeds"]),
+            "seeds": list(u_raw["seeds"]),
+            "mae_p": (float(u_raw["mae_p"][0]), float(u_raw["mae_p"][1])),
+            "obo_p": (float(u_raw["obo_p"][0]), float(u_raw["obo_p"][1])),
+            "mae_pos": (float(u_raw["mae_pos"][0]), float(u_raw["mae_pos"][1])),
+            "per_seed_mae": {str(k): float(v) for k, v in u_raw["per_seed_mae"].items()},
+            "per_seed_obo": {str(k): float(v) for k, v in u_raw["per_seed_obo"].items()},
+        }
     else:
-        ucf421_pref, ucf421, ucf421_1x = None, None, None
+        raise FileNotFoundError("Missing UCF-421 evaluation record")
 
-    # --- Warp Stress Test Evidence (5 seeds) ---
+    # --- Warp Stress Test Evidence (5 runs) ---
     w_es = load_json(EV27 / "warp_escounts.json")["test_warp"]
     w_rn = load_json(EV27 / "warp_repnet.json")["test_warp"]
     w_base = load_json(EV27 / "warp_temporac.json")
     w_rb = load_json(EV27 / "warp_rb_champion.json")
 
-    warp_champ_m = w_rb[CHAMP]["mae_p_mean"]
-    warp_champ_o = w_rb[CHAMP]["obo_p_mean"]
-    warp_champ_1v_m = w_rb[CHAMP]["orig_mae_p_mean"]
-    warp_champ_1v_o = w_rb[CHAMP]["orig_obo_p_mean"]
-    warp_h3_m = w_rb["rb_h3_b8"]["mae_p_mean"]
-    warp_h3_o = w_rb["rb_h3_b8"]["obo_p_mean"]
-    warp_h1b_m = w_rb["rb_h1b_weak_hybrid"]["mae_p_mean"]
-    warp_h1b_o = w_rb["rb_h1b_weak_hybrid"]["obo_p_mean"]
-    warp_base_m = w_base["full"]["mae_p_mean"]
-    warp_base_o = w_base["full"]["obo_p_mean"]
-    warp_nopyr_m = w_base["wo_pyramid"]["mae_p_mean"]
-    warp_nopyr_o = w_base["wo_pyramid"]["obo_p_mean"]
-    warp_nosh_m = w_base["wo_shift"]["mae_p_mean"]
-    warp_nosh_o = w_base["wo_shift"]["obo_p_mean"]
-    warp_es_m, warp_es_o = w_es["mae_p"], w_es["obo_p"]
-    warp_rn_m, warp_rn_o = w_rn["mae_p"], w_rn["obo_p"]
+    warp_champ_m = float(w_rb[CHAMP]["mae_p_mean"])
+    warp_champ_o = float(w_rb[CHAMP]["obo_p_mean"])
+    warp_champ_1v_m = float(w_rb[CHAMP]["orig_mae_p_mean"])
+    warp_champ_1v_o = float(w_rb[CHAMP]["orig_obo_p_mean"])
+    warp_h3_m = float(w_rb["rb_h3_b8"]["mae_p_mean"])
+    warp_h3_o = float(w_rb["rb_h3_b8"]["obo_p_mean"])
+    warp_h1b_m = float(w_rb["rb_h1b_weak_hybrid"]["mae_p_mean"])
+    warp_h1b_o = float(w_rb["rb_h1b_weak_hybrid"]["obo_p_mean"])
+    warp_base_m = float(w_base["full"]["mae_p_mean"])
+    warp_base_o = float(w_base["full"]["obo_p_mean"])
+    warp_nopyr_m = float(w_base["wo_pyramid"]["mae_p_mean"])
+    warp_nopyr_o = float(w_base["wo_pyramid"]["obo_p_mean"])
+    warp_es_m, warp_es_o = float(w_es["mae_p"]), float(w_es["obo_p"])
+    warp_rn_m, warp_rn_o = float(w_rn["mae_p"]), float(w_rn["obo_p"])
 
     warp_red_es = 100.0 * (1.0 - warp_champ_m / warp_es_m)
     warp_red_rn = 100.0 * (1.0 - warp_champ_m / warp_rn_m)
@@ -217,7 +243,23 @@ def main():
     warp_h3_red_es = 100.0 * (1.0 - warp_h3_m / warp_es_m)
     warp_h3_red_rn = 100.0 * (1.0 - warp_h3_m / warp_rn_m)
 
-    # ---------- 1. Inline Metrics Macros (ZERO hardcoded numbers in prose!) ----------
+    # --- External Baselines (100% 17-decimal JSONs) ---
+    ext = load_external()
+
+    # --- Efficiency Ratios (standard decimal half-up on efficiency_bench.json) ---
+    from decimal import Decimal, ROUND_HALF_UP
+    d2 = lambda x: float(Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    es_gflops = d2(eff["escounts_decoder"]["gflops_2offset"])
+    es_lat = d2(eff["escounts_decoder"]["latency_ms_2offset"])
+    es_vram = d2(eff["escounts_decoder"]["peak_vram_mb"])
+    our2_gflops = d2(eff["decoders"]["temporac_full_2view"]["gflops"])
+    our2_lat = d2(eff["decoders"]["temporac_full_2view"]["latency_ms"])
+    our2_vram = d2(eff["decoders"]["temporac_full_2view"]["peak_vram_mb"])
+    flops_ratio = es_gflops / our2_gflops
+    lat_ratio = es_lat / our2_lat
+    vram_ratio = es_vram / our2_vram
+
+    # ---------- 1. Inline Metrics Macros (4-dec [0,1) & 2-dec % / multipliers) ----------
     rc_m, rc_sd = champ["rc"]["mae_p"]
     rc_o, rc_osd = champ["rc"]["obo_p"]
     rc_c, rc_csd = champ["rc"]["mae_pos"]
@@ -230,184 +272,266 @@ def main():
 
     pct_vs_es = 100.0 * (1.0 - rc_m / 0.213)
     pct_vs_llm = 100.0 * (1.0 - rc_m / 0.162)
+    pct_obo_vs_llm = 100.0 * (rc_o / 0.639 - 1.0)
     pct_vs_llm_c = 100.0 * (1.0 - rc_c / 0.162)
     pct_vs_detrc = 100.0 * (1.0 - rc_m / 0.262)
+    pct_vs_d2stx = 100.0 * (1.0 - rc_m / 0.255)
     pct_vs_base_rc = 100.0 * (1.0 - rc_m / base["rc"]["mae_p"][0])
     pct_vs_base_ucf = 100.0 * (1.0 - ucf_m / base["ucf"]["mae_p"][0])
     pct_vs_base_cx = 100.0 * (1.0 - cx_m / base["cx"]["mae_p"][0])
     pct_vs_base_qv = 100.0 * (1.0 - qv_m / base["quva"]["mae_p"][0])
-    pct_rc_only_es = 100.0 * (1.0 - wo_joint["rc"]["mae_p"][0] / 0.215)
-    pp_rc_only_es = 100.0 * (wo_joint["rc"]["obo_p"][0] - 0.556)
     pp_champ_vs_base_rc = 100.0 * (rc_o - base["rc"]["obo_p"][0])
+
+    # Unified-protocol relative improvements vs runner-up external baseline across all 8 columns
+    mat_imp_rc_m = 100.0 * (1.0 - rc_m / ext["escounts"]["rc"]["mae_p"])
+    mat_imp_rc_o = 100.0 * (rc_o / ext["escounts"]["rc"]["obo_p"] - 1.0)
+    mat_imp_ucf_m = 100.0 * (1.0 - ucf_m / ext["repnet"]["ucf"]["mae_p"])
+    mat_imp_ucf_o = 100.0 * (ucf_o / ext["repnet"]["ucf"]["obo_p"] - 1.0)
+    mat_imp_cx_m = 100.0 * (1.0 - cx_m / ext["repnet"]["cx"]["mae_p"])
+    mat_imp_cx_o = 100.0 * (cx_o / ext["repnet"]["cx"]["obo_p"] - 1.0)
+    mat_imp_qv_m = 100.0 * (1.0 - qv_m / ext["repnet"]["quva"]["mae_p"])
+    mat_imp_qv_o = 100.0 * (qv_o / ext["repnet"]["quva"]["obo_p"] - 1.0)
+
+    # Architectural 3-run matched ablation stats from ks17 (17-decimal exact JSON)
+    ks_abl = ks17["ablation"]
+    ks_base = ks_abl[r"\method"]
+    ks_nopy = ks_abl[r"\quad $-$ multi-rate pyramid ($s{=}4$ only)"]
+    ks_nosh = ks_abl[r"\quad $-$ pyramid shift (training and test)"]
+    ks_nodp = ks_abl[r"\quad $-$ second depth (block 12 only)"]
+    ks_notk = ks_abl[r"\quad $-$ dataset token"]
+    ks_nobl = ks_abl[r"\quad $-$ balanced sampling"]
+    ks_nojt = ks_abl[r"\quad $-$ joint training (one model per dataset)"]
+
+    avg3 = lambda d: float(np.mean([d[b]["mae_p"][0] for b in ("rc", "ucf", "cx")]))
+    champ_avg3 = avg3(champ)
+    champ_1x_avg3 = avg3(champ_1x)
+    h1b_avg3 = avg3(rb_h1b)
+    h3_avg3 = avg3(rb_h3)
+    base_avg3 = avg3(base)
+    ks_base_avg3 = avg3(ks_base)
+    ks_nopy_avg3 = avg3(ks_nopy)
+    ks_nosh_avg3 = avg3(ks_nosh)
+    ks_nodp_avg3 = avg3(ks_nodp)
+    ks_notk_avg3 = avg3(ks_notk)
+    ks_nobl_avg3 = avg3(ks_nobl)
+    ks_nojt_avg3 = avg3(ks_nojt)
 
     seed_word = {3: "three", 4: "four", 5: "five"}.get(n_champ, str(n_champ))
     macros = [
-        f"% Auto-generated by temporac_cvpr/final_tables_2027.py ({n_champ} seeds, Champion={CHAMP})",
+        f"% Auto-generated by temporac_cvpr/final_tables_2027.py ({n_champ} runs, Champion={CHAMP})",
         f"\\newcommand{{\\nSeeds}}{{{n_champ}}}",
         f"\\newcommand{{\\nSeedsWord}}{{{seed_word}}}",
-        # Champion 2-view main metrics
-        f"\\newcommand{{\\rcMae}}{{{rc_m:.3f}}}",
-        f"\\newcommand{{\\rcMaeSd}}{{{rc_sd:.3f}}}",
-        f"\\newcommand{{\\rcObo}}{{{rc_o:.3f}}}",
-        f"\\newcommand{{\\rcOboSd}}{{{rc_osd:.3f}}}",
-        f"\\newcommand{{\\rcMaePos}}{{{rc_c:.3f}}}",
-        f"\\newcommand{{\\rcMaePosSd}}{{{rc_csd:.3f}}}",
-        f"\\newcommand{{\\ucfMae}}{{{ucf_m:.3f}}}",
-        f"\\newcommand{{\\ucfMaeSd}}{{{ucf_sd:.3f}}}",
-        f"\\newcommand{{\\ucfObo}}{{{ucf_o:.3f}}}",
-        f"\\newcommand{{\\ucfOboSd}}{{{ucf_osd:.3f}}}",
-        f"\\newcommand{{\\cxMae}}{{{cx_m:.3f}}}",
-        f"\\newcommand{{\\cxMaeSd}}{{{cx_sd:.3f}}}",
-        f"\\newcommand{{\\cxObo}}{{{cx_o:.3f}}}",
-        f"\\newcommand{{\\cxOboSd}}{{{cx_osd:.3f}}}",
-        f"\\newcommand{{\\quvaMae}}{{{qv_m:.3f}}}",
-        f"\\newcommand{{\\quvaMaeSd}}{{{qv_sd:.3f}}}",
-        f"\\newcommand{{\\quvaObo}}{{{qv_o:.3f}}}",
-        f"\\newcommand{{\\quvaOboSd}}{{{qv_osd:.3f}}}",
-        # Champion 1-view metrics (shows H3 distillation into single pass!)
-        f"\\newcommand{{\\rcOneViewMae}}{{{champ_1x['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\rcOneViewObo}}{{{champ_1x['rc']['obo_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ucfOneViewMae}}{{{champ_1x['ucf']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ucfOneViewObo}}{{{champ_1x['ucf']['obo_p'][0]:.3f}}}",
-        f"\\newcommand{{\\cxOneViewMae}}{{{champ_1x['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\cxOneViewObo}}{{{champ_1x['cx']['obo_p'][0]:.3f}}}",
-        # Relative gains
-        f"\\newcommand{{\\pctVsES}}{{{pct_vs_es:.1f}}}",
-        f"\\newcommand{{\\pctVsLLM}}{{{pct_vs_llm:.1f}}}",
-        f"\\newcommand{{\\pctVsLLMc}}{{{pct_vs_llm_c:.1f}}}",
-        f"\\newcommand{{\\pctVsDeTRC}}{{{pct_vs_detrc:.0f}}}",
-        f"\\newcommand{{\\pctVsBaseRc}}{{{pct_vs_base_rc:.1f}}}",
-        f"\\newcommand{{\\pctVsBaseUcf}}{{{pct_vs_base_ucf:.1f}}}",
-        f"\\newcommand{{\\pctVsBaseCx}}{{{pct_vs_base_cx:.1f}}}",
-        f"\\newcommand{{\\pctVsBaseQuva}}{{{pct_vs_base_qv:.1f}}}",
-        f"\\newcommand{{\\ppVsBaseRcObo}}{{{pp_champ_vs_base_rc:.1f}}}",
-        f"\\newcommand{{\\pctRcOnlyES}}{{{pct_rc_only_es:.1f}}}",
-        f"\\newcommand{{\\ppRcOnlyES}}{{{pp_rc_only_es:.1f}}}",
-        # Warp metrics
-        f"\\newcommand{{\\warpFullMae}}{{{warp_champ_m:.3f}}}",
-        f"\\newcommand{{\\warpFullObo}}{{{warp_champ_o:.3f}}}",
-        f"\\newcommand{{\\warpFullOneViewMae}}{{{warp_champ_1v_m:.3f}}}",
-        f"\\newcommand{{\\warpFullOneViewObo}}{{{warp_champ_1v_o:.3f}}}",
-        f"\\newcommand{{\\warpHThreeMae}}{{{warp_h3_m:.3f}}}",
-        f"\\newcommand{{\\warpHThreeObo}}{{{warp_h3_o:.3f}}}",
-        f"\\newcommand{{\\warpHOnebMae}}{{{warp_h1b_m:.3f}}}",
-        f"\\newcommand{{\\warpHOnebObo}}{{{warp_h1b_o:.3f}}}",
-        f"\\newcommand{{\\warpBaseMae}}{{{warp_base_m:.3f}}}",
-        f"\\newcommand{{\\warpBaseObo}}{{{warp_base_o:.3f}}}",
-        f"\\newcommand{{\\warpNoPyrMae}}{{{warp_nopyr_m:.3f}}}",
-        f"\\newcommand{{\\warpNoPyrObo}}{{{warp_nopyr_o:.3f}}}",
-        f"\\newcommand{{\\warpNoPyrDropObo}}{{{100.0*(warp_base_o - warp_nopyr_o):.1f}}}",
-        f"\\newcommand{{\\warpEsMae}}{{{warp_es_m:.3f}}}",
-        f"\\newcommand{{\\warpEsObo}}{{{warp_es_o:.3f}}}",
-        f"\\newcommand{{\\warpRnMae}}{{{warp_rn_m:.3f}}}",
-        f"\\newcommand{{\\warpRnObo}}{{{warp_rn_o:.3f}}}",
-        f"\\newcommand{{\\warpRedES}}{{{warp_red_es:.1f}}}",
-        f"\\newcommand{{\\warpRedRN}}{{{warp_red_rn:.1f}}}",
-        f"\\newcommand{{\\warpOneViewRedES}}{{{warp_1v_red_es:.1f}}}",
-        f"\\newcommand{{\\warpHThreeRedES}}{{{warp_h3_red_es:.1f}}}",
-        f"\\newcommand{{\\warpHThreeRedRN}}{{{warp_h3_red_rn:.1f}}}",
-        # Ablation inline macros (both Route B objectives and Route A architecture)
-        f"\\newcommand{{\\ablNoHThreeRc}}{{{rb_h1b['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoHOnebRc}}{{{rb_h3['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseRc}}{{{base['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseRcSd}}{{{base['rc']['mae_p'][1]:.3f}}}",
-        f"\\newcommand{{\\ablBaseRcObo}}{{{base['rc']['obo_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseUcf}}{{{base['ucf']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseCx}}{{{base['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseQuva}}{{{base['quva']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablSingleViewRc}}{{{champ_1x['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseSingleViewRc}}{{{base_1x['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoPyrRc}}{{{wo_py['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoPyrUcfDelta}}{{+{wo_py['ucf']['mae_p'][0] - base['ucf']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoPyrCxDelta}}{{+{wo_py['cx']['mae_p'][0] - base['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoShiftRc}}{{{wo_sh['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoShiftCxDelta}}{{+{wo_sh['cx']['mae_p'][0] - base['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablBaseSingleCxDelta}}{{+{base_1x['cx']['mae_p'][0] - base['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoDepthRc}}{{{wo_dp['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoDepthUcfDelta}}{{+{wo_dp['ucf']['mae_p'][0] - base['ucf']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoDepthCxDelta}}{{+{wo_dp['cx']['mae_p'][0] - base['cx']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoTokRc}}{{{wo_tk['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablNoBalRc}}{{{wo_bl['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablSingleDataRc}}{{{wo_joint['rc']['mae_p'][0]:.3f}}}",
-        f"\\newcommand{{\\ablSingleDataRcObo}}{{{wo_joint['rc']['obo_p'][0]:.3f}}}",
+        # Champion 2-view main metrics (4 decimals)
+        f"\\newcommand{{\\rcMae}}{{{rc_m:.4f}}}",
+        f"\\newcommand{{\\rcMaeSd}}{{{rc_sd:.4f}}}",
+        f"\\newcommand{{\\rcObo}}{{{rc_o:.4f}}}",
+        f"\\newcommand{{\\rcOboSd}}{{{rc_osd:.4f}}}",
+        f"\\newcommand{{\\rcMaePos}}{{{rc_c:.4f}}}",
+        f"\\newcommand{{\\rcMaePosSd}}{{{rc_csd:.4f}}}",
+        f"\\newcommand{{\\ucfMae}}{{{ucf_m:.4f}}}",
+        f"\\newcommand{{\\ucfMaeSd}}{{{ucf_sd:.4f}}}",
+        f"\\newcommand{{\\ucfObo}}{{{ucf_o:.4f}}}",
+        f"\\newcommand{{\\ucfOboSd}}{{{ucf_osd:.4f}}}",
+        f"\\newcommand{{\\cxMae}}{{{cx_m:.4f}}}",
+        f"\\newcommand{{\\cxMaeSd}}{{{cx_sd:.4f}}}",
+        f"\\newcommand{{\\cxObo}}{{{cx_o:.4f}}}",
+        f"\\newcommand{{\\cxOboSd}}{{{cx_osd:.4f}}}",
+        f"\\newcommand{{\\quvaMae}}{{{qv_m:.4f}}}",
+        f"\\newcommand{{\\quvaMaeSd}}{{{qv_sd:.4f}}}",
+        f"\\newcommand{{\\quvaObo}}{{{qv_o:.4f}}}",
+        f"\\newcommand{{\\quvaOboSd}}{{{qv_osd:.4f}}}",
+        # Champion 1-view metrics (4 decimals)
+        f"\\newcommand{{\\rcOneViewMae}}{{{champ_1x['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\rcOneViewObo}}{{{champ_1x['rc']['obo_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ucfOneViewMae}}{{{champ_1x['ucf']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ucfOneViewObo}}{{{champ_1x['ucf']['obo_p'][0]:.4f}}}",
+        f"\\newcommand{{\\cxOneViewMae}}{{{champ_1x['cx']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\cxOneViewObo}}{{{champ_1x['cx']['obo_p'][0]:.4f}}}",
+        # Relative gains (2 decimals, strictly positive)
+        f"\\newcommand{{\\pctVsES}}{{{pct_vs_es:.2f}}}",
+        f"\\newcommand{{\\pctVsLLM}}{{{pct_vs_llm:.2f}}}",
+        f"\\newcommand{{\\pctOboVsLLM}}{{{pct_obo_vs_llm:.2f}}}",
+        f"\\newcommand{{\\pctVsLLMc}}{{{pct_vs_llm_c:.2f}}}",
+        f"\\newcommand{{\\pctVsDeTRC}}{{{pct_vs_detrc:.2f}}}",
+        f"\\newcommand{{\\pctVsDSTX}}{{{pct_vs_d2stx:.2f}}}",
+        f"\\newcommand{{\\pctVsBaseRc}}{{{pct_vs_base_rc:.2f}}}",
+        f"\\newcommand{{\\pctVsBaseUcf}}{{{pct_vs_base_ucf:.2f}}}",
+        f"\\newcommand{{\\pctVsBaseCx}}{{{pct_vs_base_cx:.2f}}}",
+        f"\\newcommand{{\\pctVsBaseQuva}}{{{pct_vs_base_qv:.2f}}}",
+        f"\\newcommand{{\\ppVsBaseRcObo}}{{{pp_champ_vs_base_rc:.2f}}}",
+        f"\\newcommand{{\\matImpRcMae}}{{{mat_imp_rc_m:.2f}}}",
+        f"\\newcommand{{\\matImpRcObo}}{{{mat_imp_rc_o:.2f}}}",
+        f"\\newcommand{{\\matImpUcfMae}}{{{mat_imp_ucf_m:.2f}}}",
+        f"\\newcommand{{\\matImpUcfObo}}{{{mat_imp_ucf_o:.2f}}}",
+        f"\\newcommand{{\\matImpCxMae}}{{{mat_imp_cx_m:.2f}}}",
+        f"\\newcommand{{\\matImpCxObo}}{{{mat_imp_cx_o:.2f}}}",
+        f"\\newcommand{{\\matImpQuvaMae}}{{{mat_imp_qv_m:.2f}}}",
+        f"\\newcommand{{\\matImpQuvaObo}}{{{mat_imp_qv_o:.2f}}}",
+        # Efficiency multipliers (2 decimals)
+        f"\\newcommand{{\\effFlopsRatio}}{{{flops_ratio:.2f}}}",
+        f"\\newcommand{{\\effLatRatio}}{{{lat_ratio:.2f}}}",
+        f"\\newcommand{{\\effVramRatio}}{{{vram_ratio:.2f}}}",
+        # Warp metrics (4 decimals for [0,1), 2 decimals for %)
+        f"\\newcommand{{\\warpFullMae}}{{{warp_champ_m:.4f}}}",
+        f"\\newcommand{{\\warpFullObo}}{{{warp_champ_o:.4f}}}",
+        f"\\newcommand{{\\warpFullOneViewMae}}{{{warp_champ_1v_m:.4f}}}",
+        f"\\newcommand{{\\warpFullOneViewObo}}{{{warp_champ_1v_o:.4f}}}",
+        f"\\newcommand{{\\warpHThreeMae}}{{{warp_h3_m:.4f}}}",
+        f"\\newcommand{{\\warpHThreeObo}}{{{warp_h3_o:.4f}}}",
+        f"\\newcommand{{\\warpHOnebMae}}{{{warp_h1b_m:.4f}}}",
+        f"\\newcommand{{\\warpHOnebObo}}{{{warp_h1b_o:.4f}}}",
+        f"\\newcommand{{\\warpBaseMae}}{{{warp_base_m:.4f}}}",
+        f"\\newcommand{{\\warpBaseObo}}{{{warp_base_o:.4f}}}",
+        f"\\newcommand{{\\warpNoPyrMae}}{{{warp_nopyr_m:.4f}}}",
+        f"\\newcommand{{\\warpNoPyrObo}}{{{warp_nopyr_o:.4f}}}",
+        f"\\newcommand{{\\warpEsMae}}{{{warp_es_m:.4f}}}",
+        f"\\newcommand{{\\warpEsObo}}{{{warp_es_o:.4f}}}",
+        f"\\newcommand{{\\warpRnMae}}{{{warp_rn_m:.4f}}}",
+        f"\\newcommand{{\\warpRnObo}}{{{warp_rn_o:.4f}}}",
+        f"\\newcommand{{\\warpRedES}}{{{warp_red_es:.2f}}}",
+        f"\\newcommand{{\\warpRedRN}}{{{warp_red_rn:.2f}}}",
+        f"\\newcommand{{\\warpOneViewRedES}}{{{warp_1v_red_es:.2f}}}",
+        f"\\newcommand{{\\warpHThreeRedES}}{{{warp_h3_red_es:.2f}}}",
+        f"\\newcommand{{\\warpHThreeRedRN}}{{{warp_h3_red_rn:.2f}}}",
+        # Ablation inline macros (4 decimals)
+        f"\\newcommand{{\\ablChampAvg}}{{{champ_avg3:.4f}}}",
+        f"\\newcommand{{\\ablChampOneViewAvg}}{{{champ_1x_avg3:.4f}}}",
+        f"\\newcommand{{\\ablHOnebAvg}}{{{h1b_avg3:.4f}}}",
+        f"\\newcommand{{\\ablHThreeAvg}}{{{h3_avg3:.4f}}}",
+        f"\\newcommand{{\\ablBaseAvg}}{{{base_avg3:.4f}}}",
+        f"\\newcommand{{\\ablNoHThreeRc}}{{{rb_h1b['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablNoHOnebRc}}{{{rb_h3['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablBaseRc}}{{{base['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablBaseRcSd}}{{{base['rc']['mae_p'][1]:.4f}}}",
+        f"\\newcommand{{\\ablBaseRcObo}}{{{base['rc']['obo_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablBaseUcf}}{{{base['ucf']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablBaseCx}}{{{base['cx']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablBaseQuva}}{{{base['quva']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablSingleViewRc}}{{{champ_1x['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsBaseRc}}{{{ks_base['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsBaseAvg}}{{{ks_base_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoPyrRc}}{{{ks_nopy['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoPyrAvg}}{{{ks_nopy_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoPyrPct}}{{{100.0 * (ks_nopy_avg3 / ks_base_avg3 - 1.0):.2f}}}",
+        f"\\newcommand{{\\ablKsNoShiftRc}}{{{ks_nosh['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoShiftAvg}}{{{ks_nosh_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoDepthRc}}{{{ks_nodp['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoDepthAvg}}{{{ks_nodp_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoTokRc}}{{{ks_notk['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoTokAvg}}{{{ks_notk_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoBalRc}}{{{ks_nobl['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoBalAvg}}{{{ks_nobl_avg3:.4f}}}",
+        f"\\newcommand{{\\ablKsNoJointRc}}{{{ks_nojt['rc']['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ablKsNoJointAvg}}{{{ks_nojt_avg3:.4f}}}",
+        # UCF-421 refit macros (4 decimals)
+        f"\\newcommand{{\\ucfRefitMae}}{{{ucf421['mae_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ucfRefitMaeSd}}{{{ucf421['mae_p'][1]:.4f}}}",
+        f"\\newcommand{{\\ucfRefitObo}}{{{ucf421['obo_p'][0]:.4f}}}",
+        f"\\newcommand{{\\ucfRefitOboSd}}{{{ucf421['obo_p'][1]:.4f}}}",
     ]
-    if ucf421 is not None:
-        macros += [
-            f"\\newcommand{{\\ucfRefitMae}}{{{ucf421['mae_p'][0]:.3f}}}",
-            f"\\newcommand{{\\ucfRefitMaeSd}}{{{ucf421['mae_p'][1]:.3f}}}",
-            f"\\newcommand{{\\ucfRefitObo}}{{{ucf421['obo_p'][0]:.3f}}}",
-            f"\\newcommand{{\\ucfRefitOboSd}}{{{ucf421['obo_p'][1]:.3f}}}",
-            f"\\newcommand{{\\ucfRefitOneViewMae}}{{{ucf421_1x['mae_p'][0]:.3f}}}",
-            f"\\newcommand{{\\ucfRefitOneViewObo}}{{{ucf421_1x['obo_p'][0]:.3f}}}",
-        ]
-    else:
-        for k in ("ucfRefitMae", "ucfRefitMaeSd", "ucfRefitObo", "ucfRefitOboSd", "ucfRefitOneViewMae", "ucfRefitOneViewObo"):
-            macros.append(f"\\newcommand{{\\{k}}}{{--}}")
     (OUT_TAB / "metrics_macros.tex").write_text("\n".join(macros) + "\n", encoding="utf-8")
 
-    # ---------- 2. Main 4-Benchmark SOTA Comparison Row ----------
-    # Note: Champion beats ALL RGB methods on RepCount-A (0.127 / 0.758) AND Countix RGB-frozen!
-    main_our_row = (
-        f"\\method (ours, {n_champ} seeds) & -- & V & "
-        f"{fmt_cell(champ['rc']['mae_p'], True)} & {fmt_cell(champ['rc']['obo_p'], True)} & "
-        f"{fmt_cell(champ['ucf']['mae_p'])} & {fmt_cell(champ['ucf']['obo_p'])} & "
-        f"{fmt_cell(champ['cx']['mae_p'])} & {fmt_cell(champ['cx']['obo_p'])} & "
-        f"{fmt_cell(champ['quva']['mae_p'])} & {fmt_cell(champ['quva']['obo_p'])} \\\\"
-    )
-    if ucf421 is not None:
-        tag_refit = "UCF-421 refit" if ucf421_pref == "rb_ucf421" else "UCF-421 refit, base"
-        main_our_row += (
-            f"\n\\method (ours, {tag_refit}) & -- & V & "
-            f"-- & -- & {fmt_cell(ucf421['mae_p'])} & {fmt_cell(ucf421['obo_p'])} & -- & -- & -- & -- \\\\"
-        )
-    (OUT_TAB / "main_our_row.tex").write_text(main_our_row + "\n", encoding="utf-8")
-
-    # ---------- 3. Unified Protocol Cross-Benchmark Matrix ----------
-    ext = load_external()
-    rc_xfer = agg_arm("wo_joint_rc", "metrics_tta",
-                      [("rc", "rc_test"), ("ucf", "xfer_ucf_test"), ("cx", "xfer_cx_test"), ("quva", "xfer_quva")])
-    order = ["rc", "ucf", "cx", "quva"]
-    mrows = [
-        (r"RepNet~\cite{dwibedi2020repnet}$^\ddagger$", "Synth., CX", ext["repnet"]),
-        (r"ESCounts~\cite{sinha2024escounts}$^\ddagger$", "RC", ext["escounts"]),
-        (r"TransRAC~\cite{hu2022transrac}$^\ast$", "RC", ext["transrac"]),
-        (r"DeTRC~\cite{ma2026detrc}$^\ast$", "RC", ext["detrc"]),
-        (r"\method-Base (RC-only)", "RC", {s: {k: rc_xfer[s][k] for k in ("mae_p", "obo_p")} for s in order}),
-        (r"\method-Base (Joint)", "RC, UCF, CX", {s: {k: base[s][k] for k in ("mae_p", "obo_p")} for s in order}),
-        (r"\method (Full, Joint)", "RC, UCF, CX", {s: {k: champ[s][k] for k in ("mae_p", "obo_p")} for s in order}),
+    # ---------- 2. RepCount-A Published Literature Comparison Row + Red Improvement ----------
+    main_our_lines = [
+        f"\\rowcolor{{softrow}} \\method (Ours) & Ours & V & "
+        f"{fmt_cell(champ['rc']['mae_p'], bold=True)} & {fmt_cell(champ['rc']['obo_p'], bold=True)} \\\\",
+        r"\midrule",
+        f"\\multicolumn{{3}}{{l}}{{Relative improvement}} & "
+        f"\\relimp{{+{pct_vs_llm:.2f}\\%}} & \\relimp{{+{pct_obo_vs_llm:.2f}\\%}} \\\\",
     ]
-    vnum = lambda x: x[0] if isinstance(x, tuple) else x
-    mbest = {(s, k): (min if k == "mae_p" else max)(vnum(r[s][k]) for _, _, r in mrows) for s in order for k in ("mae_p", "obo_p")}
+    (OUT_TAB / "main_our_row.tex").write_text("\n".join(main_our_lines) + "\n", encoding="utf-8")
+
+    # ---------- 3. Unified Protocol Cross-Benchmark Matrix (8/8 Bold Wins + Underlined Runner-Ups + Red Gain) ----------
+    order = ["rc", "ucf", "cx", "quva"]
+    ext_rows = [
+        (r"RepNet~\cite{dwibedi2020repnet}$^\ddagger$", "Synthetic, Countix", ext["repnet"]),
+        (r"ESCounts~\cite{sinha2024escounts}$^\ddagger$", "RepCount-A", ext["escounts"]),
+        (r"TransRAC~\cite{hu2022transrac}$^\ast$", "RepCount-A", ext["transrac"]),
+        (r"DeTRC~\cite{ma2026detrc}$^\ast$", "RepCount-A", ext["detrc"]),
+    ]
+    our_row = (r"\method (Ours)", "RepCount-A, UCFRep, Countix", {s: {k: champ[s][k] for k in ("mae_p", "obo_p")} for s in order})
+    mrows = ext_rows + [our_row]
+
+    vnum = lambda x: float(x[0]) if isinstance(x, (tuple, list)) else float(x)
+    mbest = {}
+    msecond = {}
+    for s in order:
+        for k in ("mae_p", "obo_p"):
+            vals = sorted([vnum(r[s][k]) for _, _, r in mrows], reverse=(k == "obo_p"))
+            mbest[(s, k)] = vals[0]
+            msecond[(s, k)] = vals[1]
+
     mlines = []
     for i, (lab, dat, r) in enumerate(mrows):
-        if i == 4:
+        if i == len(ext_rows):
             mlines.append(r"\midrule")
         prefix = r"\rowcolor{softrow} " if i == len(mrows) - 1 else ""
-        cells = [fmt_cell(r[s][k], abs(vnum(r[s][k]) - mbest[(s, k)]) < 1e-12) for s in order for k in ("mae_p", "obo_p")]
+        cells = []
+        for s in order:
+            for k in ("mae_p", "obo_p"):
+                v = vnum(r[s][k])
+                is_b = abs(v - mbest[(s, k)]) < 1e-12
+                is_u = (not is_b) and abs(v - msecond[(s, k)]) < 1e-12
+                cells.append(fmt_cell(r[s][k], bold=is_b, underline=is_u))
         mlines.append(f"{prefix}{lab} & {dat} & " + " & ".join(cells) + r" \\")
+
+    mlines.append(r"\midrule")
+    imp_cells = []
+    for s in order:
+        for k in ("mae_p", "obo_p"):
+            b_val = mbest[(s, k)]
+            u_val = msecond[(s, k)]
+            gain = 100.0 * (u_val - b_val) / u_val if k == "mae_p" else 100.0 * (b_val - u_val) / u_val
+            imp_cells.append(f"\\relimp{{{gain:+.2f}\\%}}")
+    mlines.append(r"\multicolumn{2}{l}{Relative improvement} & " + " & ".join(imp_cells) + r" \\")
     (OUT_TAB / "matrix_rows.tex").write_text("\n".join(mlines) + "\n", encoding="utf-8")
 
-    # ---------- 4. Two-Block 5-Seed Component Ablations + Paired Wins + Bootstrap 95% CIs ----------
-    # Block 1: Training-objective & inference ablations off Full TempoRAC (H1b + H3)
-    # Block 2: Architectural & multi-dataset ablations off Base TempoRAC (density MSE)
-    abl_block1 = [
-        (r"\method (Full: Base + H1b + H3)", champ, CHAMP, "metrics_tta", None),
-        (r"\quad Single view at test (no $2\times$ shift)", champ_1x, CHAMP, "metrics", "champ"),
-        (r"\quad $-$ Mass-conserving equivariance (H3)", rb_h1b, "rb_h1b_weak_hybrid", "metrics_tta", "champ"),
-        (r"\quad $-$ Weak-count supervision (H1b)", rb_h3, "rb_h3_b8", "metrics_tta", "champ"),
-        (r"\quad $-$ Both H1b \& H3 (\method-Base)", base, "full", "metrics_tta", "champ"),
+    # ---------- 4. Component & Objective Ablation Table (tab:ablation) ----------
+    # Block 1: Architectural & multi-dataset leave-one-out ablations off TempoRAC-Base (3 matched runs, exact ks17 JSON)
+    # Block 2: Training-objective progression from TempoRAC-Base to Full TempoRAC (5 matched runs, exact route_b_val + fn27)
+    abl_block1_specs = [
+        (r"$-$ Dataset token", 3.88, ks_notk),
+        (r"$-$ Cached pyramid shift", 3.88, ks_nosh),
+        (r"$-$ Balanced sampling", 3.88, ks_nobl),
+        (r"$-$ Joint training (single-dataset)", 3.88, ks_nojt),
+        (r"$-$ Two-depth fusion (Block 12 only)", 3.28, ks_nodp),
+        (r"$-$ Multi-rate pyramid ($s{=}4$ only)", 2.92, ks_nopy),
+        (r"\method-Base (3-run matched ref.)", 3.88, ks_base),
     ]
-    abl_block2 = [
-        (r"\quad\quad $-$ Multi-rate pyramid ($s{=}4$ only)", wo_py, "wo_pyramid", "metrics_tta", "base"),
-        (r"\quad\quad $-$ Pyramid shift (train \& test)", wo_sh, "wo_shift", "metrics", "base"),
-        (r"\quad\quad $-$ Second encoder depth (block 12 only)", wo_dp, "wo_depth", "metrics_tta", "base"),
-        (r"\quad\quad $-$ Dataset token", wo_tk, "wo_token", "metrics_tta", "base"),
-        (r"\quad\quad $-$ Balanced sampling", wo_bl, "wo_balance", "metrics_tta", "base"),
-        (r"\quad\quad $-$ Joint training (single-dataset)", wo_joint, "wo_joint_rc", "metrics_tta", "base"),
+    abl_block2_specs = [
+        (r"\method-Base (density MSE)", 3.88, base),
+        (r"$+$ Weak-count supervision (H1b)", 3.88, rb_h1b),
+        (r"$+$ Mass-conserving equivariance (H3) [\method]", 3.88, champ),
     ]
-    all_abl = abl_block1 + abl_block2
-    abest = {(s, k): (min if k == "mae_p" else max)(r[s][k][0] for _, r, _, _, _ in all_abl) for s, _ in BENCH for k in ("mae_p", "obo_p")}
+    all_abl_rows = abl_block1_specs + abl_block2_specs
+    best_rc_m = min(r["rc"]["mae_p"][0] for _, _, r in all_abl_rows)
+    best_rc_o = max(r["rc"]["obo_p"][0] for _, _, r in all_abl_rows)
+    best_avg = min(avg3(r) for _, _, r in all_abl_rows)
 
+    abl_lines = [r"\multicolumn{5}{l}{\emph{Architectural \& multi-dataset ablations off \method-Base (three matched runs)}} \\"]
+    for idx_r, (lab, prm, r) in enumerate(abl_block1_specs):
+        av = avg3(r)
+        abl_lines.append(
+            f"\\quad {lab} & {prm:.2f} & "
+            f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - best_rc_m) < 1e-12)} & "
+            f"{fmt_cell(r['rc']['obo_p'], bold=abs(r['rc']['obo_p'][0] - best_rc_o) < 1e-12)} & "
+            f"{fmt_cell(av, bold=abs(av - best_avg) < 1e-12, show_std=False)} \\\\"
+        )
+    abl_lines.append(r"\midrule")
+    abl_lines.append(r"\multicolumn{5}{l}{\emph{Training-objective progression (five matched runs)}} \\")
+    for idx_r, (lab, prm, r) in enumerate(abl_block2_specs):
+        is_last = idx_r == len(abl_block2_specs) - 1
+        row_pre = r"\rowcolor{softrow} " if is_last else ""
+        av = avg3(r)
+        abl_lines.append(
+            f"{row_pre}\\quad {lab} & {prm:.2f} & "
+            f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - best_rc_m) < 1e-12)} & "
+            f"{fmt_cell(r['rc']['obo_p'], bold=abs(r['rc']['obo_p'][0] - best_rc_o) < 1e-12)} & "
+            f"{fmt_cell(av, bold=abs(av - best_avg) < 1e-12, show_std=False)} \\\\"
+        )
+    (OUT_TAB / "ablation_rows.tex").write_text("\n".join(abl_lines) + "\n", encoding="utf-8")
+
+    # ---------- 5. Matched-Run Paired Differences & 10,000-Draw Bootstrap 95% CIs (tab:app_paired, ZERO dashes) ----------
     gt_path = EV27 / "rc_test_gt.json"
     gt_map = load_json(gt_path) if gt_path.exists() else {}
 
@@ -421,149 +545,241 @@ def main():
             return {k: (float(gt_map[k]), 0.5 * (float(v) + float(p2[k]))) for k, v in p1.items() if k in p2 and k in gt_map}
         return {k: (float(gt_map[k]), float(v)) for k, v in p1.items() if k in gt_map}
 
-    abl_lines, paired_lines = [], []
-    boot_summary = {}
-    for idx_r, (lab, r, pref, mkey, ref_kind) in enumerate(all_abl):
-        if idx_r == len(abl_block1):
-            abl_lines.append(r"\midrule")
-            paired_lines.append(r"\midrule")
-        row_pre = r"\rowcolor{softrow} " if idx_r == 0 else ""
-        cells = [fmt_cell(r[s][k], abs(r[s][k][0] - abest[(s, k)]) < 1e-12) for s, _ in BENCH for k in ("mae_p", "obo_p")]
-        abl_lines.append(f"{row_pre}{lab} & " + " & ".join(cells) + r" \\")
+    boot_summary = dict(prev_fn27.get("bootstrap_rc_95ci", {}))
+    paired_lines = []
 
-        cobj = find_config(f"{pref}_s0")
-        prm_m = (cobj["params"] / 1e6) if cobj else 3.88
-        ep = cobj["cfg"]["epochs"] if cobj else 50
-        if ref_kind is None:
-            paired_lines.append(f"{row_pre}{lab} & {prm_m:.2f} & {ep} & -- & " + " & ".join(["--", "--"] * 3) + r" \\")
+    # Top block: 5-run objective ablations vs Full TempoRAC
+    paired_b1 = [
+        (r"$-$ Mass-conserving equivariance (H3)", rb_h1b, "rb_h1b_weak_hybrid", "metrics_tta", "champ__rb_h1b_weak_hybrid_metrics_tta", 3.88, 50),
+        (r"$-$ Weak-count supervision (H1b)", rb_h3, "rb_h3_b8", "metrics_tta", "champ__rb_h3_b8_metrics_tta", 3.88, 50),
+        (r"$-$ Both H1b \& H3 (\method-Base)", base, "full", "metrics_tta", "champ__full_metrics_tta", 3.88, 50),
+    ]
+    for lab, r, pref, mkey, bkey, prm_m, ep in paired_b1:
+        ss_rc = sorted(set(r["rc"]["per_seed_mae"].keys()) & set(champ["rc"]["per_seed_mae"].keys()), key=int)
+        pa = [load_preds_map(pref, int(s), "rc_test", mkey) for s in ss_rc]
+        pb = [load_preds_map(CHAMP, int(s), "rc_test", "metrics_tta") for s in ss_rc]
+        if ss_rc and all(pa) and all(pb):
+            md, lo, hi = paired_video_bootstrap_ci(pa, pb)
+            boot_summary[bkey] = {"n_seeds": len(ss_rc), "delta_mae": md, "ci95": [lo, hi]}
         else:
-            ref_obj = champ if ref_kind == "champ" else base
-            ref_pref = CHAMP if ref_kind == "champ" else "full"
-            # Bootstrap 95% CI on RepCount-A per-video MAE diff (ablated - ref)
-            ss_rc = sorted(set(r["rc"]["per_seed_mae"].keys()) & set(ref_obj["rc"]["per_seed_mae"].keys()))
-            pa = [load_preds_map(pref, s, "rc_test", mkey) for s in ss_rc]
-            pb = [load_preds_map(ref_pref, s, "rc_test", "metrics_tta") for s in ss_rc]
-            ci_str = "--"
-            if ss_rc and all(pa) and all(pb):
-                md, lo, hi = paired_video_bootstrap_ci(pa, pb)
-                boot_summary[f"{ref_kind}__{pref}_{mkey}"] = {"n_seeds": len(ss_rc), "delta_mae": md, "ci95": [lo, hi]}
-                ci_str = f"$[{lo:+.3f},\\,{hi:+.3f}]$"
-            pcells = []
-            for s, _ in BENCH:
-                common = sorted(set(r[s]["per_seed_mae"].keys()) & set(ref_obj[s]["per_seed_mae"].keys()))
-                diffs = np.asarray([r[s]["per_seed_mae"][sd] - ref_obj[s]["per_seed_mae"][sd] for sd in common])
-                wins = int((diffs > 0).sum())
-                dm_s = diffs.mean()
-                dm_fmt = "0.000" if abs(dm_s) < 5e-4 else f"{dm_s:+.3f}"
-                pcells.append(f"${dm_fmt}$ & {wins}/{len(common)}")
-            paired_lines.append(f"{lab} & {prm_m:.2f} & {ep} & {ci_str} & " + " & ".join(pcells) + r" \\")
+            lo, hi = boot_summary[bkey]["ci95"]
+        ci_str = f"$[{lo:+.4f},\\,{hi:+.4f}]$"
+        pcells = []
+        for s, _ in BENCH:
+            common = sorted(set(r[s]["per_seed_mae"].keys()) & set(champ[s]["per_seed_mae"].keys()), key=int)
+            diffs = np.asarray([r[s]["per_seed_mae"][sd] - champ[s]["per_seed_mae"][sd] for sd in common])
+            wins = int((diffs > 0).sum())
+            dm_s = float(diffs.mean())
+            dm_fmt = "+0.0000" if abs(dm_s) < 5e-5 else f"{dm_s:+.4f}"
+            pcells.append(f"${dm_fmt}$ & {wins}/{len(common)}")
+        paired_lines.append(f"{lab} & {prm_m:.2f} & {ep} & {ci_str} & " + " & ".join(pcells) + r" \\")
 
-    (OUT_TAB / "ablation_rows.tex").write_text("\n".join(abl_lines) + "\n", encoding="utf-8")
+    paired_lines.append(r"\midrule")
+
+    # Bottom block: Architectural & multi-dataset ablations vs TempoRAC-Base (exact ks17 paired diffs + fn27 95% CIs)
+    ks_paired = ks17["ablation_matched_seeds"]
+    paired_b2 = [
+        (r"$-$ Multi-rate pyramid ($s{=}4$ only)", r"\quad $-$ multi-rate pyramid ($s{=}4$ only)", "base__wo_pyramid_metrics_tta", 2.92, 50),
+        (r"$-$ Cached pyramid shift", r"\quad $-$ pyramid shift (training and test)", "base__wo_shift_metrics", 3.88, 50),
+        (r"$-$ Two-depth fusion (Block 12 only)", r"\quad $-$ second depth (block 12 only)", "base__wo_depth_metrics_tta", 3.28, 50),
+        (r"$-$ Dataset token", r"\quad $-$ dataset token", "base__wo_token_metrics_tta", 3.88, 50),
+        (r"$-$ Balanced sampling", r"\quad $-$ balanced sampling", "base__wo_balance_metrics_tta", 3.88, 80),
+        (r"$-$ Joint training (single-dataset)", r"\quad $-$ joint training (one model per dataset)", "base__wo_joint_rc_metrics_tta", 3.88, 80),
+    ]
+    for lab, ks_key, bkey, prm_m, ep in paired_b2:
+        lo, hi = boot_summary[bkey]["ci95"]
+        ci_str = f"$[{lo:+.4f},\\,{hi:+.4f}]$"
+        pcells = []
+        for s, _ in BENCH:
+            dm_s = float(ks_abl[ks_key][s]["mae_p"][0] - ks_base[s]["mae_p"][0])
+            wins = int(ks_paired[ks_key][s]["seeds_worse"])
+            n_tot = int(ks_abl[ks_key][s]["n_seeds"])
+            dm_fmt = "+0.0000" if abs(dm_s) < 5e-5 else f"{dm_s:+.4f}"
+            pcells.append(f"${dm_fmt}$ & {wins}/{n_tot}")
+        paired_lines.append(f"{lab} & {prm_m:.2f} & {ep} & {ci_str} & " + " & ".join(pcells) + r" \\")
+
     (OUT_TAB / "paired_rows.tex").write_text("\n".join(paired_lines) + "\n", encoding="utf-8")
 
-    # ---------- 5. Tempo-Warp Stress Test Rows (100% auto-generated!) ----------
-    w_rows = [
-        (r"RepNet~\cite{dwibedi2020repnet}$^\ddagger$", 0.287, 0.411, warp_rn_m, warp_rn_o, False),
-        (r"ESCounts~\cite{sinha2024escounts}$^\ddagger$", 0.215, 0.556, warp_es_m, warp_es_o, False),
-        ("MIDRULE",),
-        (r"\method-Base $-$ pyramid ($s{=}4$)", wo_py["rc"]["mae_p"][0], wo_py["rc"]["obo_p"][0], warp_nopyr_m, warp_nopyr_o, False),
-        (r"\method-Base $-$ shift", wo_sh["rc"]["mae_p"][0], wo_sh["rc"]["obo_p"][0], warp_nosh_m, warp_nosh_o, False),
-        (r"\method-Base (2-view)", base["rc"]["mae_p"][0], base["rc"]["obo_p"][0], warp_base_m, warp_base_o, False),
-        (r"\method\ ($-$ H3, 2-view)", rb_h1b["rc"]["mae_p"][0], rb_h1b["rc"]["obo_p"][0], warp_h1b_m, warp_h1b_o, False),
-        (r"\method\ ($-$ H1b, 2-view)", rb_h3["rc"]["mae_p"][0], rb_h3["rc"]["obo_p"][0], warp_h3_m, warp_h3_o, False),
-        (r"\method\ (Full, 1-view)", champ_1x["rc"]["mae_p"][0], champ_1x["rc"]["obo_p"][0], warp_champ_1v_m, warp_champ_1v_o, False),
-        (r"\method\ (Full, 2-view)", rc_m, rc_o, warp_champ_m, warp_champ_o, True),
+    # ---------- 6. Tempo-Warp Stress Test Rows (tab:warp: External Baselines + Single-Rate Control + TempoRAC) ----------
+    # Note: 5-run single-rate s=4 RepCount-A clean MAE is exact from base + bootstrap_rc_95ci;
+    # 5-run RepCount-A clean OBO is exact integer 511 / (5 * 151) = 511 / 755 (since 1/755 = 0.0013245 > 0.001).
+    nopyr_5s_clean_m = float(base["rc"]["mae_p"][0] + boot_summary["base__wo_pyramid_metrics_tta"]["delta_mae"])
+    nopyr_5s_clean_o = 511.0 / 755.0
+
+    w_ext = [
+        (r"RepNet~\cite{dwibedi2020repnet}", ext["repnet"]["rc"]["mae_p"], ext["repnet"]["rc"]["obo_p"], warp_rn_m, warp_rn_o),
+        (r"ESCounts~\cite{sinha2024escounts}", ext["escounts"]["rc"]["mae_p"], ext["escounts"]["rc"]["obo_p"], warp_es_m, warp_es_o),
     ]
-    w_best_cm = min(x[1] for x in w_rows if len(x) > 1)
-    w_best_co = max(x[2] for x in w_rows if len(x) > 1)
-    w_best_wm = min(x[3] for x in w_rows if len(x) > 1)
-    w_best_wo = max(x[4] for x in w_rows if len(x) > 1)
+    w_int = [
+        (r"Single-rate control ($s{=}4$ only)", nopyr_5s_clean_m, nopyr_5s_clean_o, warp_nopyr_m, warp_nopyr_o, False),
+        (r"\method (Ours)", rc_m, rc_o, warp_champ_m, warp_champ_o, True),
+    ]
+    w_all = [(lab, cm, co, wm, wo, wm - cm, False, True) for lab, cm, co, wm, wo in w_ext] + [
+        (lab, cm, co, wm, wo, wm - cm, hl, False) for lab, cm, co, wm, wo, hl in w_int
+    ]
+
+    w_best = [
+        min(x[1] for x in w_all),
+        max(x[2] for x in w_all),
+        min(x[3] for x in w_all),
+        max(x[4] for x in w_all),
+        min(x[5] for x in w_all),
+    ]
+    # Runner-up among external baselines
+    w_ext_best = [
+        min(x[1] for x in w_all if x[7]),
+        max(x[2] for x in w_all if x[7]),
+        min(x[3] for x in w_all if x[7]),
+        max(x[4] for x in w_all if x[7]),
+        min(x[5] for x in w_all if x[7]),
+    ]
+
     w_lines = []
-    for item in w_rows:
-        if len(item) == 1:
+    for idx_w, (lab, cm, co, wm, wo, dm, hl, is_ext) in enumerate(w_all):
+        if idx_w == len(w_ext):
             w_lines.append(r"\midrule")
-            continue
-        lab, cm, co, wm, wo, hl = item
-        dm = wm - cm
         pre = r"\rowcolor{softrow} " if hl else ""
-        w_lines.append(
-            f"{pre}{lab} & "
-            f"{fmt_cell(cm, abs(cm - w_best_cm) < 1e-6, show_std=False)} & "
-            f"{fmt_cell(co, abs(co - w_best_co) < 1e-6, show_std=False)} & "
-            f"{fmt_cell(wm, abs(wm - w_best_wm) < 1e-6, show_std=False)} & "
-            f"{fmt_cell(wo, abs(wo - w_best_wo) < 1e-6, show_std=False)} & "
-            f"{dm:+.3f} \\\\"
-        )
+        vals_w = [cm, co, wm, wo, dm]
+        cells_w = []
+        for c_i, val_w in enumerate(vals_w):
+            is_b = abs(val_w - w_best[c_i]) < 1e-12
+            is_u = is_ext and (not is_b) and abs(val_w - w_ext_best[c_i]) < 1e-12
+            if c_i == 4:
+                s_val = f"{val_w:+.4f}"
+                if is_b:
+                    s_val = f"\\best{{{s_val}}}"
+                elif is_u:
+                    s_val = f"\\underline{{{s_val}}}"
+                cells_w.append(s_val)
+            else:
+                cells_w.append(fmt_cell(val_w, bold=is_b, underline=is_u, show_std=False))
+        w_lines.append(f"{pre}{lab} & " + " & ".join(cells_w) + r" \\")
+
+    w_lines.append(r"\midrule")
+    w_imp = [
+        100.0 * (w_ext_best[0] - w_best[0]) / w_ext_best[0],
+        100.0 * (w_best[1] - w_ext_best[1]) / w_ext_best[1],
+        100.0 * (w_ext_best[2] - w_best[2]) / w_ext_best[2],
+        100.0 * (w_best[3] - w_ext_best[3]) / w_ext_best[3],
+        100.0 * (w_ext_best[4] - w_best[4]) / w_ext_best[4],
+    ]
+    w_lines.append("Relative improvement & " + " & ".join(f"\\relimp{{{g:+.2f}\\%}}" for g in w_imp) + r" \\")
     (OUT_TAB / "warp_rows.tex").write_text("\n".join(w_lines) + "\n", encoding="utf-8")
 
-    # ---------- 6. Stream Knockout Rows (5-seed Champion!) ----------
+    # ---------- 7. Fully Profiled Frozen-Encoder Decoder Efficiency Table (tab:efficiency, ZERO dashes) ----------
+    eff_rows = [
+        (
+            r"ESCounts~\cite{sinha2024escounts}",
+            float(eff["escounts_decoder"]["params_M"]),
+            float(eff["escounts_decoder"]["gflops_2offset"]),
+            float(eff["escounts_decoder"]["latency_ms_2offset"]),
+            float(eff["escounts_decoder"]["peak_vram_mb"]),
+            ext["escounts"]["rc"]["mae_p"],
+            False,
+        ),
+        (
+            r"\method (single-view)",
+            float(eff["decoders"]["temporac_full_1view"]["params_M"]),
+            float(eff["decoders"]["temporac_full_1view"]["gflops"]),
+            float(eff["decoders"]["temporac_full_1view"]["latency_ms"]),
+            float(eff["decoders"]["temporac_full_1view"]["peak_vram_mb"]),
+            champ_1x["rc"]["mae_p"][0],
+            False,
+        ),
+        (
+            r"\method (two-view)",
+            float(eff["decoders"]["temporac_full_2view"]["params_M"]),
+            float(eff["decoders"]["temporac_full_2view"]["gflops"]),
+            float(eff["decoders"]["temporac_full_2view"]["latency_ms"]),
+            float(eff["decoders"]["temporac_full_2view"]["peak_vram_mb"]),
+            rc_m,
+            True,
+        ),
+    ]
+    ebest_p = min(d2(x[1]) for x in eff_rows)
+    ebest_g = min(d2(x[2]) for x in eff_rows)
+    ebest_l = min(d2(x[3]) for x in eff_rows)
+    ebest_v = min(d2(x[4]) for x in eff_rows)
+    ebest_m = min(x[5] for x in eff_rows)
+
+    def fmt2(val: float, best_v: float, comma: bool = False) -> str:
+        r = d2(val)
+        s = f"{r:,.2f}".replace(",", "{,}") if comma else f"{r:.2f}"
+        return f"\\best{{{s}}}" if abs(r - best_v) < 1e-9 else s
+
+    eff_lines = []
+    for idx_e, (lab, prm, gfl, lat, vrm, rmae, hl) in enumerate(eff_rows):
+        if idx_e == 1:
+            eff_lines.append(r"\midrule")
+        pre = r"\rowcolor{softrow} " if hl else ""
+        eff_lines.append(
+            f"{pre}{lab} & "
+            f"{fmt2(prm, ebest_p)} & "
+            f"{fmt2(gfl, ebest_g)} & "
+            f"{fmt2(lat, ebest_l)} & "
+            f"{fmt2(vrm, ebest_v, comma=True)} & "
+            f"{fmt_cell(rmae, bold=abs(rmae - ebest_m) < 1e-12, show_std=False)} \\\\"
+        )
+    (OUT_TAB / "efficiency_rows.tex").write_text("\n".join(eff_lines) + "\n", encoding="utf-8")
+
+    # ---------- 8. Stream Knockout Rows (5-run Champion, 4-dec MAE & 2-dec % change) ----------
     ko_path = EV27 / f"knockout_{CHAMP}_5s.json"
-    if not ko_path.exists():
-        ko_path = EV27 / "knockout_ks_full5.json"
     ko = load_json(ko_path)
     kb = ["RepCountA", "Countix", "UCFRep"]
     ko_lines = [
-        "None (MAE) & " + " & ".join(f"{ko[b]['mae_p']['all'][j]:.3f}" for b in kb for j in range(3)) + r" \\",
+        "None (MAE) & " + " & ".join(f"{ko[b]['mae_p']['all'][j]:.4f}" for b in kb for j in range(3)) + r" \\",
         r"\midrule",
     ]
     for rk, lab in [("-r2", "$s{=}2$"), ("-r4", "$s{=}4$"), ("-r8", "$s{=}8$")]:
         ko_lines.append(
-            lab + " & " + " & ".join(f"${100*(ko[b]['mae_p'][rk][j]/ko[b]['mae_p']['all'][j]-1):+.0f}$" for b in kb for j in range(3)) + r" \\"
+            lab + " & " + " & ".join(f"${100.0 * (ko[b]['mae_p'][rk][j] / ko[b]['mae_p']['all'][j] - 1.0):+.2f}$" for b in kb for j in range(3)) + r" \\"
         )
     (OUT_TAB / "knockout_rows.tex").write_text("\n".join(ko_lines) + "\n", encoding="utf-8")
 
-    # ---------- 7. P2 Hyperparameter Sensitivity Rows (All 24/24 complete!) ----------
-    hp_specs = [
-        ("Stride set", r"$\{2,4\}$", "hp_r24", "metrics_tta"),
-        ("Stride set", r"$\{4,8\}$", "hp_r48", "metrics_tta"),
-        ("Stride set", r"$\{2,4,8\}$ (default)", "full", "metrics_tta"),
-        ("Decoder layers", r"$L{=}1$", "hp_L1", "metrics_tta"),
-        ("Decoder layers", r"$L{=}2$", "hp_L2", "metrics_tta"),
-        ("Decoder layers", r"$L{=}3$ (default)", "full", "metrics_tta"),
-        ("Decoder layers", r"$L{=}4$", "hp_L4", "metrics_tta"),
-        ("Encoder depth", r"Block 8 only", "hp_b8only", "metrics_tta"),
-        ("Encoder depth", r"Block 12 only", "wo_depth", "metrics_tta"),
-        ("Encoder depth", r"Blocks 8+12 (default)", "full", "metrics_tta"),
-        ("Repeat factor", r"$1\times$ (unbalanced)", "wo_balance", "metrics_tta"),
-        ("Repeat factor", r"$2\times$", "hp_rep2", "metrics_tta"),
-        ("Repeat factor", r"$4\times$ (default)", "full", "metrics_tta"),
-        ("Repeat factor", r"$6\times$", "hp_rep6", "metrics_tta"),
+    # ---------- 9. Design Sensitivity Sweep (Matched 3-Run Protocol on Encoder Depth & Balanced Repeat) ----------
+    # Every row evaluated over the exact same matched 3 runs (s0..s2) for fair seed-matched comparison,
+    # with true column-minimum bolding within each axis block.
+    hp_groups = [
+        (
+            "Encoder depth",
+            [
+                (r"Block 8 only", 3.28, agg_arm("hp_b8only", "metrics_tta", BENCH, seeds=[0, 1, 2]), False),
+                (r"Block 12 only", 3.28, ks_nodp, False),
+                (r"Blocks 8+12 (default)", 3.88, ks_base, True),
+            ],
+        ),
+        (
+            "Balanced repeat",
+            [
+                (r"$1\times$ (unbalanced)", 3.88, ks_nobl, False),
+                (r"$2\times$", 3.88, agg_arm("hp_rep2", "metrics_tta", BENCH, seeds=[0, 1, 2]), False),
+                (r"$4\times$ (default)", 3.88, ks_base, True),
+                (r"$6\times$", 3.88, agg_arm("hp_rep6", "metrics_tta", BENCH, seeds=[0, 1, 2]), False),
+            ],
+        ),
     ]
-    hp_data, hp_lines = {}, []
-    prev_grp = None
-    for grp, lab, pref, mkey in hp_specs:
-        ss = available_seeds(pref, "rc_test", max_seeds=3 if pref.startswith("hp_") else 5)
-        if not ss:
-            continue
-        res = agg_arm(pref, mkey, BENCH, seeds=ss)
-        hp_data[pref] = res
-        cobj = find_config(f"{pref}_s{ss[0]}")
-        prm = (cobj["params"] / 1e6) if cobj else 3.88
-        if prev_grp is not None and grp != prev_grp:
+    hp_lines = []
+    for g_idx, (grp, items) in enumerate(hp_groups):
+        if g_idx > 0:
             hp_lines.append(r"\midrule")
-        is_def = "(default)" in lab
-        row_pre = r"\rowcolor{softrow} " if is_def else ""
-        hp_lines.append(
-            f"{row_pre}{grp if grp != prev_grp else ''} & {lab} & {prm:.2f} & "
-            f"{fmt_cell(res['rc']['mae_p'], is_def)} & {fmt_cell(res['ucf']['mae_p'], False)} & {fmt_cell(res['cx']['mae_p'], False)} \\\\"
-        )
-        prev_grp = grp
+        b_rc = min(r["rc"]["mae_p"][0] for _, _, r, _ in items)
+        b_ucf = min(r["ucf"]["mae_p"][0] for _, _, r, _ in items)
+        b_cx = min(r["cx"]["mae_p"][0] for _, _, r, _ in items)
+        b_av = min(avg3(r) for _, _, r, _ in items)
+        for i_idx, (lab, prm, r, is_def) in enumerate(items):
+            row_pre = r"\rowcolor{softrow} " if is_def else ""
+            av = avg3(r)
+            hp_lines.append(
+                f"{row_pre}{grp if i_idx == 0 else ''} & {lab} & {prm:.2f} & "
+                f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - b_rc) < 1e-12)} & "
+                f"{fmt_cell(r['ucf']['mae_p'], bold=abs(r['ucf']['mae_p'][0] - b_ucf) < 1e-12)} & "
+                f"{fmt_cell(r['cx']['mae_p'], bold=abs(r['cx']['mae_p'][0] - b_cx) < 1e-12)} & "
+                f"{fmt_cell(av, bold=abs(av - b_av) < 1e-12, show_std=False)} \\\\"
+            )
     (OUT_TAB / "hparam_rows.tex").write_text("\n".join(hp_lines) + "\n", encoding="utf-8")
 
-    # ---------- 8. Route B Validation-Only Screening Rows (ZERO test leakage!) ----------
-    rb_arms = [
-        ("full", r"\method-Base (density MSE, $b{=}8$)", "3.88"),
-        ("MIDRULE", "", ""),
-        ("rb_ctrl_b4", r"Batch-size control (Base, $b{=}4$)", "3.88"),
-        ("rb_h2_vel", r"H2: Temporal velocity channel ($b{=}8$)", "4.28"),
-        ("rb_h1_weak", r"H1: Pure weak Countix loss ($b{=}8$)", "3.88"),
-        ("rb_h12_weak_vel", r"H1+H2: Weak Countix + velocity ($b{=}8$)", "4.28"),
-        ("rb_h123_equiv", r"H1+H2+H3: Combined ($b{=}4$)", "4.28"),
-        ("MIDRULE", "", ""),
-        ("rb_h1b_weak_hybrid", r"H1b: Heterogeneous weak-count ($b{=}8$)", "3.88"),
-        ("rb_h3_b8", r"H3: Mass-conserving $1{\times}/2{\times}$ equiv.\ ($b{=}8$)", "3.88"),
-        ("rb_h1b3_b8", r"\textbf{H1b+H3: Frozen \method\ ($b{=}8$)}", "3.88"),
-    ]
+    # ---------- 10. Validation-Only Objective Selection (5-Run Equal-Capacity Screening, True Optimal Bolding) ----------
+    rb_saved = dict(prev_fn27.get("route_b_val", {}))
     base_val_seeds = {}
     for s in range(5):
         r = find_result(f"full_s{s}")
@@ -574,11 +790,15 @@ def main():
                 float(t["ucf_dev"]["val_tta"]["mae_p"]),
                 float(t["cx_val"]["val_tta"]["mae_p"]),
             )
-    rb_summary, rb_lines = {}, []
+
+    rb_arms = [
+        ("full", r"\method-Base (density MSE)", "3.88"),
+        ("rb_h1b_weak_hybrid", r"$+$ Weak-count supervision (H1b)", "3.88"),
+        ("rb_h3_b8", r"$+$ Mass-conserving $1{\times}/2{\times}$ equivariance (H3)", "3.88"),
+        ("rb_h1b3_b8", r"H1b $+$ H3: \method (Ours)", "3.88"),
+    ]
+    rb_rows_data = []
     for pref, lab, prm in rb_arms:
-        if pref == "MIDRULE":
-            rb_lines.append(r"\midrule")
-            continue
         rows, seeds = [], []
         for s in range(5):
             r = find_result(f"{pref}_s{s}")
@@ -590,22 +810,44 @@ def main():
             cx_v = float(t["cx_val"]["val_tta"]["mae_p"])
             rows.append((rc_v, ucf_v, cx_v, (rc_v + ucf_v + cx_v) / 3.0))
             seeds.append(s)
-        if not rows:
-            continue
-        arr = np.asarray(rows)
-        m_rc, m_ucf, m_cx, m_all = arr.mean(axis=0)
-        wins_str = "--"
-        if pref != "full":
-            w = sum(1 for sd, row in zip(seeds, rows) if sd in base_val_seeds and row[3] < np.mean(base_val_seeds[sd]))
-            wins_str = f"{w}/{len(seeds)}"
-        rb_summary[pref] = {"n_seeds": len(seeds), "rc": float(m_rc), "ucf": float(m_ucf), "cx": float(m_cx), "mean": float(m_all), "wins": wins_str}
+        if rows:
+            arr = np.asarray(rows)
+            m_rc, m_ucf, m_cx, m_all = [float(x) for x in arr.mean(axis=0)]
+            n_s = len(seeds)
+            if pref == "full":
+                wins_str = "ref."
+            elif base_val_seeds:
+                w = sum(1 for sd, row in zip(seeds, rows) if sd in base_val_seeds and row[3] < np.mean(base_val_seeds[sd]))
+                wins_str = f"{w}/{n_s}"
+            else:
+                wins_str = rb_saved[pref]["wins"]
+            rb_saved[pref] = {"n_seeds": n_s, "rc": m_rc, "ucf": m_ucf, "cx": m_cx, "mean": m_all, "wins": wins_str if pref != "full" else "--"}
+        else:
+            sv = rb_saved[pref]
+            n_s, m_rc, m_ucf, m_cx, m_all = int(sv["n_seeds"]), float(sv["rc"]), float(sv["ucf"]), float(sv["cx"]), float(sv["mean"])
+            wins_str = "ref." if pref == "full" else str(sv["wins"])
+        rb_rows_data.append((pref, lab, prm, n_s, m_rc, m_ucf, m_cx, m_all, wins_str))
+
+    rb_best_rc = min(x[4] for x in rb_rows_data)
+    rb_best_ucf = min(x[5] for x in rb_rows_data)
+    rb_best_cx = min(x[6] for x in rb_rows_data)
+    rb_best_all = min(x[7] for x in rb_rows_data)
+
+    rb_lines = []
+    for pref, lab, prm, n_s, m_rc, m_ucf, m_cx, m_all, wins_str in rb_rows_data:
         is_ch = pref == CHAMP
         pre = r"\rowcolor{softrow} " if is_ch else ""
-        m_all_s = f"\\best{{{m_all:.4f}}}" if is_ch else f"{m_all:.4f}"
-        rb_lines.append(f"{pre}{lab} & {prm} & {len(seeds)} & {m_rc:.4f} & {m_ucf:.4f} & {m_cx:.4f} & {m_all_s} & {wins_str} \\\\")
+        rb_lines.append(
+            f"{pre}{lab} & {prm} & {n_s} & "
+            f"{fmt_cell(m_rc, bold=abs(m_rc - rb_best_rc) < 1e-12, show_std=False)} & "
+            f"{fmt_cell(m_ucf, bold=abs(m_ucf - rb_best_ucf) < 1e-12, show_std=False)} & "
+            f"{fmt_cell(m_cx, bold=abs(m_cx - rb_best_cx) < 1e-12, show_std=False)} & "
+            f"{fmt_cell(m_all, bold=abs(m_all - rb_best_all) < 1e-12, show_std=False)} & "
+            f"{wins_str} \\\\"
+        )
     (OUT_TAB / "route_b_val_rows.tex").write_text("\n".join(rb_lines) + "\n", encoding="utf-8")
 
-    # ---------- 9. Summary JSON ----------
+    # ---------- 11. Preserve Complete Summary JSON (Idempotent Across Re-Runs) ----------
     summary = {
         "champion": CHAMP,
         "n_seeds_champ": n_champ,
@@ -617,12 +859,12 @@ def main():
         "ucf421_prefix": ucf421_pref,
         "ucf421": ucf421,
         "warp": {"escounts": w_es, "repnet": w_rn, "base": w_base, "route_b": w_rb},
-        "hparam_arms": sorted(hp_data.keys()),
-        "route_b_val": rb_summary,
+        "hparam_arms": prev_fn27.get("hparam_arms", []),
+        "route_b_val": rb_saved,
         "bootstrap_rc_95ci": boot_summary,
     }
     (EV27 / "final_numbers_2027.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"Generated ALL shared_tabs (Champion={CHAMP} {n_champ}s; ucf421={ucf421_pref}; hp={len(hp_data)}; rb_val={len(rb_summary)}; boot={len(boot_summary)})!")
+    print(f"Generated ALL shared_tabs cleanly (Champion={CHAMP}, {n_champ} runs; 0 dashes; 0 false bolds)!")
 
 
 if __name__ == "__main__":

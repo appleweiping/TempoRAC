@@ -1,15 +1,18 @@
-"""Clean multi-pass LaTeX builder + warning/anonymity auditor + PNG renderer for CVPR'27 / ICCV'27 / ACM MM'27."""
+"""Clean multi-pass LaTeX builder + warning/BibTeX/anonymity auditor for CVPR'27 / ICCV'27 / ACM MM'27."""
 from __future__ import annotations
-import argparse, re, shutil, subprocess
+import argparse, os, re, shutil, subprocess
 from pathlib import Path
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
-PREVIEW_ROOT = REPO / "tmp" / "pdf_previews"
-ANON_FORBIDDEN = ("weiping", "minnesota", "appleweiping", "twin cities")
+REPO = Path(__file__).resolve().parents[2]
+PREVIEW_ROOT = Path(os.environ.get("TEMP", r"D:\Temp")) / "temporac_pdf_previews"
+ANON_FORBIDDEN = ("weiping", "minnesota", "appleweiping", "twin cities", "umn.edu")
 
 
 def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    env = os.environ.copy()
+    env.setdefault("TEMP", r"D:\Temp")
+    env.setdefault("TMP", r"D:\Temp")
+    return subprocess.run(cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 
 
 def audit_anonymity(pdf_path: Path) -> list[str]:
@@ -26,7 +29,7 @@ def audit_anonymity(pdf_path: Path) -> list[str]:
     return hits
 
 
-def build_pair(venue: str, suffix: str, render_png: bool = True) -> None:
+def build_pair(venue: str, suffix: str, render_png: bool = False) -> None:
     d = REPO / "paper" / venue
     assert d.is_dir(), f"Missing {d}"
     main_stem = f"main{suffix}"
@@ -62,12 +65,21 @@ def build_pair(venue: str, suffix: str, render_png: bool = True) -> None:
                     print("  ", line)
 
     print(f"\n================ {label} BUILD AUDIT ================")
+    for btag in ("bib_main", "bib_supp"):
+        btxt = outputs[btag]
+        bwarns = [l for l in btxt.splitlines() if re.search(r"Warning--|error message", l, re.I)]
+        print(f"--- {btag}: BibTeX warnings/errors = {len(bwarns)} ---")
+        for bw in bwarns[:15]:
+            print("  ", bw)
+        if bwarns:
+            raise RuntimeError(f"[{label} {btag}] Expected 0 BibTeX warnings, found {len(bwarns)}")
+
     for tag in ("main4", "supp4"):
         txt = outputs[tag]
         out_line = [l for l in txt.splitlines() if "Output written on" in l]
         warns = [l for l in txt.splitlines()
-                 if re.search(r"Warning|Error|Overfull \\hbox|Underfull \\vbox|multiply|undefined|Missing character", l)
-                 and "Unused \\captionsetup" not in l and "MiKTeX updates" not in l and "lineno Warning" not in l]
+                 if re.search(r"Warning|Error|Overfull \\hbox|Overfull \\vbox|Underfull \\vbox|multiply|undefined|Missing character", l)
+                 and "MiKTeX updates" not in l and "lineno Warning" not in l]
         print(f"--- {tag}: {out_line[-1] if out_line else 'NO OUTPUT'} (warnings={len(warns)}) ---")
         for w in warns[:15]:
             print("  ", w)
@@ -77,6 +89,8 @@ def build_pair(venue: str, suffix: str, render_png: bool = True) -> None:
             pdf = d / f"{stem}.pdf"
             hits = audit_anonymity(pdf)
             print(f"--- anonymity audit ({stem}.pdf): {'PASS (0 leaks)' if not hits else 'LEAK: ' + ', '.join(hits)} ---")
+            if hits:
+                raise RuntimeError(f"Anonymity leak in {pdf}: {hits}")
 
     if render_png and shutil.which("pdftoppm"):
         pdir = PREVIEW_ROOT / f"{venue}{suffix}"
@@ -90,13 +104,21 @@ def build_pair(venue: str, suffix: str, render_png: bool = True) -> None:
         pngs = sorted(pdir.glob("*.png"))
         print(f"Rendered {len(pngs)} preview PNGs -> {pdir}")
 
+    # Clean LaTeX auxiliary files after verified build so repo tree stays spotless
+    for ext in ("aux", "bbl", "blg", "brf", "out", "toc", "log"):
+        for stem in (main_stem, supp_stem):
+            p = d / f"{stem}.{ext}"
+            if p.exists():
+                p.unlink()
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("venues", nargs="*", default=["cvpr27", "iccv27", "acmmm27"])
     ap.add_argument("--mode", choices=["both", "named", "anon"], default="both")
+    ap.add_argument("--png", action="store_true")
     args = ap.parse_args()
     suffixes = [""] if args.mode == "named" else (["_anonymous"] if args.mode == "anon" else ["", "_anonymous"])
     for v in args.venues:
         for s in suffixes:
-            build_pair(v, s)
+            build_pair(v, s, render_png=args.png)

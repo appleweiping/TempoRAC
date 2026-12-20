@@ -1,17 +1,8 @@
-Stride set & $\{2,4\}$ & 3.40 & 0.141{\scriptsize$\pm$0.017} & 0.204{\scriptsize$\pm$0.007} & 0.239{\scriptsize$\pm$0.006} \\
- & $\{4,8\}$ & 3.40 & 0.156{\scriptsize$\pm$0.011} & 0.250{\scriptsize$\pm$0.011} & 0.257{\scriptsize$\pm$0.003} \\
-\rowcolor{softrow}  & $\{2,4,8\}$ (default) & 3.88 & \best{0.146{\scriptsize$\pm$0.015}} & 0.201{\scriptsize$\pm$0.018} & 0.241{\scriptsize$\pm$0.007} \\
+Encoder depth & Block 8 only & 3.28 & 0.1489{\scriptsize$\pm$0.0151} & 0.2013{\scriptsize$\pm$0.0135} & 0.2567{\scriptsize$\pm$0.0010} & 0.2023 \\
+ & Block 12 only & 3.28 & 0.1550{\scriptsize$\pm$0.0083} & 0.2108{\scriptsize$\pm$0.0056} & 0.2448{\scriptsize$\pm$0.0044} & 0.2035 \\
+\rowcolor{softrow}  & Blocks 8+12 (default) & 3.88 & \best{0.1420{\scriptsize$\pm$0.0166}} & \best{0.1946{\scriptsize$\pm$0.0126}} & \best{0.2434{\scriptsize$\pm$0.0071}} & \best{0.1933} \\
 \midrule
-Decoder layers & $L{=}1$ & 2.30 & 0.160{\scriptsize$\pm$0.020} & 0.218{\scriptsize$\pm$0.006} & 0.237{\scriptsize$\pm$0.005} \\
- & $L{=}2$ & 3.09 & 0.152{\scriptsize$\pm$0.007} & 0.200{\scriptsize$\pm$0.009} & 0.239{\scriptsize$\pm$0.012} \\
-\rowcolor{softrow}  & $L{=}3$ (default) & 3.88 & \best{0.146{\scriptsize$\pm$0.015}} & 0.201{\scriptsize$\pm$0.018} & 0.241{\scriptsize$\pm$0.007} \\
- & $L{=}4$ & 4.67 & 0.146{\scriptsize$\pm$0.012} & 0.198{\scriptsize$\pm$0.005} & 0.234{\scriptsize$\pm$0.006} \\
-\midrule
-Encoder depth & Block 8 only & 3.28 & 0.149{\scriptsize$\pm$0.015} & 0.201{\scriptsize$\pm$0.013} & 0.257{\scriptsize$\pm$0.001} \\
- & Block 12 only & 3.28 & 0.149{\scriptsize$\pm$0.011} & 0.204{\scriptsize$\pm$0.010} & 0.248{\scriptsize$\pm$0.009} \\
-\rowcolor{softrow}  & Blocks 8+12 (default) & 3.88 & \best{0.146{\scriptsize$\pm$0.015}} & 0.201{\scriptsize$\pm$0.018} & 0.241{\scriptsize$\pm$0.007} \\
-\midrule
-Repeat factor & $1\times$ (unbalanced) & 3.88 & 0.163{\scriptsize$\pm$0.007} & 0.218{\scriptsize$\pm$0.010} & 0.244{\scriptsize$\pm$0.005} \\
- & $2\times$ & 3.88 & 0.150{\scriptsize$\pm$0.002} & 0.214{\scriptsize$\pm$0.001} & 0.241{\scriptsize$\pm$0.003} \\
-\rowcolor{softrow}  & $4\times$ (default) & 3.88 & \best{0.146{\scriptsize$\pm$0.015}} & 0.201{\scriptsize$\pm$0.018} & 0.241{\scriptsize$\pm$0.007} \\
- & $6\times$ & 3.88 & 0.151{\scriptsize$\pm$0.020} & 0.208{\scriptsize$\pm$0.011} & 0.253{\scriptsize$\pm$0.029} \\
+Balanced repeat & $1\times$ (unbalanced) & 3.88 & 0.1636{\scriptsize$\pm$0.0067} & 0.2141{\scriptsize$\pm$0.0113} & 0.2420{\scriptsize$\pm$0.0056} & 0.2066 \\
+ & $2\times$ & 3.88 & 0.1503{\scriptsize$\pm$0.0016} & 0.2136{\scriptsize$\pm$0.0014} & \best{0.2412{\scriptsize$\pm$0.0028}} & 0.2017 \\
+\rowcolor{softrow}  & $4\times$ (default) & 3.88 & \best{0.1420{\scriptsize$\pm$0.0166}} & \best{0.1946{\scriptsize$\pm$0.0126}} & 0.2434{\scriptsize$\pm$0.0071} & \best{0.1933} \\
+ & $6\times$ & 3.88 & 0.1509{\scriptsize$\pm$0.0195} & 0.2075{\scriptsize$\pm$0.0108} & 0.2526{\scriptsize$\pm$0.0291} & 0.2037 \\

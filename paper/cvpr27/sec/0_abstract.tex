@@ -1,8 +1,8 @@
 \begin{abstract}
-Repetition counting in unconstrained video is governed by tempo, as cycles span nearly an order of magnitude across videos and drift within single performances.
-Existing RGB counters fix a uniform frame budget or single clip stride, trading fine motion resolution against slow-cycle coverage while degrading under speed drift and count-only label mismatch.
-We present \method, a lightweight whole-video counter built on a frozen multi-rate two-depth token pyramid.
-Dense grid-aligned ST-MAE encoding at strides $\{2,4,8\}$ and blocks $\{8,12\}$ fuses fast motion with slow context per cell, while an exact algebraic shift reuses cached streams $\{4,8,16\}$ as a $2\times$ view without re-encoding.
-A $3.88\text{M}$ decoder unifies RepCount-A, UCFRep, and Countix via dataset tokens, weak-count supervision, and mass-conserving $1\times/2\times$ equivariance at zero test overhead.
-Experiments across four benchmarks and \nSeedsWord{} seeds establish state-of-the-art RGB RepCount-A accuracy (MAE \rcMae{}, OBO \rcObo{}), \warpRedES{}\% lower tempo-warp error than ESCounts (\warpRedRN{}\% vs.\ RepNet), and $39\times$ fewer decoder FLOPs.
+Repetition counting in unconstrained video is governed by tempo, as action cycles span nearly an order of magnitude across videos and drift substantially within single performances.
+However, existing RGB counters fix a uniform frame budget or a single clip stride, trading fine motion resolution against slow-cycle coverage while degrading under non-stationary speed drift and count-only label mismatch.
+To address these challenges, we present \method, a lightweight whole-video counter built on a frozen multi-rate two-depth token pyramid.
+Specifically, dense grid-aligned ST-MAE encoding across strides $\{2,4,8\}$ and blocks $\{8,12\}$ fuses rapid local motion with multi-second context per cell, while an exact algebraic pyramid shift reuses cached coarser streams $\{4,8,16\}$ as an unpadded $2\times$ tempo view without backbone re-encoding.
+Furthermore, a $3.88\text{M}$-parameter decoder unifies RepCount-A, UCFRep, and Countix through learned dataset tokens, heterogeneous weak-count supervision, and mass-conserving $1\times/2\times$ density equivariance at zero inference overhead.
+Experiments across four public benchmarks establish a new RGB state of the art on RepCount-A (MAE \rcMae{}, OBO \rcObo{}), reduce non-stationary tempo-warp error by \warpRedES{}\% over ESCounts and \warpRedRN{}\% over RepNet, and require $\effFlopsRatio{}\times$ fewer decoder FLOPs than ESCounts.
 \end{abstract}

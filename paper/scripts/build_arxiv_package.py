@@ -5,18 +5,18 @@ LaTeX so arXiv Submission v1.5's static dependency scanner recognizes 100% of ar
 'Used by: main.tex' with zero false 'Not used' deletion prompts.
 """
 from __future__ import annotations
-import re, shutil, subprocess, tarfile
+import os, re, shutil, subprocess, tarfile
 from pathlib import Path
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
+REPO = Path(__file__).resolve().parents[2]
 CVPR_DIR = REPO / "paper" / "cvpr27"
 SHARED_FIGS = REPO / "paper" / "shared_figs"
 SHARED_TABS = REPO / "paper" / "shared_tabs"
 SHARED_BIB = REPO / "paper" / "shared_bib"
 
-STAGE_DIR = REPO / "tmp" / "arxiv_stage"
-SIM_DIR = REPO / "tmp" / "arxiv_autotex_sim"
-PREVIEW_DIR = REPO / "tmp" / "pdf_previews" / "arxiv"
+TMP_BASE = Path(os.environ.get("TEMP", r"D:\Temp")) / "temporac_arxiv_build"
+STAGE_DIR = TMP_BASE / "arxiv_stage"
+SIM_DIR = TMP_BASE / "arxiv_autotex_sim"
 OUT_DIR = REPO / "paper" / "arxiv"
 OUT_TAR = OUT_DIR / "TempoRAC_arXiv.tar.gz"
 OUT_PREVIEW_PDF = OUT_DIR / "TempoRAC_arXiv_preview.pdf"
@@ -44,6 +44,7 @@ ARXIV_MAIN_TEX = r"""\pdfoutput=1
 \usepackage[pagenumbers]{cvpr}
 \usepackage{placeins}
 \input{preamble}
+\anonfalse
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
 
@@ -99,7 +100,10 @@ University of Minnesota, Twin Cities, Minneapolis, MN, USA}
 
 
 def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    env = os.environ.copy()
+    env.setdefault("TEMP", r"D:\Temp")
+    env.setdefault("TMP", r"D:\Temp")
+    return subprocess.run(cmd, cwd=str(cwd), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
 
 
 def inline_tabinputs(text: str) -> str:
@@ -117,19 +121,17 @@ def inline_tabinputs(text: str) -> str:
 
 
 def main() -> None:
-    for d in (STAGE_DIR, SIM_DIR, PREVIEW_DIR):
+    for d in (STAGE_DIR, SIM_DIR):
         if d.exists():
             shutil.rmtree(d)
         d.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1) Populate clean self-contained staging directory (zero ../ paths, zero \tabinput)
     (STAGE_DIR / "sec").mkdir()
     (STAGE_DIR / "figs").mkdir()
 
     (STAGE_DIR / "main.tex").write_text(ARXIV_MAIN_TEX, encoding="utf-8", newline="\n")
 
-    # Clean preamble: remove xr, remove \tabinput macro, inline metrics_macros.tex directly
     pre = (CVPR_DIR / "preamble.tex").read_text(encoding="utf-8")
     pre = re.sub(r"^\s*\\usepackage\{xr\}\s*\r?\n", "", pre, flags=re.MULTILINE)
     pre = re.sub(r"^.*\\newcommand\{\\tabinput\}.*\r?\n", "", pre, flags=re.MULTILINE)
@@ -138,7 +140,6 @@ def main() -> None:
     (STAGE_DIR / "preamble.tex").write_text(pre, encoding="utf-8", newline="\n")
 
     shutil.copy2(CVPR_DIR / "cvpr.sty", STAGE_DIR / "cvpr.sty")
-    # Temporary for BibTeX generation only (omitted from final archive since main.bbl is bundled)
     shutil.copy2(CVPR_DIR / "ieeenat_fullname.bst", STAGE_DIR / "ieeenat_fullname.bst")
     shutil.copy2(SHARED_BIB / "main.bib", STAGE_DIR / "main.bib")
 
@@ -150,7 +151,6 @@ def main() -> None:
     for name in USED_FIGS:
         shutil.copy2(SHARED_FIGS / name, STAGE_DIR / "figs" / name)
 
-    # 2) Compile in STAGE_DIR with BibTeX to produce exact main.bbl
     for cmd, tag in [
         (["pdflatex", "-interaction=nonstopmode", "main.tex"], "p1"),
         (["bibtex", "main"], "bib"),
@@ -158,14 +158,20 @@ def main() -> None:
         (["pdflatex", "-interaction=nonstopmode", "main.tex"], "p3"),
     ]:
         res = run(cmd, STAGE_DIR)
-        if res.returncode != 0:
+        if tag == "bib":
+            bwarns = [l for l in res.stdout.splitlines() if re.search(r"Warning--|error message", l, re.I)]
+            print(f"[STAGE bib] BibTeX warnings = {len(bwarns)}")
+            if bwarns:
+                for bw in bwarns:
+                    print("  ", bw)
+                raise SystemExit(1)
+        elif res.returncode != 0:
             print(f"[STAGE {tag}] FAILED exit={res.returncode}")
             print(res.stdout[-3000:])
             raise SystemExit(1)
 
     assert (STAGE_DIR / "main.bbl").exists(), "main.bbl missing after BibTeX!"
 
-    # 3) Package clean POSIX .tar.gz with ONLY files directly referenced via standard LaTeX
     include_files = [
         "main.tex",
         "main.bbl",
@@ -189,7 +195,6 @@ def main() -> None:
 
     print(f"Created arXiv archive: {OUT_TAR} ({OUT_TAR.stat().st_size / 1024 / 1024:.2f} MB, {len(include_files)} files)")
 
-    # 4) STRICT arXiv AutoTeX simulation: extract .tar.gz into empty SIM_DIR and run pdflatex ONLY (NO bibtex!)
     with tarfile.open(OUT_TAR, "r:gz") as tf:
         tf.extractall(SIM_DIR)
 
@@ -204,8 +209,8 @@ def main() -> None:
 
     out_lines = [l for l in last_out.splitlines() if "Output written on" in l]
     warns = [l for l in last_out.splitlines()
-             if re.search(r"Warning|Error|Overfull \\hbox|Underfull \\vbox|multiply|undefined|Missing character|destination with the same", l)
-             and "Unused \\captionsetup" not in l and "MiKTeX updates" not in l]
+             if re.search(r"Warning|Error|Overfull \\hbox|Overfull \\vbox|Underfull \\vbox|multiply|undefined|Missing character|destination with the same", l)
+             and "MiKTeX updates" not in l]
 
     print(f"\n================ ARXIV AUTOTEX SIMULATION AUDIT ================")
     print(f"Output: {out_lines[-1] if out_lines else 'NONE'} (warnings={len(warns)})")
@@ -218,11 +223,6 @@ def main() -> None:
         print(f"Text check ([?] / ?? occurrences): {len(bad_q)}")
 
     shutil.copy2(SIM_DIR / "main.pdf", OUT_PREVIEW_PDF)
-
-    if shutil.which("pdftoppm"):
-        run(["pdftoppm", "-png", "-r", "140", str(OUT_PREVIEW_PDF), str(PREVIEW_DIR / "arxiv")], SIM_DIR)
-        pngs = sorted(PREVIEW_DIR.glob("*.png"))
-        print(f"Rendered {len(pngs)} preview PNGs -> {PREVIEW_DIR}")
 
 
 if __name__ == "__main__":

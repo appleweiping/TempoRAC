@@ -9,12 +9,17 @@
 \usepackage{xr}
 \usepackage{xcolor}
 \usepackage{colortbl}
-\usepackage{subcaption}
 
-% Table styling: best values bold; key gains/deltas highlighted in dark crimson
-\definecolor{darkred}{HTML}{B00000}
+\newif\ifanon
+\anonfalse
+
+\newtheorem{proposition}{Proposition}
+
+% Table styling: best values bold; runner-up underlined; relative improvements in #FF0000 red
+\definecolor{impred}{HTML}{FF0000}
 \definecolor{softrow}{HTML}{F3F6FA}
-\newcommand{\imp}[1]{{\color{darkred}#1}}
+\newcommand{\imp}[1]{{\color{impred}#1}}
+\newcommand{\relimp}[1]{{\color{impred}\textbf{#1}}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\method}{TempoRAC\xspace}
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -22,10 +27,10 @@
 
 % Expandable input for generated table rows (avoids booktabs rule conflicts)
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6.5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6.5pt plus 2pt minus 2pt}
 
 % Auto-synchronized quantitative macros (updated automatically from verified eval JSONs)
 \input{../shared_tabs/metrics_macros}

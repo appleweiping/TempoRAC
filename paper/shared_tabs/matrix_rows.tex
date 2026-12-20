@@ -1,8 +1,8 @@
-RepNet~\cite{dwibedi2020repnet}$^\ddagger$ & Synth., CX & 0.287 & 0.411 & 0.312 & 0.571 & 0.357 & 0.597 & 0.240 & 0.520 \\
-ESCounts~\cite{sinha2024escounts}$^\ddagger$ & RC & 0.215 & 0.556 & 0.342 & 0.467 & 0.400 & 0.486 & 0.299 & 0.300 \\
-TransRAC~\cite{hu2022transrac}$^\ast$ & RC & 0.540 & 0.232 & 0.764 & 0.305 & 0.782 & 0.302 & 0.540 & 0.190 \\
-DeTRC~\cite{ma2026detrc}$^\ast$ & RC & 0.655 & 0.212 & 0.480 & 0.448 & 0.525 & 0.395 & 0.423 & 0.280 \\
+RepNet~\cite{dwibedi2020repnet}$^\ddagger$ & Synthetic, Countix & 0.2871 & 0.4106 & \underline{0.3117} & \underline{0.5714} & \underline{0.3572} & \underline{0.5972} & \underline{0.2405} & \underline{0.5200} \\
+ESCounts~\cite{sinha2024escounts}$^\ddagger$ & RepCount-A & \underline{0.2151} & \underline{0.5563} & 0.3416 & 0.4667 & 0.4004 & 0.4865 & 0.2991 & 0.3000 \\
+TransRAC~\cite{hu2022transrac}$^\ast$ & RepCount-A & 0.5398 & 0.2318 & 0.7639 & 0.3048 & 0.7818 & 0.3017 & 0.5401 & 0.1900 \\
+DeTRC~\cite{ma2026detrc}$^\ast$ & RepCount-A & 0.6551 & 0.2119 & 0.4796 & 0.4476 & 0.5245 & 0.3945 & 0.4228 & 0.2800 \\
 \midrule
-\method-Base (RC-only) & RC & 0.155{\scriptsize$\pm$0.012} & 0.705{\scriptsize$\pm$0.023} & 0.383{\scriptsize$\pm$0.025} & 0.493{\scriptsize$\pm$0.025} & 0.427{\scriptsize$\pm$0.007} & 0.484{\scriptsize$\pm$0.006} & 0.261{\scriptsize$\pm$0.009} & 0.438{\scriptsize$\pm$0.041} \\
-\method-Base (Joint) & RC, UCF, CX & 0.146{\scriptsize$\pm$0.015} & 0.694{\scriptsize$\pm$0.047} & 0.201{\scriptsize$\pm$0.018} & 0.705{\scriptsize$\pm$0.019} & 0.241{\scriptsize$\pm$0.007} & \best{0.691{\scriptsize$\pm$0.007}} & 0.202{\scriptsize$\pm$0.018} & 0.522{\scriptsize$\pm$0.045} \\
-\rowcolor{softrow} \method (Full, Joint) & RC, UCF, CX & \best{0.127{\scriptsize$\pm$0.007}} & \best{0.758{\scriptsize$\pm$0.031}} & \best{0.187{\scriptsize$\pm$0.012}} & \best{0.726{\scriptsize$\pm$0.028}} & \best{0.231{\scriptsize$\pm$0.020}} & 0.676{\scriptsize$\pm$0.041} & \best{0.190{\scriptsize$\pm$0.009}} & \best{0.538{\scriptsize$\pm$0.035}} \\
+\rowcolor{softrow} \method (Ours) & RepCount-A, UCFRep, Countix & \best{0.1274{\scriptsize$\pm$0.0070}} & \best{0.7576{\scriptsize$\pm$0.0313}} & \best{0.1871{\scriptsize$\pm$0.0121}} & \best{0.7257{\scriptsize$\pm$0.0281}} & \best{0.2305{\scriptsize$\pm$0.0198}} & \best{0.6758{\scriptsize$\pm$0.0411}} & \best{0.1902{\scriptsize$\pm$0.0085}} & \best{0.5380{\scriptsize$\pm$0.0349}} \\
+\midrule
+\multicolumn{2}{l}{Relative improvement} & \relimp{+40.79\%} & \relimp{+36.19\%} & \relimp{+39.98\%} & \relimp{+27.00\%} & \relimp{+35.45\%} & \relimp{+13.17\%} & \relimp{+20.89\%} & \relimp{+3.46\%} \\

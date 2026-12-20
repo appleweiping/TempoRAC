@@ -1,12 +1,13 @@
-\rowcolor{softrow} \method (Full: Base + H1b + H3) & \best{0.127{\scriptsize$\pm$0.007}} & 0.758{\scriptsize$\pm$0.031} & 0.187{\scriptsize$\pm$0.012} & 0.726{\scriptsize$\pm$0.028} & 0.231{\scriptsize$\pm$0.020} & 0.676{\scriptsize$\pm$0.041} & \best{0.182} \\
-\quad Single view at test (no $2\times$ shift) & 0.139{\scriptsize$\pm$0.007} & 0.709{\scriptsize$\pm$0.049} & \best{0.180{\scriptsize$\pm$0.017}} & \best{0.779{\scriptsize$\pm$0.032}} & 0.229{\scriptsize$\pm$0.011} & 0.692{\scriptsize$\pm$0.033} & 0.183 \\
-\quad $-$ Mass-conserving equivariance (H3) & 0.138{\scriptsize$\pm$0.008} & 0.739{\scriptsize$\pm$0.023} & 0.187{\scriptsize$\pm$0.013} & 0.714{\scriptsize$\pm$0.022} & \best{0.227{\scriptsize$\pm$0.005}} & 0.700{\scriptsize$\pm$0.017} & 0.184 \\
-\quad $-$ Weak-count supervision (H1b) & 0.132{\scriptsize$\pm$0.007} & \best{0.764{\scriptsize$\pm$0.033}} & 0.192{\scriptsize$\pm$0.009} & 0.705{\scriptsize$\pm$0.031} & 0.228{\scriptsize$\pm$0.008} & \best{0.702{\scriptsize$\pm$0.013}} & 0.184 \\
-\quad $-$ Both H1b \& H3 (\method-Base) & 0.146{\scriptsize$\pm$0.015} & 0.694{\scriptsize$\pm$0.047} & 0.201{\scriptsize$\pm$0.018} & 0.705{\scriptsize$\pm$0.019} & 0.241{\scriptsize$\pm$0.007} & 0.691{\scriptsize$\pm$0.007} & 0.196 \\
+\multicolumn{5}{l}{\emph{Architectural \& multi-dataset ablations off \method-Base (three matched runs)}} \\
+\quad $-$ Dataset token & 3.88 & 0.1804{\scriptsize$\pm$0.0030} & 0.6711{\scriptsize$\pm$0.0191} & 0.2117 \\
+\quad $-$ Cached pyramid shift & 3.88 & 0.1666{\scriptsize$\pm$0.0075} & 0.6358{\scriptsize$\pm$0.0239} & 0.2057 \\
+\quad $-$ Balanced sampling & 3.88 & 0.1636{\scriptsize$\pm$0.0067} & 0.6821{\scriptsize$\pm$0.0350} & 0.2066 \\
+\quad $-$ Joint training (single-dataset) & 3.88 & 0.1599{\scriptsize$\pm$0.0090} & 0.6932{\scriptsize$\pm$0.0138} & 0.2138 \\
+\quad $-$ Two-depth fusion (Block 12 only) & 3.28 & 0.1550{\scriptsize$\pm$0.0083} & 0.6777{\scriptsize$\pm$0.0377} & 0.2035 \\
+\quad $-$ Multi-rate pyramid ($s{=}4$ only) & 2.92 & 0.1536{\scriptsize$\pm$0.0123} & 0.6578{\scriptsize$\pm$0.0313} & 0.2227 \\
+\quad \method-Base (3-run matched ref.) & 3.88 & 0.1420{\scriptsize$\pm$0.0166} & 0.6932{\scriptsize$\pm$0.0612} & 0.1933 \\
 \midrule
-\quad\quad $-$ Multi-rate pyramid ($s{=}4$ only) & 0.154{\scriptsize$\pm$0.009} & 0.677{\scriptsize$\pm$0.035} & 0.248{\scriptsize$\pm$0.015} & 0.646{\scriptsize$\pm$0.023} & 0.267{\scriptsize$\pm$0.005} & 0.674{\scriptsize$\pm$0.008} & 0.223 \\
-\quad\quad $-$ Pyramid shift (train \& test) & 0.171{\scriptsize$\pm$0.012} & 0.620{\scriptsize$\pm$0.028} & 0.200{\scriptsize$\pm$0.025} & 0.750{\scriptsize$\pm$0.020} & 0.264{\scriptsize$\pm$0.005} & 0.671{\scriptsize$\pm$0.018} & 0.212 \\
-\quad\quad $-$ Second encoder depth (block 12 only) & 0.149{\scriptsize$\pm$0.011} & 0.693{\scriptsize$\pm$0.047} & 0.204{\scriptsize$\pm$0.010} & 0.695{\scriptsize$\pm$0.015} & 0.248{\scriptsize$\pm$0.009} & 0.689{\scriptsize$\pm$0.013} & 0.200 \\
-\quad\quad $-$ Dataset token & 0.177{\scriptsize$\pm$0.010} & 0.670{\scriptsize$\pm$0.027} & 0.215{\scriptsize$\pm$0.017} & 0.703{\scriptsize$\pm$0.016} & 0.248{\scriptsize$\pm$0.007} & 0.682{\scriptsize$\pm$0.019} & 0.213 \\
-\quad\quad $-$ Balanced sampling & 0.163{\scriptsize$\pm$0.007} & 0.674{\scriptsize$\pm$0.027} & 0.218{\scriptsize$\pm$0.010} & 0.678{\scriptsize$\pm$0.026} & 0.244{\scriptsize$\pm$0.005} & 0.693{\scriptsize$\pm$0.010} & 0.208 \\
-\quad\quad $-$ Joint training (single-dataset) & 0.155{\scriptsize$\pm$0.012} & 0.705{\scriptsize$\pm$0.023} & 0.233{\scriptsize$\pm$0.010} & 0.686{\scriptsize$\pm$0.018} & 0.253{\scriptsize$\pm$0.006} & 0.687{\scriptsize$\pm$0.008} & 0.214 \\
+\multicolumn{5}{l}{\emph{Training-objective progression (five matched runs)}} \\
+\quad \method-Base (density MSE) & 3.88 & 0.1463{\scriptsize$\pm$0.0151} & 0.6940{\scriptsize$\pm$0.0472} & 0.1962 \\
+\quad $+$ Weak-count supervision (H1b) & 3.88 & 0.1377{\scriptsize$\pm$0.0081} & 0.7391{\scriptsize$\pm$0.0227} & 0.1840 \\
+\rowcolor{softrow} \quad $+$ Mass-conserving equivariance (H3) [\method] & 3.88 & \best{0.1274{\scriptsize$\pm$0.0070}} & \best{0.7576{\scriptsize$\pm$0.0313}} & \best{0.1817} \\

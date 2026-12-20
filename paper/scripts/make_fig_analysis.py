@@ -1,6 +1,6 @@
 """Generate Figure 3: 3-panel Analysis & Efficiency figure.
   (a) Inference-time stream knockout (% MAE change) heatmap across 3 benchmarks x 3 tempo tertiles
-  (b) Efficiency-Accuracy Pareto frontier (Trainable Params vs RepCount-A MAE, bubble size ~ Decoder GFLOPs)
+  (b) Efficiency-Accuracy Pareto frontier (Trainable Params vs RepCount-A MAE)
   (c) Long-video decoder latency & VRAM scaling (T = 300..3600 frames) vs ESCounts
 """
 from __future__ import annotations
@@ -12,14 +12,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 
-REPO = Path(r"E:\ICASSP_TempoRAC\TempoRAC-CVPR")
+REPO = Path(__file__).resolve().parents[2]
 KO_PATH = REPO / "docs/evidence/resume_20261127/knockout_rb_h1b3_b8_5s.json"
 if not KO_PATH.exists():
     KO_PATH = REPO / "docs/evidence/resume_20261127/knockout_ks_full5.json"
 FN_PATH = REPO / "docs/evidence/resume_20261127/final_numbers_2027.json"
 EFF_PATH = REPO / "docs/evidence/resume_20261127/efficiency_bench.json"
-if not EFF_PATH.exists():
-    EFF_PATH = REPO / "tmp/qual_pack/efficiency_bench.json"
 OUT_DIR = REPO / "paper/shared_figs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -39,14 +37,14 @@ plt.rcParams.update({
 
 
 def main():
-    ko = json.loads(KO_PATH.read_text())
-    eff = json.loads(EFF_PATH.read_text())
+    ko = json.loads(KO_PATH.read_text(encoding="utf-8"))
+    eff = json.loads(EFF_PATH.read_text(encoding="utf-8"))
 
-    fig = plt.figure(figsize=(10.6, 3.20), dpi=300, facecolor="white")
-    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.38, 1.05, 1.0],
-                           wspace=0.32, left=0.078, right=0.942, top=0.80, bottom=0.18)
+    fig = plt.figure(figsize=(10.8, 3.20), dpi=300, facecolor="white")
+    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.58, 1.02, 0.98],
+                           wspace=0.31, left=0.072, right=0.942, top=0.80, bottom=0.18)
 
-    # ---------- (a) Stream Knockout Heatmap ----------
+    # ---------- (a) Stream Knockout Heatmap (2-decimal percentages) ----------
     ax0 = fig.add_subplot(gs[0])
     benches = [("RepCountA", "RepCount-A"), ("Countix", "Countix"), ("UCFRep", "UCFRep")]
     rates = [("-r2", "Drop $s{=}2$\n(fine)"), ("-r4", "Drop $s{=}4$\n(mid)"), ("-r8", "Drop $s{=}8$\n(coarse)")]
@@ -58,12 +56,12 @@ def main():
             for j in range(3):
                 mat[i, b_idx * 3 + j] = 100.0 * (drop[j] / base[j] - 1.0)
 
-    im = ax0.imshow(np.clip(mat, -20, 220), cmap="YlOrRd", aspect="auto", vmin=-15, vmax=210)
+    ax0.imshow(np.clip(mat, -20, 220), cmap="YlOrRd", aspect="auto", vmin=-15, vmax=210)
     for i in range(3):
         for j in range(9):
             val = mat[i, j]
-            txt = f"{val:+.0f}%"
-            ax0.text(j, i, txt, ha="center", va="center", fontsize=6.4,
+            txt = f"{val:+.2f}%"
+            ax0.text(j, i, txt, ha="center", va="center", fontsize=5.1,
                      fontweight="bold" if val >= 80 else "normal",
                      color="white" if val >= 115 else "#0F172A")
 
@@ -71,7 +69,6 @@ def main():
     ax0.set_yticklabels([r[1] for r in rates])
     ax0.set_xticks(range(9))
     ax0.set_xticklabels(["F", "M", "S"] * 3)
-    # Benchmark group dividers & top headers
     for x in (2.5, 5.5):
         ax0.axvline(x, color="white", lw=2.0)
     for b_idx, (_, blab) in enumerate(benches):
@@ -84,15 +81,14 @@ def main():
     # ---------- (b) Efficiency-Accuracy Pareto ----------
     ax1 = fig.add_subplot(gs[1])
     ax1.set_facecolor("#FAFBFC")
-    champ_mae = 0.127
+    champ_mae = 0.1274
     if FN_PATH.exists():
         champ_mae = float(json.loads(FN_PATH.read_text(encoding="utf-8"))["champ"]["rc"]["mae_p"][0])
-    # (name, trainable_params_M, RepCountA_MAE, color, marker, dx, dy, ha)
     pts = [
-        ("TempoRAC (ours)", 3.88, champ_mae, "#B00000", "*", 0.16, 0.010, "left"),
-        ("ESCounts",        21.35, 0.215, "#2563EB", "o", 0.14, -0.008, "left"),
+        ("TempoRAC (Ours)", 3.88, champ_mae, "#CC0000", "*", 0.16, 0.010, "left"),
+        ("ESCounts",        21.35, 0.2151, "#2563EB", "o", 0.14, -0.008, "left"),
         ("DeTRC",           19.70, 0.262, "#0D9488", "s", -0.14, 0.012, "right"),
-        ("RepNet",          25.77, 0.287, "#64748B", "^", 0.14, 0.005, "left"),
+        ("RepNet",          25.77, 0.2871, "#64748B", "^", 0.14, 0.005, "left"),
         ("TransRAC",        44.16, 0.443, "#D97706", "D", -0.14, -0.012, "right"),
         ("CountLLM (7B)", 7000.0, 0.162, "#7C3AED", "P", -0.15, 0.028, "right"),
     ]
@@ -102,12 +98,11 @@ def main():
                     edgecolors="white", linewidths=0.7)
         x_txt = prm * (10 ** dx)
         y_txt = mae + dy
-        ax1.text(x_txt, y_txt, name, fontsize=6.8, ha=ha, va="center",
+        ax1.text(x_txt, y_txt, name, fontsize=6.7, ha=ha, va="center",
                  fontweight="bold" if mk == "*" else "normal",
                  color=col if mk == "*" else "#1E293B")
 
-    # Pareto reference line
-    ax1.axhline(champ_mae, color="#B00000", ls=":", lw=0.8, alpha=0.5)
+    ax1.axhline(champ_mae, color="#CC0000", ls=":", lw=0.8, alpha=0.5)
     ax1.set_xscale("log")
     ax1.set_xlim(2.0, 18000)
     ax1.set_ylim(0.09, 0.50)
@@ -124,13 +119,13 @@ def main():
     Ts = [300, 900, 1800, 3600]
     lat = [eff["scaling"][f"T{t}"]["latency_ms"] for t in Ts]
     vram = [eff["scaling"][f"T{t}"]["peak_vram_mb"] for t in Ts]
-    es_lat = eff["escounts_decoder"]["latency_ms_2offset"]
-    es_vram = eff["escounts_decoder"]["peak_vram_mb"]
+    es_lat = float(eff["escounts_decoder"]["latency_ms_2offset"])
+    es_vram = float(eff["escounts_decoder"]["peak_vram_mb"])
 
     l1, = ax2.plot(Ts, lat, "-o", color="#2563EB", lw=1.6, ms=4.5, label="TempoRAC latency (ms)")
     ax2.scatter([900], [es_lat], marker="X", s=65, color="#1D4ED8", zorder=6)
-    ax2.annotate(f"ESCounts\n({es_lat:.1f} ms)", xy=(900, es_lat), xytext=(1350, es_lat - 10),
-                 fontsize=6.5, color="#1D4ED8", fontweight="semibold",
+    ax2.annotate(f"ESCounts\n({es_lat:.2f} ms)", xy=(900, es_lat), xytext=(1350, es_lat - 11),
+                 fontsize=6.4, color="#1D4ED8", fontweight="semibold",
                  arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=0.7))
     ax2.set_xlabel("Video Length $T$ (frames @ 30 fps)")
     ax2.set_ylabel("Decoder Latency (ms)", color="#2563EB")
@@ -144,8 +139,8 @@ def main():
     ax2r = ax2.twinx()
     l2, = ax2r.plot(Ts, vram, "--s", color="#0D9488", lw=1.5, ms=4.0, label="TempoRAC VRAM (MB)")
     ax2r.scatter([900], [es_vram], marker="D", s=45, color="#0F766E", zorder=6)
-    ax2r.annotate(f"ESCounts\n({es_vram:.0f} MB)", xy=(900, es_vram), xytext=(1550, es_vram - 110),
-                  fontsize=6.5, color="#0F766E", fontweight="semibold",
+    ax2r.annotate(f"ESCounts\n({es_vram:,.2f} MB)", xy=(900, es_vram), xytext=(1420, es_vram - 115),
+                  fontsize=6.4, color="#0F766E", fontweight="semibold",
                   arrowprops=dict(arrowstyle="->", color="#0F766E", lw=0.7))
     ax2r.set_ylabel("Peak Decoder VRAM (MB)", color="#0D9488")
     ax2r.tick_params(axis="y", labelcolor="#0D9488")
@@ -154,12 +149,12 @@ def main():
 
     ax2.legend([l1, l2], ["Latency (ms)", "Peak VRAM (MB)"], loc="center right",
                bbox_to_anchor=(0.99, 0.48), frameon=True, facecolor="white", framealpha=0.9, edgecolor="#CBD5E1")
-    ax2.set_title("(c) 2-View Decoder Scaling", fontweight="bold", pad=10, loc="left")
+    ax2.set_title("(c) Two-View Decoder Scaling", fontweight="bold", pad=10, loc="left")
 
-    for ext in ("pdf", "png"):
-        out = OUT_DIR / f"fig_analysis.{ext}"
-        fig.savefig(out, dpi=300, facecolor="white")
-        print("Saved:", out)
+    fig.savefig(OUT_DIR / "fig_analysis.pdf", dpi=300, facecolor="white",
+                metadata={"Creator": "", "Producer": "", "Author": "", "Title": ""})
+    fig.savefig(OUT_DIR / "fig_analysis.png", dpi=300, facecolor="white", metadata={})
+    print("Saved:", OUT_DIR / "fig_analysis.pdf", OUT_DIR / "fig_analysis.png")
     plt.close(fig)
 
 

@@ -3,73 +3,14 @@
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Comparison with state-of-the-art RGB and video-LLM counters across four benchmarks.}
-MAE$\downarrow$, OBO$\uparrow$. Input: V = RGB video, F = flow, P = auxiliary pose branch, L = 7B video LLM + web-scale pretraining.
-$^\ddagger$: official checkpoint under our scorer. $^\dagger$: cross-dataset without UCFRep. $^\flat$: real-valued counts normalized by $c_i$.
-Best RGB-only results in \textbf{bold}. \method: mean$\pm$std over \nSeedsWord{} seeds (two-view average).}
-\label{tab:main}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{0.95}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllcccccccc}
-\toprule
-& & & \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix} & \multicolumn{2}{c}{QUVA (zero-shot)}\\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
-Method & Venue & Input & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$\\
-\midrule
-Huang~\etal~\cite{huang2020improving} & CVPR'20 & V & 0.527 & 0.159 & -- & -- & -- & -- & -- & --\\
-RepNet~\cite{dwibedi2020repnet} & CVPR'20 & V & 0.995 & 0.013 & 0.474$^\dagger$ & 0.371$^\dagger$ & 0.364$^\flat$ & 0.697$^\flat$ & \best{0.104}$^\flat$ & \best{0.830}$^\flat$\\
-Context~\cite{zhang2020context} & CVPR'20 & V & 0.879 & 0.155 & \best{0.147} & \best{0.790} & -- & -- & -- & --\\
-TransRAC~\cite{hu2022transrac} & CVPR'22 & V & 0.443 & 0.291 & 0.640$^\dagger$ & 0.324$^\dagger$ & -- & -- & -- & --\\
-Full-Res~\cite{li2023fullres} & arXiv'23 & V & 0.410 & 0.327 & -- & -- & -- & -- & -- & --\\
-MFL~\cite{li2024mfl} & WACV'24 & V+F & 0.384 & 0.386 & 0.388 & 0.510 & -- & -- & -- & --\\
-ESCounts~\cite{sinha2024escounts} & ACCV'24 & V & 0.213 & 0.563 & 0.216 & 0.704 & 0.276 & 0.673 & -- & --\\
-ESCounts$^\ddagger$ & ACCV'24 & V & 0.215 & 0.556 & 0.342$^\dagger$ & 0.467$^\dagger$ & 0.400$^\dagger$ & 0.486$^\dagger$ & 0.299 & 0.300\\
-DeTRC~\cite{ma2026detrc} & IJCV'26 & V & 0.262 & 0.543 & -- & -- & -- & -- & -- & --\\
-D$^2$-STX~\cite{wang2026d2stx} & CVPR'26F & V+P & 0.255 & 0.500 & 0.236 & 0.777 & 0.278 & 0.734 & -- & --\\
-\midrule
-CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & 0.162 & 0.639 & 0.116 & 0.839 & 0.215 & 0.801 & -- & --\\
-\midrule
-\rowcolor{softrow}
-\tabinput{../shared_tabs/main_our_row}
-\bottomrule
-\end{tabular}}
-\vspace{-0.6em}
-\end{table*}
-
-\subsection{Experimental Setup}
-\label{sec:setup}
-\paragraph{Datasets.}
-We benchmark across four public RAC datasets.
-\textbf{RepCount-A}~\cite{hu2022transrac} (1{,}041 videos, 758/131/152 train/val/test) offers cycle-level annotations spanning $0.73$--$4.87\,\text{s}$ median periods with $\text{CV}>25\%$ in $20.4\%$ of videos.
-\textbf{UCFRep}~\cite{zhang2020context} annotates 526 UCF101~\cite{soomro2012ucf101} clips (421/105) inside the repetitive segment~\cite{zhang2020context,sinha2024escounts}; we split the 421 training videos by UCF101 group into 331/90 train/dev for leak-free selection alongside the standard 421-video refit at the fixed median dev epoch.
-\textbf{Countix}~\cite{dwibedi2020repnet} provides clip-level counts on Kinetics~\cite{kay2017kinetics} segments (4{,}224/1{,}374/2{,}403 retrieved, 98\% of ESCounts' split~\cite{sinha2024escounts}).
-\textbf{QUVA}~\cite{runia2018realworld} (100 videos) evaluates zero-shot transfer.
-Excluding two RepCount-A training clips byte-identical to test clips (conflicting counts) and two Countix training clips sharing raw videos with validation leaves 756 RepCount-A and 4{,}222 Countix training clips while leaving all evaluation splits untouched (supplementary \cref{app:overlap}).
-
-\paragraph{Protocol and implementation.}
-Following~\cite{sinha2024escounts}, we report positive-count $\mathrm{MAE}=\frac{1}{N}\sum_i |\mathrm{round}(\hat c_i)-c_i|/(c_i+0.1)$ and $\mathrm{OBO}=\frac{1}{N}\sum_i \mathbf{1}[|\mathrm{round}(\hat c_i)-c_i|\le 1]$ across 151/105/2{,}403/100 test videos (plus $c_i$-normalized MAE \rcMaePos{} for CountLLM~\cite{yao2025countllm}).
-All models use frozen Kinetics-400 ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} features (blocks 8 \& 12, strides $\{2,4,8,16\}$, 224 center crop) and train the $3.88\text{M}$ decoder ($D{=}256$, 3 layers, 8 heads, kernel 5) over \nSeedsWord{} seeds via AdamW~\cite{loshchilov2019decoupled} (lr $2{\times}10^{-4}$, wd 0.05, cosine schedule with 3-epoch warm-up, batch 8, 50 epochs, $4\times$ RepCount-A/UCFRep repeat, crop $0.6$--$1.0$ at $p{=}0.5$, bfloat16); all design choices were frozen on validation splits before one-shot test evaluation (supplementary \cref{tab:app_routeb_val}).
-
-\subsection{Main Quantitative Comparison}
-\label{sec:main_comp}
-
-To evaluate counting accuracy across diverse tempo distributions and protocols, \cref{tab:main} compares \method against published RGB and video-LLM baselines across four benchmarks (pose-only, audio-visual, and video-diffusion methods are discussed in \cref{sec:related}), while \cref{tab:matrix} reports a strictly matched unified-protocol re-evaluation.
-
-\paragraph{Comparison with published methods.}
-On RepCount-A (\cref{tab:main}), \method achieves MAE \best{\rcMae{}}$\pm$\rcMaeSd{} and OBO \best{\rcObo{}}$\pm$\rcOboSd{}, establishing the strongest RGB performance to date---cutting MAE by \imp{\pctVsES{}\%} vs.\ ESCounts (0.213, same pretrained encoder family), over \imp{\pctVsDeTRC{}\%} vs.\ DeTRC (0.262) and D$^2$-STX (0.255), and \imp{\pctVsLLM{}\%} vs.\ 7B CountLLM (0.162; \imp{\pctVsLLMc{}\%} under $c_i$-normalization, \rcMaePos{}).
-Across the remaining datasets, our single $3.88\text{M}$ frozen-backbone decoder attains \ucfMae{}/\ucfObo{} on UCFRep (1-view \ucfOneViewMae{}/\ucfOneViewObo{}; 421-video refit \ucfRefitMae{}/\ucfRefitObo{}), \cxMae{}/\cxObo{} on Countix, and \quvaMae{}/\quvaObo{} zero-shot on QUVA, outperforming ESCounts and D$^2$-STX on every benchmark.
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Unified-protocol cross-benchmark evaluation.}
+\caption{\textbf{Unified-protocol cross-benchmark evaluation across four datasets.}
 All counters receive identical test inputs and identical positive-count scoring (MAE denominator $c_i{+}0.1$, rounded counts).
-$^\ddagger$: official released checkpoint. $^\ast$: trained on RepCount-A with official code. Best per column in \textbf{bold}.}
+$^\ddagger$: official released checkpoint. $^\ast$: trained on RepCount-A with official code.
+Best in \textbf{bold}, runner-up baselines \underline{underlined}; \relimp{Relative improvement} compares \method vs.\ the best baseline.}
 \label{tab:matrix}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.96}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccccc}
 \toprule
@@ -80,18 +21,97 @@ Method & Training data & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO
 \tabinput{../shared_tabs/matrix_rows}
 \bottomrule
 \end{tabular}}
-\vspace{-0.5em}
+\vspace{-0.4em}
+\end{table*}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+\paragraph{Datasets.}
+We benchmark across four public RAC datasets spanning wide tempo diversity and label granularities.
+Specifically, \textbf{RepCount-A}~\cite{hu2022transrac} (1{,}041 videos, 758/131/152 train/val/test) provides frame-level cycle labels spanning $0.73$--$4.87\,\text{s}$ median periods ($6.63\times$ range) with $\text{CV}>25.00\%$ in $20.40\%$ of multi-cycle videos.
+Meanwhile, \textbf{UCFRep}~\cite{zhang2020context} annotates 526 UCF101~\cite{soomro2012ucf101} clips (421/105) inside the repetitive segment~\cite{zhang2020context,sinha2024escounts}; we split the 421 training videos by UCF101 source group into 331/90 train/dev for leak-free selection alongside the standard 421-video refit at the fixed median dev epoch.
+Furthermore, \textbf{Countix}~\cite{dwibedi2020repnet} provides clip-level counts on Kinetics~\cite{kay2017kinetics} segments (4{,}224/1{,}374/2{,}403 retrieved, 98\% of ESCounts' split~\cite{sinha2024escounts}).
+Finally, \textbf{QUVA}~\cite{runia2018realworld} (100 videos) evaluates zero-shot transfer.
+Excluding two RepCount-A training clips byte-identical to test clips with conflicting counts and two Countix training clips sharing raw videos with validation leaves 756 RepCount-A and 4{,}222 Countix training clips while keeping all official evaluation splits untouched (supplementary \cref{app:overlap}).
+
+\paragraph{Protocol and implementation.}
+Following ESCounts~\cite{sinha2024escounts}, we report positive-count $\mathrm{MAE}=\frac{1}{N}\sum_{i=1}^{N} |\mathrm{round}(\hat c_i)-c_i|/(c_i+0.1)$ and $\mathrm{OBO}=\frac{1}{N}\sum_{i=1}^{N} \mathbf{1}[|\mathrm{round}(\hat c_i)-c_i|\le 1]$ across 151 RepCount-A, 105 UCFRep, 2{,}403 Countix, and 100 QUVA test videos, plus $c_i$-normalized MAE (\rcMaePos{}) for CountLLM~\cite{yao2025countllm} comparison.
+Moreover, models extract offline features from frozen Kinetics-400 ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} (blocks 8 and 12, strides $\{2,4,8,16\}$, 224 center crop) and train the $3.88\text{M}$-parameter decoder ($D{=}256$, 3 layers, 8 heads, kernel $k{=}5$) over \nSeedsWord{} independent runs via AdamW~\cite{loshchilov2019decoupled} (learning rate $2{\times}10^{-4}$, weight decay $0.05$, cosine schedule with 3-epoch warm-up, batch size 8, 50 epochs, $4\times$ RepCount-A and UCFRep repeat, temporal crop $0.6$--$1.0$ with probability $0.5$, bfloat16).
+In \cref{eq:loss_het,eq:loss_total}, loss weights are fixed to $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, $\lambda_{\text{sup}}{=}25$, $\lambda_{\text{eq},d}{=}100$, $\lambda_{\text{eq},c}{=}0.25$, and $\lambda_{\text{eq}}{=}0.2$; all design choices and per-benchmark checkpoints were frozen strictly on single-view validation splits prior to one-shot test evaluation (supplementary \cref{tab:app_routeb_val}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Comparison with published counters on RepCount-A.}
+Input: V = RGB video, F = optical flow, P = auxiliary pose branch, L = 7B video LLM.
+Literature baselines are quoted at their published 3-decimal precision; \method reports 4-decimal mean$\pm$std across \nSeedsWord{} independent runs.
+Best in \textbf{bold}, overall runner-up \underline{underlined}.}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{0.96}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllcc}
+\toprule
+Method & Venue & Input & MAE$\downarrow$ & OBO$\uparrow$\\
+\midrule
+Huang~\etal~\cite{huang2020improving} & CVPR'20 & V & 0.527 & 0.159\\
+RepNet~\cite{dwibedi2020repnet} & CVPR'20 & V & 0.995 & 0.013\\
+Context~\cite{zhang2020context} & CVPR'20 & V & 0.879 & 0.155\\
+TransRAC~\cite{hu2022transrac} & CVPR'22 & V & 0.443 & 0.291\\
+Full-Res~\cite{li2023fullres} & ICIRA'23 & V & 0.410 & 0.327\\
+MFL~\cite{li2024mfl} & WACV'24 & V+F & 0.384 & 0.386\\
+DeTRC~\cite{ma2026detrc} & IJCV'26 & V & 0.262 & 0.543\\
+D$^2$-STX~\cite{wang2026d2stx} & CVPR'26F & V+P & 0.255 & 0.500\\
+ESCounts~\cite{sinha2024escounts} & ACCV'24 & V & 0.213 & 0.563\\
+CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & \underline{0.162} & \underline{0.639}\\
+\midrule
+\tabinput{../shared_tabs/main_our_row}
+\bottomrule
+\end{tabular}}
+\vspace{-0.4em}
+\end{table}
+
+\subsection{Main Quantitative Comparison}
+\label{sec:main_comp}
+
+To evaluate counting accuracy across diverse tempo distributions and protocols, \cref{tab:matrix} reports a strictly controlled unified-protocol re-evaluation across all four benchmarks, while \cref{tab:main} compares \method against published RGB, flow/pose-assisted, and 7B video-LLM counters on RepCount-A.
+
+\paragraph{Unified-protocol evaluation.}
+Under identical test inputs and positive-count scoring (\cref{tab:matrix}), \method wins across \emph{all eight columns} simultaneously.
+Specifically, relative to the strongest external baseline per column (ESCounts on RepCount-A and RepNet on UCFRep, Countix, and zero-shot QUVA), \method lowers MAE by \imp{+\matImpRcMae{}\%} on RepCount-A (\rcMae{} vs.\ 0.2151), \imp{+\matImpUcfMae{}\%} on UCFRep (\ucfMae{} vs.\ 0.3117), \imp{+\matImpCxMae{}\%} on Countix (\cxMae{} vs.\ 0.3572), and \imp{+\matImpQuvaMae{}\%} zero-shot on QUVA (\quvaMae{} vs.\ 0.2405), while boosting OBO by \imp{+\matImpRcObo{}\%}, \imp{+\matImpUcfObo{}\%}, \imp{+\matImpCxObo{}\%}, and \imp{+\matImpQuvaObo{}\%}, respectively.
+Under the standard 421-video UCFRep refit protocol, \method likewise attains \ucfRefitMae{}$\pm$\ucfRefitMaeSd{} MAE and \ucfRefitObo{}$\pm$\ucfRefitOboSd{} OBO, outperforming published ESCounts (0.216 / 0.704), D$^2$-STX (0.236 MAE), and MFL (0.388 / 0.510).
+
+\paragraph{Comparison with published methods on RepCount-A.}
+On RepCount-A (\cref{tab:main}), \method achieves \best{\rcMae{}}$\pm$\rcMaeSd{} MAE and \best{\rcObo{}}$\pm$\rcOboSd{} OBO, establishing the strongest RGB performance to date---cutting MAE by \imp{+\pctVsES{}\%} over ESCounts (0.213), \imp{+\pctVsDeTRC{}\%} over DeTRC (0.262), \imp{+\pctVsDSTX{}\%} over D$^2$-STX (0.255), and \imp{+\pctVsLLM{}\%} in MAE (\imp{+\pctOboVsLLM{}\%} in OBO) over 7B CountLLM (0.162 / 0.639; \imp{+\pctVsLLMc{}\%} lower at \rcMaePos{} under exact $c_i$ normalization, leading all RGB methods).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Component and training-objective ablation study.}
+Top block removes individual architectural and multi-dataset mechanisms from \method-Base across three matched runs; bottom block progresses cumulatively from density-MSE \method-Base to full \method across \nSeedsWord{} matched runs.
+3-Benchmark Avg MAE averages RepCount-A, UCFRep, and Countix test MAEs (paired deltas and 95\% bootstrap CIs in supplementary \cref{tab:app_paired}). Best in \textbf{bold}.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{6.5pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{lcccc}
+\toprule
+Variant & Params (M) & RepCount-A MAE$\downarrow$ & RepCount-A OBO$\uparrow$ & 3-Benchmark Avg MAE$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/ablation_rows}
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\begin{minipage}[t]{0.52\textwidth}
+\begin{minipage}[t]{0.51\textwidth}
 \centering
-\caption{\textbf{Non-stationary tempo-warp stress test on RepCount-A test} (151 positive videos, $0.5\times$--$2.0\times$ 3-segment piecewise speed drift, \nSeedsWord{} seeds). \method reduces warped error by \imp{\warpRedES{}\%} (\imp{\warpOneViewRedES{}\%} 1-view) vs.\ ESCounts and \imp{\warpRedRN{}\%} vs.\ RepNet.}
+\caption{\textbf{Non-stationary tempo-warp stress test on RepCount-A} (151 positive test videos, $0.5\times$--$2.0\times$ 3-segment piecewise speed drift). Best in \textbf{bold}, runner-up external baseline \underline{underlined}.}
 \label{tab:warp}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{0.93}
+\renewcommand{\arraystretch}{0.95}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
@@ -103,28 +123,20 @@ Method & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & $\D
 \bottomrule
 \end{tabular}}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.45\textwidth}
+\begin{minipage}[t]{0.46\textwidth}
 \centering
-\caption{\textbf{Computational efficiency at $T{=}900$ frames} (30\,s @ 30\,fps, RTX 4090D). Frozen ST-MAE ($86.4\text{M}$) runs once offline ($1.84\,\text{s}$ across $\{2,4,8,16\}$; $s{=}16$ adds $+7.5\%$ clips).}
+\caption{\textbf{Frozen-ST-MAE decoder efficiency at $T{=}900$ frames} (30\,s @ 30\,fps, RTX 4090D). Offline ST-MAE ($86.40\text{M}$) runs once ($1.84\,\text{s}$; $s{=}16$ adds $+7.54\%$ encoder clips).}
 \label{tab:efficiency}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.98}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Method & Trainable & Decoder & Lat. & Peak\\
- & Params (M) & GFLOPs & (ms) & VRAM (MB)\\
+Decoder & Params & Decoder & Lat. & Peak & RepCount-A\\
+ & (M) & GFLOPs & (ms) & VRAM (MB) & MAE$\downarrow$\\
 \midrule
-CountLLM~\cite{yao2025countllm} & $\sim$7{,}000 & -- & -- & --\\
-TransRAC~\cite{hu2022transrac} & 44.16$^\dagger$ & -- & -- & --\\
-RepNet~\cite{dwibedi2020repnet} & 25.77 & -- & -- & --\\
-DeTRC~\cite{ma2026detrc} & 19.70$^\ddagger$ & -- & -- & --\\
-ESCounts~\cite{sinha2024escounts} & 21.35 & 471.84 & 75.60 & 1{,}365.8\\
-\midrule
-\method (1-view) & \best{3.88} & \best{8.16} & \best{5.20} & \best{95.5}\\
-\rowcolor{softrow}
-\method (2-view) & \best{3.88} & 12.11 & 10.30 & 105.2\\
+\tabinput{../shared_tabs/efficiency_rows}
 \bottomrule
 \end{tabular}}
 \end{minipage}
@@ -133,58 +145,33 @@ ESCounts~\cite{sinha2024escounts} & 21.35 & 471.84 & 75.60 & 1{,}365.8\\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{../shared_figs/fig_analysis.pdf}
-\vspace{-1.2em}
+\includegraphics[width=0.93\textwidth]{../shared_figs/fig_analysis.pdf}
+\vspace{-1.1em}
 \caption{\textbf{Stream specialization, efficiency frontier, and long-video scaling.}
-(a)~Stream knockout ($\Delta$MAE \%, \nSeedsWord{} seeds) across fast, medium, and slow tertiles.
-(b)~RepCount-A MAE vs.\ trainable parameters.
-(c)~Two-view decoder latency and peak VRAM scaling up to $T{=}3{,}600$ frames vs.\ ESCounts.}
+(a)~Stream knockout ($\Delta$MAE \%, \nSeedsWord{} runs) across tempo tertiles.
+(b)~RepCount-A MAE vs.\ parameters.
+(c)~Two-view latency and peak VRAM scaling to $T{=}3{,}600$ frames.}
 \label{fig:analysis}
 \vspace{-0.5em}
 \end{figure*}
 
-\paragraph{Unified-protocol evaluation.}
-Under identical inputs and scoring (\cref{tab:matrix}), RepCount-A-only \method-Base already lowers MAE from 0.215 (ESCounts) to \ablSingleDataRc{} (\imp{$-\pctRcOnlyES{}\%$}) and raises OBO to \ablSingleDataRcObo{} (\imp{$+\ppRcOnlyES{}\,\text{pp}$}).
-Jointly trained \method-Base improves all four columns, and full \method (\textsc{H1b+H3}) advances MAE on every benchmark further (\imp{$-\pctVsBaseRc{}\%$} RC, \imp{$-\pctVsBaseUcf{}\%$} UCF, \imp{$-\pctVsBaseCx{}\%$} CX, \imp{$-\pctVsBaseQuva{}\%$} zero-shot QUVA), winning MAE on all four datasets and OBO on three of four (with \method-Base leading Countix OBO at 0.691).
-
 \subsection{Ablation Studies}
 \label{sec:ablations}
 
-\begin{table*}[t]
-\centering
-\caption{\textbf{Two-block component ablations across three benchmarks} (test mean$\pm$std over \nSeedsWord{} seeds; Avg~MAE averages the three benchmark MAEs).
-Top block ablates training objectives and two-view inference off full \method; bottom block ablates architectural and multi-dataset components off \method-Base. Matched-seed paired deltas and 95\% bootstrap CIs appear in supplementary \cref{tab:app_paired}. Best per column in \textbf{bold}.}
-\label{tab:ablation}
-\scriptsize
-\setlength{\tabcolsep}{4.0pt}
-\renewcommand{\arraystretch}{0.94}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccccc}
-\toprule
-& \multicolumn{2}{c}{RepCount-A} & \multicolumn{2}{c}{UCFRep} & \multicolumn{2}{c}{Countix} & \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Variant & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO$\uparrow$ & Avg MAE$\downarrow$\\
-\midrule
-\tabinput{../shared_tabs/ablation_rows}
-\bottomrule
-\end{tabular}}
-\vspace{-0.5em}
-\end{table*}
-
-To isolate each training and architectural component over \nSeedsWord{} seeds, \cref{tab:ablation} evaluates two matched blocks alongside three-benchmark average MAE:
-\textbf{(1)~Multi-rate pyramid and cached shift:} Off \method-Base (Avg MAE $0.196$), single-stride $s{=}4$ triggers the largest overall degradation ($0.196 \to 0.223$, $+13.8\%$: \ablBaseRc{} $\to$ \ablNoPyrRc{} RC, \ablNoPyrUcfDelta{} UCF, \ablNoPyrCxDelta{} CX) and degrades Tempo-Warp MAE ($0.172 \to 0.193$, \cref{tab:warp}); dropping pyramid shift degrades RC to \ablNoShiftRc{} and CX by \ablNoShiftCxDelta{} (Avg MAE $0.212$).
-\textbf{(2)~Heterogeneous weak-count (H1b) and equivariance (H3):} Starting from density-MSE \method-Base (Avg MAE $0.196$), adding H1b lowers RC MAE to \ablNoHThreeRc{} (Avg $0.184$), adding H3 lowers it to \ablNoHOnebRc{} (Avg $0.184$), and combining both attains the best overall Avg MAE (\best{0.182}) and RC MAE (\best{\rcMae{}}$\pm$\rcMaeSd{}, halving seed variance, $+\ppVsBaseRcObo{}\,\text{pp}$ OBO, paired 95\% bootstrap CI $[+0.005,\,+0.037]$) at zero extra test cost, while distilling $2\times$ invariance into the single-view pass (\ablSingleViewRc{} RC, \ucfOneViewMae{}/\ucfOneViewObo{} UCFRep, Avg $0.183$).
-\textbf{(3)~Two-depth extraction, dataset token, and balanced sampling:} Removing block 8 hurts every dataset (\ablNoDepthRc{} RC, \ablNoDepthUcfDelta{} UCF, \ablNoDepthCxDelta{} CX, Avg $0.200$, 12/15 wins); removing the dataset token (\ablNoTokRc{}, Avg $0.213$) or balanced sampling (\ablNoBalRc{}, Avg $0.208$) destroys positive multi-dataset transfer vs.\ single-dataset training (\ablSingleDataRc{}).
+To isolate each architectural mechanism and training objective, \cref{tab:ablation} evaluates matched-run blocks together with the three-benchmark average MAE:
+\textbf{(1)~Multi-rate pyramid and cached shift:} Relative to \method-Base (3-Benchmark Avg MAE \ablKsBaseAvg{}), single-stride $s{=}4$ triggers the largest overall degradation (\ablKsBaseAvg{} $\to$ \ablKsNoPyrAvg{}, $+\ablKsNoPyrPct{}\%$) and increases non-stationary Tempo-Warp MAE to \warpNoPyrMae{} (\cref{tab:warp}); dropping the cached pyramid shift (\cref{eq:shift}) similarly degrades RepCount-A MAE from \ablKsBaseRc{} to \ablKsNoShiftRc{} and Avg MAE to \ablKsNoShiftAvg{}.
+\textbf{(2)~Two-depth extraction and multi-dataset conditioning:} Removing intermediate block 8 raises RepCount-A MAE to \ablKsNoDepthRc{} (Avg MAE \ablKsNoDepthAvg{}), while removing the dataset token $\mathbf{e}_d$ in \cref{eq:fusion} (\ablKsNoTokRc{} RepCount-A MAE, \ablKsNoTokAvg{} Avg MAE) or balanced sampling (\ablKsNoBalRc{} RepCount-A MAE, \ablKsNoBalAvg{} Avg MAE) negates positive cross-dataset synergy relative to single-dataset training (\ablKsNoJointRc{} / \ablKsNoJointAvg{}).
+\textbf{(3)~Heterogeneous weak-count (H1b) and equivariance (H3):} Starting from density-MSE \method-Base (\ablBaseRc{}$\pm$\ablBaseRcSd{} RepCount-A MAE, \ablBaseAvg{} Avg MAE), adding H1b (\cref{eq:loss_het}) reduces RepCount-A MAE to \ablNoHThreeRc{} and Avg MAE to \ablHOnebAvg{} (while H3 alone reaches \ablNoHOnebRc{} RepCount-A MAE and \ablHThreeAvg{} Avg MAE; supplementary \cref{tab:app_paired}). Combining both in \cref{eq:loss_total} attains the best RepCount-A MAE (\best{\rcMae{}}$\pm$\rcMaeSd{}, \imp{+\pctVsBaseRc{}\%} gain, paired 95\% bootstrap CI $[+0.0053,\,+0.0373]$), OBO (\best{\rcObo{}}, $+\ppVsBaseRcObo{}\,\text{pp}$), and 3-Benchmark Avg MAE (\best{\ablChampAvg{}}) at zero added inference cost, while reducing UCFRep, Countix, and QUVA MAE by \imp{+\pctVsBaseUcf{}\%}, \imp{+\pctVsBaseCx{}\%}, and \imp{+\pctVsBaseQuva{}\%}.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.80\textwidth]{../shared_figs/fig_qualitative.pdf}
+\includegraphics[width=0.79\textwidth]{../shared_figs/fig_qualitative.pdf}
 \vspace{-1.1em}
 \caption{\textbf{Qualitative density predictions on RepCount-A test with real video frames.}
 (a)~Fast pommel horse ($0.93\,\text{s/cyc}$).
-(b)~Slow front raise ($2.50\,\text{s/cyc}$) with complementary $1\times$/$2\times$ views.
+(b)~Slow front raise ($2.50\,\text{s/cyc}$) with $1\times$/$2\times$ synergy.
 (c)~Severe fatigue drift ($\text{CV}{=}0.52$).
-(d)~Failure case: symmetric sit-up twists induce half-stroke aliasing.}
+(d)~Failure: sit-up twist half-stroke aliasing.}
 \label{fig:qual}
 \vspace{-0.6em}
 \end{figure*}

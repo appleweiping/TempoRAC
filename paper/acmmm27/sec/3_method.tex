@@ -3,104 +3,119 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.68\textwidth]{../shared_figs/fig_framework.png}
-\Description{Two-tier TempoRAC architecture diagram on a white background showing top single-rate tempo bottleneck diagnosis with three failure modes and bottom three-stage TempoRAC framework using real RepCount-A squat frames: Multi-Rate Token Pyramid with frozen ST-MAE, Cached Shift and Equivariant Training with weak-count and mass-conserving losses, and Whole-Video Counting Decoder with two-view averaging.}
+\includegraphics[width=0.69\textwidth]{../shared_figs/fig_framework.png}
+\Description{Two-tier TempoRAC architecture diagram on a white background showing top single-rate tempo bottleneck diagnosis and bottom three-stage TempoRAC framework using real RepCount-A squat frames: Multi-Rate Token Pyramid with frozen ST-MAE, Cached Shift and Per-Cell Fusion, and Whole-Video Counting Decoder with two-view averaging.}
 \vspace{-0.8em}
-\caption{\textbf{Problem diagnosis and overview of \method.}
-\emph{Top:} Conventional single-rate counters suffer fast-cycle aliasing, slow-cycle truncation, and drift bias.
-\emph{Bottom:} \method combines a frozen multi-rate token pyramid (Stage~1), algebraic $2\times$ pyramid shift with equivariant weak-count training (Stage~2), and a whole-video counting decoder with two-view averaging (Stage~3).}
+\caption{\textbf{Problem diagnosis and architectural overview of \method.}
+\emph{Top:} Single-rate counters suffer from fast-cycle aliasing, slow-cycle truncation, and intra-video drift bias.
+\emph{Bottom:} \method integrates a frozen multi-rate token pyramid (Stage~1), algebraic $2\times$ shift with equivariant supervision (Stage~2), and a lightweight decoder (Stage~3).}
 \label{fig:framework}
 \vspace{-0.5em}
 \end{figure*}
 
 \subsection{Problem Definition and Overview}
 \label{sec:overview}
-Given an RGB video $V=\{I_0,\dots,I_{T-1}\}$ of $T$ frames containing $c\ge 0$ repetitions over intervals $\{[a_k,b_k]\}_{k=1}^{c}$, we predict a non-negative per-cell event density $\hat d(t)\ge 0$ on a 2-frame base grid of length $L_0=\lceil T/2\rceil$ whose sum is the repetition count:
+Given an untrimmed RGB video $V=\{I_0,\dots,I_{T-1}\}$ of $T$ frames containing $c\ge 0$ repetitions over intervals $\{[a_k,b_k]\}_{k=1}^{c}$, we predict a non-negative per-cell event density $\hat d(t)\ge 0$ on a 2-frame base grid of length $L_0=\lceil T/2\rceil$, recovering the count via \cref{eq:count_integral}:
 \begin{equation}
 \hat c = \sum_{t=0}^{L_0-1} \hat d(t).
 \label{eq:count_integral}
 \end{equation}
 As shown in \cref{fig:framework}, \method couples four compact stages:
 (i)~a \emph{multi-rate two-depth token pyramid} (\cref{sec:pyramid});
-(ii)~a \emph{cached pyramid shift} yielding an exact unpadded $2\times$ tempo view (\cref{sec:shift});
+(ii)~an algebraic \emph{cached pyramid shift} yielding an exact unpadded $2\times$ tempo view (\cref{sec:shift});
 (iii)~a \emph{spatial attention pooling and whole-video temporal decoder} (\cref{sec:decoder}); and
-(iv)~\emph{heterogeneous joint supervision and mass-conserving equivariance} across cycle-labeled and count-only benchmarks (\cref{sec:joint}).
+(iv)~\emph{equivariant joint supervision} unifying cycle-labeled and count-only benchmarks (\cref{sec:joint}).
 
 \subsection{Multi-Rate Two-Depth Token Pyramid}
 \label{sec:pyramid}
-A frozen ST-MAE ViT-B/16 encoder~\cite{feichtenhofer2022masked} $\mathcal{E}$ maps each 16-frame clip to $8\times H_p \times W_p$ patch tokens (tubelet width 2).
-Running $\mathcal{E}$ at frame stride $s$ yields clips spanning $16s$ frames and tokens spanning $2s$ frames.
-We build an active pyramid at strides $\mathcal{S}=\{2,4,8\}$, covering $1.07\,\text{s}$, $2.13\,\text{s}$, and $4.27\,\text{s}$ clip horizons at $30\,\text{fps}$ (token widths of $4$, $8$, and $16$ frames) so fast local motion and slow multi-second cycles are represented simultaneously.
+A frozen ST-MAE ViT-B/16 encoder~\cite{feichtenhofer2022masked} $\mathcal{E}$ maps each 16-frame clip to $8\times H_p \times W_p$ patch tokens with tubelet width $2$.
+Consequently, running $\mathcal{E}$ at frame stride $s$ yields clips spanning $16s$ frames and output tokens spanning $2s$ frames.
+We construct an active pyramid at strides $\mathcal{S}=\{2,4,8\}$, covering $1.07\,\text{s}$, $2.13\,\text{s}$, and $4.27\,\text{s}$ clip horizons at $30\,\text{fps}$ (token widths of $4$, $8$, and $16$ frames) so rapid local motion and slow multi-second cycles are represented simultaneously.
 
 \paragraph{Dense grid-aligned encoding.}
-At each stride $s$, overlapping clips start every $4s$ frames at $j\in\{0,4s,8s,\dots\}$ (clamped at $I_{T-1}$).
-Token $k\in\{0,\dots,7\}$ of clip $C_j^{(s)}=\{I_{j+sf}\}_{f=0}^{15}$ maps to grid cell $u=j/(2s)+k$ on a stride-$s$ grid of length $T_s=\lceil T/(2s)\rceil$, averaged across up to four overlapping clips by exact support $n_s(u)$:
+Specifically, at each stride $s$, overlapping clips start every $4s$ frames at $j\in\{0,4s,8s,\dots\}$ with indices beyond $T{-}1$ clamped to $I_{T-1}$.
+Token $k\in\{0,\dots,7\}$ of clip $C_j^{(s)}=\{I_{j+sf}\}_{f=0}^{15}$ maps deterministically to grid cell $u=j/(2s)+k$ on a stride-$s$ grid of length $T_s=\lceil T/(2s)\rceil$, averaged across up to four overlapping clips by exact multiplicity $n_s(u)$:
 \begin{equation}
 \bar{\mathbf{F}}^{(s)}_u = \frac{1}{n_s(u)} \sum_{(j,k):\, j/(2s)+k = u} \mathcal{E}\!\left(C^{(s)}_j\right)_{k}.
 \label{eq:grid_avg}
 \end{equation}
-Spatial patch grids are average-pooled to $4\times 4$ ($M{=}16$) and cached offline, executing $\mathcal{E}$ once per video and stride.
+Following \cref{eq:grid_avg}, spatial patch grids are average-pooled to $4\times 4$ ($M{=}16$) and cached offline, running $\mathcal{E}$ once per stride.
 
 \paragraph{Two-depth representation.}
-To preserve motion geometry attenuated in MAE's final reconstruction block~\cite{feichtenhofer2022masked}, we extract tokens after intermediate block 8 (standardized without affine parameters) and final block 12, concatenating them channel-wise into $\mathbf{X}^{(s)}\in\R^{T_s\times 16\times 1536}$.
+Furthermore, to preserve motion geometry attenuated in MAE's final reconstruction block~\cite{feichtenhofer2022masked}, we extract tokens after intermediate block 8 (standardized without affine parameters) and final block 12, concatenating them channel-wise into $\mathbf{X}^{(s)}\in\R^{T_s\times 16\times 1536}$.
 
 \subsection{Cached Pyramid Shift}
 \label{sec:shift}
-Stride-proportional hops induce an exact scale-shift symmetry across cached pyramid levels:
-\emph{For the $2\times$ temporally decimated video $V'[i]=V[2i]$, every unpadded stride-$s$ clip of $V'$ starting at frame $j$ has identical input frames, hop positions, and cell boundaries to the stride-$2s$ clip of $V$ starting at frame $2j$.}
-Indeed, a stride-$s$ clip of $V'$ at $j$ reads $\{V'[j+sf]\}_{f=0}^{15}=\{V[2j+2sf]\}_{f=0}^{15}$, matching the stride-$2s$ clip of $V$ at $2j$; clip starts $j=4sm$ map to $2j=4(2s)m$, and each $2s$-frame cell of $V'$ maps to one $4s$-frame stride-$2s$ cell of $V$.
+Crucially, stride-proportional hops induce an exact scale-shift symmetry across cached pyramid levels.
 
-Shifting cached streams upward by one level,
+\begin{proposition}[Exact Unpadded Pyramid-Shift Equivalence]
+\label{prop:shift}
+For the $2\times$ temporally decimated video $V'[i]=V[2i]$ ($i\in\{0,\dots,\lfloor(T{-}1)/2\rfloor\}$), under dense encoding (\cref{eq:grid_avg}) with clip hops $4s$ and tubelet width $2$, every unpadded stride-$s$ clip of $V'$ ($4sm+15s \le \lfloor(T{-}1)/2\rfloor$) shares identical input frames, clip start positions, overlap multiplicities, and cell boundaries with the $m$-th stride-$2s$ clip of $V$.
+\end{proposition}
+\begin{proof}
+For clip index $m\ge 0$, the $m$-th stride-$s$ clip of $V'$ starts at $j=4sm$ and samples $\{V'[4sm+sf]\}_{f=0}^{15}=\{V[8sm+2sf]\}_{f=0}^{15}=\{V[4(2s)m+(2s)f]\}_{f=0}^{15}$, matching the $m$-th stride-$2s$ clip of $V$.
+Its $k$-th tubelet maps to grid index $u=j/(2s)+k=2m+k$ in both $V'$ (stride $s$, width $2s$) and $V$ (stride $2s$, width $4s$), preserving identical overlap sets in \cref{eq:grid_avg}.
+\end{proof}
+
+By Proposition~\ref{prop:shift}, shifting cached streams upward by one level via \cref{eq:shift},
 \begin{equation}
 \big\{\mathbf{X}^{(2)},\,\mathbf{X}^{(4)},\,\mathbf{X}^{(8)}\big\}
 \;\longleftarrow\;
 \big\{\mathbf{X}^{(4)},\,\mathbf{X}^{(8)},\,\mathbf{X}^{(16)}\big\},
 \label{eq:shift}
 \end{equation}
-constructs a $2\times$ tempo-accelerated view directly from cache without backbone re-encoding or feature interpolation, halving cycle boundaries while preserving count $c$.
-The auxiliary $s{=}16$ stream adds just $+7.5\%$ encoder clips; endpoint clamping repeats $I_{T-1}$ consistently across cached levels (boundary analysis and $0.5\times$ downward shift in supplementary \cref{S-app:shift_proof}).
-At inference, we run a fast second decoder pass ($+5.1\,\text{ms}$) on the half-length shifted pyramid and output the two-view average $\hat c = \frac{1}{2}(\hat c_{1\times} + \hat c_{2\times})$.
+constructs an unpadded $2\times$ tempo-accelerated view directly from cache without backbone re-encoding or feature interpolation, halving cycle boundaries while preserving count $c$.
+Through \cref{eq:shift}, one auxiliary $s{=}16$ stream adds just $+7.54\%$ encoder clips; endpoint clamping repeats $I_{T-1}$ consistently across cached levels (boundary analysis and $0.5\times$ downward shift appear in supplementary \cref{S-app:shift_proof}).
+At inference, a second decoder pass ($+5.10\,\text{ms}$) on the shifted pyramid gives the two-view count (\cref{eq:twoview}):
+\begin{equation}
+\hat c = \tfrac{1}{2}\big(\hat c_{1\times} + \hat c_{2\times}\big).
+\label{eq:twoview}
+\end{equation}
 
 \subsection{Lightweight Whole-Video Decoder}
 \label{sec:decoder}
-Each stream $\mathbf{X}^{(s)}$ is pooled across $M{=}16$ spatial tokens into $D{=}256$ channels via stream-specific spatial attention:
+Each stream $\mathbf{X}^{(s)}$ first pools its $M{=}16$ spatial tokens into $D{=}256$ channels via stream-specific spatial attention:
 \begin{align}
-\tilde{\mathbf{X}}^{(s)}_{t,m} &= \mathrm{Linear}_s\!\big(\mathrm{LN}(\mathbf{X}^{(s)}_{t,m})\big), \\
+\tilde{\mathbf{X}}^{(s)}_{t,m} &= \mathrm{Linear}_s\!\big(\mathrm{LN}(\mathbf{X}^{(s)}_{t,m})\big), \nonumber\\
 \alpha^{(s)}_{t,m} &= \mathrm{softmax}_m\!\big(\mathrm{MLP}_s(\tilde{\mathbf{X}}^{(s)}_{t,m})\big), \quad
 \mathbf{x}^{(s)}_t = \sum_{m=1}^{16} \alpha^{(s)}_{t,m}\,\tilde{\mathbf{X}}^{(s)}_{t,m}.
 \label{eq:spatial_pool}
 \end{align}
-Repeating every rate-$s$ cell $s$ times (trimmed to $L_0$) aligns all streams to the 2-frame base grid for moment-by-moment linear fusion with a learned dataset token $\mathbf{e}_d\in\R^D$ and sinusoidal positional encoding $\mathbf{p}_t$:
+From \cref{eq:spatial_pool}, repeating each cell $s$ times (trimmed to $L_0$) aligns all streams on the 2-frame grid for linear fusion with a dataset token $\mathbf{e}_d\in\R^D$ ($d\in\{\text{RepCount-A},\text{UCFRep},\text{Countix}\}$) and encoding $\mathbf{p}_t$:
 \begin{equation}
 \mathbf{z}_t = \mathbf{W}_f\big[\mathbf{x}^{(2)}_t \,\Vert\, \mathbf{x}^{(4)}_t \,\Vert\, \mathbf{x}^{(8)}_t\big] + \mathbf{e}_d + \mathbf{p}_t.
 \label{eq:fusion}
 \end{equation}
-A 3-layer pre-norm \emph{Temporal Encoder} (depthwise temporal conv $k{=}5$, 8-head full-video self-attention, GELU MLP) followed by a two-layer Softplus head predicts $\hat d(t)$ in a single whole-video pass, keeping total trainable size at only $3.88\text{M}$ parameters.
+Given $\mathbf{z}_t$ from \cref{eq:fusion}, a 3-layer pre-norm \emph{Temporal Encoder} (depthwise temporal conv $k{=}5$, 8-head full-video self-attention, GELU MLP) followed by a two-layer Softplus head predicts $\hat d(t)$ in a single pass, integrated via \cref{eq:count_integral}.
 
-\subsection{Heterogeneous Supervision and Equivariance}
+\paragraph{Computational complexity.}
+With $L_0=\lceil T/2\rceil$, $M{=}16$, and $D{=}256$, spatial pooling (\cref{eq:spatial_pool}) across $T_s=\lceil L_0/(s/2)\rceil$ cells costs $\frac{7}{4}L_0 M D_{\text{in}} D$ operations, cutting sequence tokens by $16\times$ before temporal reasoning.
+Thus $L$-layer whole-video decoding scales as $O(L(L_0^2 D + L_0 D^2))$, and the half-length $2\times$ pass requires only $(L_0/2)^2 D = \frac{1}{4}L_0^2 D$ attention operations, adding $48.34\%$ total decoder FLOPs ($8.16 \to 12.11$ GFLOPs at $T{=}900$) versus $O(N_{\text{win}}(WM)^2 D_{\text{enc}})$ sliding-window decoding in ESCounts ($471.84$ GFLOPs, a $\effFlopsRatio{}\times$ reduction).
+
+\subsection{Equivariant Joint Supervision}
 \label{sec:joint}
-We jointly train one decoder across RepCount-A, UCFRep, and Countix using zero-initialized dataset tokens $\mathbf{e}_d$ and balanced sampling ($4\times$ repeat on RepCount-A and UCFRep over 50 epochs) so short Countix clips do not dominate gradient updates.
+We train one shared $3.88\text{M}$-parameter decoder across RepCount-A, UCFRep, and Countix using dataset tokens $\mathbf{e}_d$ and balanced sampling so short Countix clips do not dominate updates.
 
 \paragraph{Heterogeneous weak-count supervision (H1b).}
-Cycle-annotated videos ($\mathcal{B}_{\text{cyc}}$: RepCount-A, UCFRep) place normalized Gaussians ($\sigma_k=\max((b_k{-}a_k)/4,\,1)$) under cell-masked MSE $\mathcal{L}_{\text{cyc}}$.
-For count-only Countix segments ($\mathcal{B}_{\text{cnt}}$) lacking cycle timestamps, supervising uniform pseudo-peaks at full MSE weight corrupts phase predictions under speed drift.
-We replace full-weight pseudo-peak regression with normalized integral Smooth-L1 ($\beta{=}0.5$) plus a $0.25\times$ support regularizer $\mathcal{L}_{\text{sup}}$:
+Cycle-annotated videos ($\mathcal{B}_{\text{cyc}}$: RepCount-A and UCFRep) use normalized Gaussian cycle targets ($\sigma_k=\max((b_k{-}a_k)/4,\,1)$) under cell-masked MSE $\mathcal{L}_{\text{cyc}}$.
+However, for count-only Countix segments ($\mathcal{B}_{\text{cnt}}$) lacking cycle timestamps, supervising uniform pseudo-peaks at full MSE weight corrupts phase predictions under speed drift.
+We instead supervise $\mathcal{B}_{\text{cnt}}$ via normalized integral Smooth-L1 ($\beta{=}0.5$) plus a support regularizer $\mathcal{L}_{\text{sup}}$ as formulated in \cref{eq:loss_het}:
 \begin{equation}
-\mathcal{L}_{\text{het}} = \lambda_{\text{cyc}}\mathcal{L}_{\text{cyc}} + \frac{\lambda_{\text{w}}}{|\mathcal{B}_{\text{cnt}}|}\sum_{i\in\mathcal{B}_{\text{cnt}}}\frac{\mathrm{SmoothL1}_{0.5}(\hat c_i,c_i)}{c_i{+}0.1} + \lambda_{\text{sup}}\mathcal{L}_{\text{sup}},
+\mathcal{L}_{\text{het}} = \lambda_{\text{cyc}}\mathcal{L}_{\text{cyc}} + \frac{\lambda_{\text{w}}}{|\mathcal{B}_{\text{cnt}}|}\sum_{i\in\mathcal{B}_{\text{cnt}}}\frac{\mathrm{SmoothL1}_{0.5}(\hat c_i,c_i)}{c_i{+}0.1} + \lambda_{\text{sup}}\mathcal{L}_{\text{sup}}.
 \label{eq:loss_het}
 \end{equation}
-where $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, and $\lambda_{\text{sup}}{=}25$.
 
 \paragraph{Mass-conserving pyramid-shift equivariance (H3).}
-We directly operationalize the scale-shift identity as paired training supervision.
-For every shift-eligible video (remaining cycles $\ge 8$ frames), both $1\times$ and cached $2\times$ pyramids run through the shared decoder, yielding $\hat d_{1\times}(t)$ and $\hat d_{2\times}(u)$.
-Under exact $2\times$ contraction, each shifted cell $u$ sums two base cells, $\tilde d_{1\times}(u)=\hat d_{1\times}(2u)+\hat d_{1\times}(2u{+}1)$, supervised via symmetric stop-gradient ($\mathrm{sg}[\cdot]$) density contraction $\mathcal{L}_{\text{eq},d}$ and relative count conservation $\mathcal{L}_{\text{eq},c}$:
+Furthermore, we operationalize Proposition~\ref{prop:shift} directly as paired training supervision.
+For every shift-eligible video (post-shift cycles $\ge 8$ frames), both $1\times$ and cached $2\times$ pyramids (\cref{eq:shift}) traverse the shared decoder to yield $\hat d_{1\times}(t)$ and $\hat d_{2\times}(u)$.
+Under exact $2\times$ contraction, each shifted cell $u$ sums two base cells, $\tilde d_{1\times}(u)=\hat d_{1\times}(2u)+\hat d_{1\times}(2u{+}1)$, supervised via symmetric stop-gradient ($\mathrm{sg}[\cdot]$) density contraction $\mathcal{L}_{\text{eq},d}$ (\cref{eq:loss_eqd}) and relative count conservation $\mathcal{L}_{\text{eq},c} = \frac{|\hat c_{2\times}-\mathrm{sg}[\hat c_{1\times}]| + |\hat c_{1\times}-\mathrm{sg}[\hat c_{2\times}]|}{2\max(1,\,\frac{1}{2}\mathrm{sg}[\hat c_{1\times}+\hat c_{2\times}])}$ inside \cref{eq:loss_total}:
 \begin{align}
 \mathcal{L}_{\text{eq},d} &= \frac{1}{2\sum_u m_u}\sum_u m_u \Big[\big(\hat d_{2\times}(u){-}\mathrm{sg}[\tilde d_{1\times}(u)]\big)^2 \nonumber\\[-2pt]
 &\qquad\qquad\qquad\qquad\; + \big(\tilde d_{1\times}(u){-}\mathrm{sg}[\hat d_{2\times}(u)]\big)^2\Big], \label{eq:loss_eqd}\\
-\mathcal{L}_{\text{eq}} &= 100\,\mathcal{L}_{\text{eq},d} + 0.25\,\mathcal{L}_{\text{eq},c}, \label{eq:loss_eq}\\
-\mathcal{L}_{\text{total}} &= \tfrac{1}{2}\big(\mathcal{L}_{\text{het}}^{(1\times)}{+}\mathcal{L}_{\text{het}}^{(2\times)}\big) + 0.2\,\mathcal{L}_{\text{eq}},
+\mathcal{L}_{\text{eq}} &= \lambda_{\text{eq},d}\,\mathcal{L}_{\text{eq},d} + \lambda_{\text{eq},c}\,\mathcal{L}_{\text{eq},c}, \nonumber\\
+\mathcal{L}_{\text{total}} &= \tfrac{1}{2}\big(\mathcal{L}_{\text{het}}^{(1\times)}{+}\mathcal{L}_{\text{het}}^{(2\times)}\big) + \lambda_{\text{eq}}\,\mathcal{L}_{\text{eq}},
 \label{eq:loss_total}
 \end{align}
-with $\mathcal{L}_{\text{eq},c} = \frac{|\hat c_{2\times}-\mathrm{sg}[\hat c_{1\times}]| + |\hat c_{1\times}-\mathrm{sg}[\hat c_{2\times}]|}{2\max(1,\,\frac{1}{2}\mathrm{sg}[\hat c_{1\times}+\hat c_{2\times}])}$.
-Only the $3.88\text{M}$ decoder trains via AdamW~\cite{loshchilov2019decoupled} (frozen ST-MAE, crops $p{=}0.5$); both $\mathcal{L}_{\text{het}}$ and $\mathcal{L}_{\text{eq}}$ are training-only, preserving exact $3.88\text{M}$ parameters and $10.3\,\text{ms}$ test latency.
+where $m_u\in\{0,1\}$ masks valid interior cells.
+Both $\mathcal{L}_{\text{het}}$ (\cref{eq:loss_het}) and $\mathcal{L}_{\text{total}}$ (\cref{eq:loss_total}) act exclusively during training, preserving $3.88\text{M}$ parameters and $10.30\,\text{ms}$ two-view latency (\cref{eq:twoview}).
+We next validate \method across four public benchmarks in \cref{sec:experiments}.
