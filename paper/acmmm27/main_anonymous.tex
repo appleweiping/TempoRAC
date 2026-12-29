@@ -1,5 +1,8 @@
 % ACM MM 2027 Double-Blind Review Submission — TempoRAC (Official ACM SIGCONF template via acmart)
-\documentclass[sigconf,screen,review,anonymous]{acmart}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
+\documentclass[sigconf,screen,review,anonymous,balance=false]{acmart}
 
 \acmConference[MM '27]{Proceedings of the 35th ACM International Conference on Multimedia}{November 8--12, 2027}{Hong Kong, China}
 \acmYear{2027}
@@ -10,8 +13,10 @@
 \usepackage{bm}
 \usepackage{xspace}
 \usepackage{colortbl}
+\usepackage{balance}
 \usepackage{xr}
 \usepackage[capitalize,noabbrev]{cleveref}
+\hypersetup{pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}
 
 \newif\ifanon
 \anontrue
@@ -21,18 +26,10 @@
 \newcommand{\tabinput}[1]{\@@input #1.tex }
 \makeatother
 
-\definecolor{impred}{HTML}{FF0000}
 \definecolor{softrow}{HTML}{F3F6FA}
-\newcommand{\imp}[1]{{\color{impred}#1}}
-\newcommand{\relimp}[1]{{\color{impred}\textbf{#1}}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\method}{TempoRAC\xspace}
 \newcommand{\R}{\mathbb{R}}
-
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
 
 \emergencystretch=1.5em
 \raggedbottom

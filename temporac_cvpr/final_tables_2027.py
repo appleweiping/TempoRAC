@@ -431,17 +431,14 @@ def main():
     ]
     (OUT_TAB / "metrics_macros.tex").write_text("\n".join(macros) + "\n", encoding="utf-8")
 
-    # ---------- 2. RepCount-A Published Literature Comparison Row + Red Improvement ----------
+    # ---------- 2. RepCount-A Published Literature Comparison Row ----------
     main_our_lines = [
         f"\\rowcolor{{softrow}} \\method (Ours) & Ours & V & "
         f"{fmt_cell(champ['rc']['mae_p'], bold=True)} & {fmt_cell(champ['rc']['obo_p'], bold=True)} \\\\",
-        r"\midrule",
-        f"\\multicolumn{{3}}{{l}}{{Relative improvement}} & "
-        f"\\relimp{{+{pct_vs_llm:.2f}\\%}} & \\relimp{{+{pct_obo_vs_llm:.2f}\\%}} \\\\",
     ]
     (OUT_TAB / "main_our_row.tex").write_text("\n".join(main_our_lines) + "\n", encoding="utf-8")
 
-    # ---------- 3. Unified Protocol Cross-Benchmark Matrix (8/8 Bold Wins + Underlined Runner-Ups + Red Gain) ----------
+    # ---------- 3. Unified Protocol Cross-Benchmark Matrix (Bold Best + Underlined Runner-Ups) ----------
     order = ["rc", "ucf", "cx", "quva"]
     ext_rows = [
         (r"RepNet~\cite{dwibedi2020repnet}$^\ddagger$", "Synthetic, Countix", ext["repnet"]),
@@ -457,9 +454,9 @@ def main():
     msecond = {}
     for s in order:
         for k in ("mae_p", "obo_p"):
-            vals = sorted([vnum(r[s][k]) for _, _, r in mrows], reverse=(k == "obo_p"))
+            vals = sorted({round(vnum(r[s][k]), 4) for _, _, r in mrows}, reverse=(k == "obo_p"))
             mbest[(s, k)] = vals[0]
-            msecond[(s, k)] = vals[1]
+            msecond[(s, k)] = vals[1] if len(vals) > 1 else vals[0]
 
     mlines = []
     for i, (lab, dat, r) in enumerate(mrows):
@@ -469,21 +466,11 @@ def main():
         cells = []
         for s in order:
             for k in ("mae_p", "obo_p"):
-                v = vnum(r[s][k])
-                is_b = abs(v - mbest[(s, k)]) < 1e-12
-                is_u = (not is_b) and abs(v - msecond[(s, k)]) < 1e-12
+                v = round(vnum(r[s][k]), 4)
+                is_b = abs(v - mbest[(s, k)]) < 1e-9
+                is_u = (not is_b) and abs(v - msecond[(s, k)]) < 1e-9
                 cells.append(fmt_cell(r[s][k], bold=is_b, underline=is_u))
         mlines.append(f"{prefix}{lab} & {dat} & " + " & ".join(cells) + r" \\")
-
-    mlines.append(r"\midrule")
-    imp_cells = []
-    for s in order:
-        for k in ("mae_p", "obo_p"):
-            b_val = mbest[(s, k)]
-            u_val = msecond[(s, k)]
-            gain = 100.0 * (u_val - b_val) / u_val if k == "mae_p" else 100.0 * (b_val - u_val) / u_val
-            imp_cells.append(f"\\relimp{{{gain:+.2f}\\%}}")
-    mlines.append(r"\multicolumn{2}{l}{Relative improvement} & " + " & ".join(imp_cells) + r" \\")
     (OUT_TAB / "matrix_rows.tex").write_text("\n".join(mlines) + "\n", encoding="utf-8")
 
     # ---------- 4. Component & Objective Ablation Table (tab:ablation) ----------
@@ -495,7 +482,7 @@ def main():
         (r"$-$ Balanced sampling", 3.88, ks_nobl),
         (r"$-$ Joint training (single-dataset)", 3.88, ks_nojt),
         (r"$-$ Two-depth fusion (Block 12 only)", 3.28, ks_nodp),
-        (r"$-$ Multi-rate pyramid ($s{=}4$ only)", 2.92, ks_nopy),
+        (r"$-$ Multi-rate pyramid ($s{=}4$ only, 3-run)", 2.92, ks_nopy),
         (r"\method-Base (3-run matched ref.)", 3.88, ks_base),
     ]
     abl_block2_specs = [
@@ -503,19 +490,31 @@ def main():
         (r"$+$ Weak-count supervision (H1b)", 3.88, rb_h1b),
         (r"$+$ Mass-conserving equivariance (H3) [\method]", 3.88, champ),
     ]
-    all_abl_rows = abl_block1_specs + abl_block2_specs
-    best_rc_m = min(r["rc"]["mae_p"][0] for _, _, r in all_abl_rows)
-    best_rc_o = max(r["rc"]["obo_p"][0] for _, _, r in all_abl_rows)
-    best_avg = min(avg3(r) for _, _, r in all_abl_rows)
+
+    def _block_ranks(specs):
+        rc_m_vals = sorted({round(r["rc"]["mae_p"][0], 4) for _, _, r in specs})
+        rc_o_vals = sorted({round(r["rc"]["obo_p"][0], 4) for _, _, r in specs}, reverse=True)
+        av_vals = sorted({round(avg3(r), 4) for _, _, r in specs})
+        return (
+            (rc_m_vals[0], rc_m_vals[1] if len(rc_m_vals) > 1 else None),
+            (rc_o_vals[0], rc_o_vals[1] if len(rc_o_vals) > 1 else None),
+            (av_vals[0], av_vals[1] if len(av_vals) > 1 else None),
+        )
+
+    b1_m, b1_o, b1_a = _block_ranks(abl_block1_specs)
+    b2_m, b2_o, b2_a = _block_ranks(abl_block2_specs)
 
     abl_lines = [r"\multicolumn{5}{l}{\emph{Architectural \& multi-dataset ablations off \method-Base (three matched runs)}} \\"]
     for idx_r, (lab, prm, r) in enumerate(abl_block1_specs):
         av = avg3(r)
+        rm = round(r["rc"]["mae_p"][0], 4)
+        ro = round(r["rc"]["obo_p"][0], 4)
+        ra = round(av, 4)
         abl_lines.append(
             f"\\quad {lab} & {prm:.2f} & "
-            f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - best_rc_m) < 1e-12)} & "
-            f"{fmt_cell(r['rc']['obo_p'], bold=abs(r['rc']['obo_p'][0] - best_rc_o) < 1e-12)} & "
-            f"{fmt_cell(av, bold=abs(av - best_avg) < 1e-12, show_std=False)} \\\\"
+            f"{fmt_cell(r['rc']['mae_p'], bold=(rm == b1_m[0]), underline=(b1_m[1] is not None and rm == b1_m[1]))} & "
+            f"{fmt_cell(r['rc']['obo_p'], bold=(ro == b1_o[0]), underline=(b1_o[1] is not None and ro == b1_o[1]))} & "
+            f"{fmt_cell(av, bold=(ra == b1_a[0]), underline=(b1_a[1] is not None and ra == b1_a[1]), show_std=False)} \\\\"
         )
     abl_lines.append(r"\midrule")
     abl_lines.append(r"\multicolumn{5}{l}{\emph{Training-objective progression (five matched runs)}} \\")
@@ -523,11 +522,14 @@ def main():
         is_last = idx_r == len(abl_block2_specs) - 1
         row_pre = r"\rowcolor{softrow} " if is_last else ""
         av = avg3(r)
+        rm = round(r["rc"]["mae_p"][0], 4)
+        ro = round(r["rc"]["obo_p"][0], 4)
+        ra = round(av, 4)
         abl_lines.append(
             f"{row_pre}\\quad {lab} & {prm:.2f} & "
-            f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - best_rc_m) < 1e-12)} & "
-            f"{fmt_cell(r['rc']['obo_p'], bold=abs(r['rc']['obo_p'][0] - best_rc_o) < 1e-12)} & "
-            f"{fmt_cell(av, bold=abs(av - best_avg) < 1e-12, show_std=False)} \\\\"
+            f"{fmt_cell(r['rc']['mae_p'], bold=(rm == b2_m[0]), underline=(b2_m[1] is not None and rm == b2_m[1]))} & "
+            f"{fmt_cell(r['rc']['obo_p'], bold=(ro == b2_o[0]), underline=(b2_o[1] is not None and ro == b2_o[1]))} & "
+            f"{fmt_cell(av, bold=(ra == b2_a[0]), underline=(b2_a[1] is not None and ra == b2_a[1]), show_std=False)} \\\\"
         )
     (OUT_TAB / "ablation_rows.tex").write_text("\n".join(abl_lines) + "\n", encoding="utf-8")
 
@@ -571,7 +573,7 @@ def main():
             wins = int((diffs > 0).sum())
             dm_s = float(diffs.mean())
             dm_fmt = "+0.0000" if abs(dm_s) < 5e-5 else f"{dm_s:+.4f}"
-            pcells.append(f"${dm_fmt}$ & {wins}/{len(common)}")
+            pcells.append(f"${dm_fmt}$ & {wins}")
         paired_lines.append(f"{lab} & {prm_m:.2f} & {ep} & {ci_str} & " + " & ".join(pcells) + r" \\")
 
     paired_lines.append(r"\midrule")
@@ -593,57 +595,46 @@ def main():
         for s, _ in BENCH:
             dm_s = float(ks_abl[ks_key][s]["mae_p"][0] - ks_base[s]["mae_p"][0])
             wins = int(ks_paired[ks_key][s]["seeds_worse"])
-            n_tot = int(ks_abl[ks_key][s]["n_seeds"])
             dm_fmt = "+0.0000" if abs(dm_s) < 5e-5 else f"{dm_s:+.4f}"
-            pcells.append(f"${dm_fmt}$ & {wins}/{n_tot}")
+            pcells.append(f"${dm_fmt}$ & {wins}")
         paired_lines.append(f"{lab} & {prm_m:.2f} & {ep} & {ci_str} & " + " & ".join(pcells) + r" \\")
 
     (OUT_TAB / "paired_rows.tex").write_text("\n".join(paired_lines) + "\n", encoding="utf-8")
 
-    # ---------- 6. Tempo-Warp Stress Test Rows (tab:warp: External Baselines + Single-Rate Control + TempoRAC) ----------
+    # ---------- 6. Tempo-Warp Stress Test Rows (tab:warp: External Baselines + 5-Run Single-Rate Control + TempoRAC) ----------
     # Note: 5-run single-rate s=4 RepCount-A clean MAE is exact from base + bootstrap_rc_95ci;
-    # 5-run RepCount-A clean OBO is exact integer 511 / (5 * 151) = 511 / 755 (since 1/755 = 0.0013245 > 0.001).
+    # 5-run RepCount-A clean OBO is exact integer 511 / (5 * 151) = 511 / 755.
     nopyr_5s_clean_m = float(base["rc"]["mae_p"][0] + boot_summary["base__wo_pyramid_metrics_tta"]["delta_mae"])
     nopyr_5s_clean_o = 511.0 / 755.0
 
     w_ext = [
-        (r"RepNet~\cite{dwibedi2020repnet}", ext["repnet"]["rc"]["mae_p"], ext["repnet"]["rc"]["obo_p"], warp_rn_m, warp_rn_o),
-        (r"ESCounts~\cite{sinha2024escounts}", ext["escounts"]["rc"]["mae_p"], ext["escounts"]["rc"]["obo_p"], warp_es_m, warp_es_o),
+        (r"RepNet~\cite{dwibedi2020repnet}$^\ddagger$", ext["repnet"]["rc"]["mae_p"], ext["repnet"]["rc"]["obo_p"], warp_rn_m, warp_rn_o),
+        (r"ESCounts~\cite{sinha2024escounts}$^\ddagger$", ext["escounts"]["rc"]["mae_p"], ext["escounts"]["rc"]["obo_p"], warp_es_m, warp_es_o),
     ]
     w_int = [
-        (r"Single-rate control ($s{=}4$ only)", nopyr_5s_clean_m, nopyr_5s_clean_o, warp_nopyr_m, warp_nopyr_o, False),
-        (r"\method (Ours)", rc_m, rc_o, warp_champ_m, warp_champ_o, True),
+        (r"Single-rate control ($s{=}4$, 5-run)", nopyr_5s_clean_m, nopyr_5s_clean_o, warp_nopyr_m, warp_nopyr_o, False),
+        (r"\method (Ours, 5-run)", rc_m, rc_o, warp_champ_m, warp_champ_o, True),
     ]
-    w_all = [(lab, cm, co, wm, wo, wm - cm, False, True) for lab, cm, co, wm, wo in w_ext] + [
-        (lab, cm, co, wm, wo, wm - cm, hl, False) for lab, cm, co, wm, wo, hl in w_int
+    w_all = [(lab, cm, co, wm, wo, wm - cm, False) for lab, cm, co, wm, wo in w_ext] + [
+        (lab, cm, co, wm, wo, wm - cm, hl) for lab, cm, co, wm, wo, hl in w_int
     ]
 
-    w_best = [
-        min(x[1] for x in w_all),
-        max(x[2] for x in w_all),
-        min(x[3] for x in w_all),
-        max(x[4] for x in w_all),
-        min(x[5] for x in w_all),
-    ]
-    # Runner-up among external baselines
-    w_ext_best = [
-        min(x[1] for x in w_all if x[7]),
-        max(x[2] for x in w_all if x[7]),
-        min(x[3] for x in w_all if x[7]),
-        max(x[4] for x in w_all if x[7]),
-        min(x[5] for x in w_all if x[7]),
-    ]
+    w_ranks = []
+    for c_i, rev in enumerate([False, True, False, True, False]):
+        sv = sorted({round(x[c_i + 1], 4) for x in w_all}, reverse=rev)
+        w_ranks.append((sv[0], sv[1] if len(sv) > 1 else None))
 
     w_lines = []
-    for idx_w, (lab, cm, co, wm, wo, dm, hl, is_ext) in enumerate(w_all):
+    for idx_w, (lab, cm, co, wm, wo, dm, hl) in enumerate(w_all):
         if idx_w == len(w_ext):
             w_lines.append(r"\midrule")
         pre = r"\rowcolor{softrow} " if hl else ""
         vals_w = [cm, co, wm, wo, dm]
         cells_w = []
         for c_i, val_w in enumerate(vals_w):
-            is_b = abs(val_w - w_best[c_i]) < 1e-12
-            is_u = is_ext and (not is_b) and abs(val_w - w_ext_best[c_i]) < 1e-12
+            rv = round(val_w, 4)
+            is_b = rv == w_ranks[c_i][0]
+            is_u = (not is_b) and (w_ranks[c_i][1] is not None) and (rv == w_ranks[c_i][1])
             if c_i == 4:
                 s_val = f"{val_w:+.4f}"
                 if is_b:
@@ -654,22 +645,12 @@ def main():
             else:
                 cells_w.append(fmt_cell(val_w, bold=is_b, underline=is_u, show_std=False))
         w_lines.append(f"{pre}{lab} & " + " & ".join(cells_w) + r" \\")
-
-    w_lines.append(r"\midrule")
-    w_imp = [
-        100.0 * (w_ext_best[0] - w_best[0]) / w_ext_best[0],
-        100.0 * (w_best[1] - w_ext_best[1]) / w_ext_best[1],
-        100.0 * (w_ext_best[2] - w_best[2]) / w_ext_best[2],
-        100.0 * (w_best[3] - w_ext_best[3]) / w_ext_best[3],
-        100.0 * (w_ext_best[4] - w_best[4]) / w_ext_best[4],
-    ]
-    w_lines.append("Relative improvement & " + " & ".join(f"\\relimp{{{g:+.2f}\\%}}" for g in w_imp) + r" \\")
     (OUT_TAB / "warp_rows.tex").write_text("\n".join(w_lines) + "\n", encoding="utf-8")
 
     # ---------- 7. Fully Profiled Frozen-Encoder Decoder Efficiency Table (tab:efficiency, ZERO dashes) ----------
     eff_rows = [
         (
-            r"ESCounts~\cite{sinha2024escounts}",
+            r"ESCounts~\cite{sinha2024escounts}$^\ddagger$",
             float(eff["escounts_decoder"]["params_M"]),
             float(eff["escounts_decoder"]["gflops_2offset"]),
             float(eff["escounts_decoder"]["latency_ms_2offset"]),
@@ -678,7 +659,7 @@ def main():
             False,
         ),
         (
-            r"\method (single-view)",
+            r"\method (1-view)",
             float(eff["decoders"]["temporac_full_1view"]["params_M"]),
             float(eff["decoders"]["temporac_full_1view"]["gflops"]),
             float(eff["decoders"]["temporac_full_1view"]["latency_ms"]),
@@ -687,7 +668,7 @@ def main():
             False,
         ),
         (
-            r"\method (two-view)",
+            r"\method (2-view)",
             float(eff["decoders"]["temporac_full_2view"]["params_M"]),
             float(eff["decoders"]["temporac_full_2view"]["gflops"]),
             float(eff["decoders"]["temporac_full_2view"]["latency_ms"]),
@@ -696,29 +677,34 @@ def main():
             True,
         ),
     ]
-    ebest_p = min(d2(x[1]) for x in eff_rows)
-    ebest_g = min(d2(x[2]) for x in eff_rows)
-    ebest_l = min(d2(x[3]) for x in eff_rows)
-    ebest_v = min(d2(x[4]) for x in eff_rows)
-    ebest_m = min(x[5] for x in eff_rows)
+    e_p_vals = sorted({d2(x[1]) for x in eff_rows})
+    e_g_vals = sorted({d2(x[2]) for x in eff_rows})
+    e_l_vals = sorted({d2(x[3]) for x in eff_rows})
+    e_v_vals = sorted({d2(x[4]) for x in eff_rows})
+    e_m_vals = sorted({round(x[5], 4) for x in eff_rows})
 
-    def fmt2(val: float, best_v: float, comma: bool = False) -> str:
+    def fmt2(val: float, ranks: list[float], comma: bool = False) -> str:
         r = d2(val)
         s = f"{r:,.2f}".replace(",", "{,}") if comma else f"{r:.2f}"
-        return f"\\best{{{s}}}" if abs(r - best_v) < 1e-9 else s
+        if abs(r - ranks[0]) < 1e-9:
+            return f"\\best{{{s}}}"
+        if len(ranks) > 1 and abs(r - ranks[1]) < 1e-9:
+            return f"\\underline{{{s}}}"
+        return s
 
     eff_lines = []
     for idx_e, (lab, prm, gfl, lat, vrm, rmae, hl) in enumerate(eff_rows):
         if idx_e == 1:
             eff_lines.append(r"\midrule")
         pre = r"\rowcolor{softrow} " if hl else ""
+        rm4 = round(rmae, 4)
         eff_lines.append(
             f"{pre}{lab} & "
-            f"{fmt2(prm, ebest_p)} & "
-            f"{fmt2(gfl, ebest_g)} & "
-            f"{fmt2(lat, ebest_l)} & "
-            f"{fmt2(vrm, ebest_v, comma=True)} & "
-            f"{fmt_cell(rmae, bold=abs(rmae - ebest_m) < 1e-12, show_std=False)} \\\\"
+            f"{fmt2(prm, e_p_vals)} & "
+            f"{fmt2(gfl, e_g_vals)} & "
+            f"{fmt2(lat, e_l_vals)} & "
+            f"{fmt2(vrm, e_v_vals, comma=True)} & "
+            f"{fmt_cell(rmae, bold=(rm4 == e_m_vals[0]), underline=(len(e_m_vals) > 1 and rm4 == e_m_vals[1]), show_std=False)} \\\\"
         )
     (OUT_TAB / "efficiency_rows.tex").write_text("\n".join(eff_lines) + "\n", encoding="utf-8")
 
@@ -762,19 +748,23 @@ def main():
     for g_idx, (grp, items) in enumerate(hp_groups):
         if g_idx > 0:
             hp_lines.append(r"\midrule")
-        b_rc = min(r["rc"]["mae_p"][0] for _, _, r, _ in items)
-        b_ucf = min(r["ucf"]["mae_p"][0] for _, _, r, _ in items)
-        b_cx = min(r["cx"]["mae_p"][0] for _, _, r, _ in items)
-        b_av = min(avg3(r) for _, _, r, _ in items)
+        rc_s = sorted({round(r["rc"]["mae_p"][0], 4) for _, _, r, _ in items})
+        ucf_s = sorted({round(r["ucf"]["mae_p"][0], 4) for _, _, r, _ in items})
+        cx_s = sorted({round(r["cx"]["mae_p"][0], 4) for _, _, r, _ in items})
+        av_s = sorted({round(avg3(r), 4) for _, _, r, _ in items})
         for i_idx, (lab, prm, r, is_def) in enumerate(items):
             row_pre = r"\rowcolor{softrow} " if is_def else ""
             av = avg3(r)
+            v_rc = round(r["rc"]["mae_p"][0], 4)
+            v_ucf = round(r["ucf"]["mae_p"][0], 4)
+            v_cx = round(r["cx"]["mae_p"][0], 4)
+            v_av = round(av, 4)
             hp_lines.append(
                 f"{row_pre}{grp if i_idx == 0 else ''} & {lab} & {prm:.2f} & "
-                f"{fmt_cell(r['rc']['mae_p'], bold=abs(r['rc']['mae_p'][0] - b_rc) < 1e-12)} & "
-                f"{fmt_cell(r['ucf']['mae_p'], bold=abs(r['ucf']['mae_p'][0] - b_ucf) < 1e-12)} & "
-                f"{fmt_cell(r['cx']['mae_p'], bold=abs(r['cx']['mae_p'][0] - b_cx) < 1e-12)} & "
-                f"{fmt_cell(av, bold=abs(av - b_av) < 1e-12, show_std=False)} \\\\"
+                f"{fmt_cell(r['rc']['mae_p'], bold=(v_rc == rc_s[0]), underline=(len(rc_s) > 1 and v_rc == rc_s[1]))} & "
+                f"{fmt_cell(r['ucf']['mae_p'], bold=(v_ucf == ucf_s[0]), underline=(len(ucf_s) > 1 and v_ucf == ucf_s[1]))} & "
+                f"{fmt_cell(r['cx']['mae_p'], bold=(v_cx == cx_s[0]), underline=(len(cx_s) > 1 and v_cx == cx_s[1]))} & "
+                f"{fmt_cell(av, bold=(v_av == av_s[0]), underline=(len(av_s) > 1 and v_av == av_s[1]), show_std=False)} \\\\"
             )
     (OUT_TAB / "hparam_rows.tex").write_text("\n".join(hp_lines) + "\n", encoding="utf-8")
 
@@ -815,34 +805,40 @@ def main():
             m_rc, m_ucf, m_cx, m_all = [float(x) for x in arr.mean(axis=0)]
             n_s = len(seeds)
             if pref == "full":
-                wins_str = "ref."
+                wins_str = "0"
             elif base_val_seeds:
                 w = sum(1 for sd, row in zip(seeds, rows) if sd in base_val_seeds and row[3] < np.mean(base_val_seeds[sd]))
-                wins_str = f"{w}/{n_s}"
+                wins_str = str(w)
             else:
-                wins_str = rb_saved[pref]["wins"]
-            rb_saved[pref] = {"n_seeds": n_s, "rc": m_rc, "ucf": m_ucf, "cx": m_cx, "mean": m_all, "wins": wins_str if pref != "full" else "--"}
+                raw_w = str(rb_saved[pref]["wins"])
+                wins_str = raw_w.split("/")[0] if "/" in raw_w else raw_w
+            rb_saved[pref] = {"n_seeds": n_s, "rc": m_rc, "ucf": m_ucf, "cx": m_cx, "mean": m_all, "wins": wins_str}
         else:
             sv = rb_saved[pref]
             n_s, m_rc, m_ucf, m_cx, m_all = int(sv["n_seeds"]), float(sv["rc"]), float(sv["ucf"]), float(sv["cx"]), float(sv["mean"])
-            wins_str = "ref." if pref == "full" else str(sv["wins"])
+            if pref == "full":
+                wins_str = "0"
+            else:
+                raw_w = str(sv["wins"])
+                wins_str = raw_w.split("/")[0] if "/" in raw_w else raw_w
         rb_rows_data.append((pref, lab, prm, n_s, m_rc, m_ucf, m_cx, m_all, wins_str))
 
-    rb_best_rc = min(x[4] for x in rb_rows_data)
-    rb_best_ucf = min(x[5] for x in rb_rows_data)
-    rb_best_cx = min(x[6] for x in rb_rows_data)
-    rb_best_all = min(x[7] for x in rb_rows_data)
+    rb_rc_s = sorted({round(x[4], 4) for x in rb_rows_data})
+    rb_ucf_s = sorted({round(x[5], 4) for x in rb_rows_data})
+    rb_cx_s = sorted({round(x[6], 4) for x in rb_rows_data})
+    rb_all_s = sorted({round(x[7], 4) for x in rb_rows_data})
 
     rb_lines = []
     for pref, lab, prm, n_s, m_rc, m_ucf, m_cx, m_all, wins_str in rb_rows_data:
         is_ch = pref == CHAMP
         pre = r"\rowcolor{softrow} " if is_ch else ""
+        v_rc, v_ucf, v_cx, v_all = round(m_rc, 4), round(m_ucf, 4), round(m_cx, 4), round(m_all, 4)
         rb_lines.append(
             f"{pre}{lab} & {prm} & {n_s} & "
-            f"{fmt_cell(m_rc, bold=abs(m_rc - rb_best_rc) < 1e-12, show_std=False)} & "
-            f"{fmt_cell(m_ucf, bold=abs(m_ucf - rb_best_ucf) < 1e-12, show_std=False)} & "
-            f"{fmt_cell(m_cx, bold=abs(m_cx - rb_best_cx) < 1e-12, show_std=False)} & "
-            f"{fmt_cell(m_all, bold=abs(m_all - rb_best_all) < 1e-12, show_std=False)} & "
+            f"{fmt_cell(m_rc, bold=(v_rc == rb_rc_s[0]), underline=(len(rb_rc_s) > 1 and v_rc == rb_rc_s[1]), show_std=False)} & "
+            f"{fmt_cell(m_ucf, bold=(v_ucf == rb_ucf_s[0]), underline=(len(rb_ucf_s) > 1 and v_ucf == rb_ucf_s[1]), show_std=False)} & "
+            f"{fmt_cell(m_cx, bold=(v_cx == rb_cx_s[0]), underline=(len(rb_cx_s) > 1 and v_cx == rb_cx_s[1]), show_std=False)} & "
+            f"{fmt_cell(m_all, bold=(v_all == rb_all_s[0]), underline=(len(rb_all_s) > 1 and v_all == rb_all_s[1]), show_std=False)} & "
             f"{wins_str} \\\\"
         )
     (OUT_TAB / "route_b_val_rows.tex").write_text("\n".join(rb_lines) + "\n", encoding="utf-8")

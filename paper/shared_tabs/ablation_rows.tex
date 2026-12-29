@@ -1,13 +1,13 @@
 \multicolumn{5}{l}{\emph{Architectural \& multi-dataset ablations off \method-Base (three matched runs)}} \\
 \quad $-$ Dataset token & 3.88 & 0.1804{\scriptsize$\pm$0.0030} & 0.6711{\scriptsize$\pm$0.0191} & 0.2117 \\
 \quad $-$ Cached pyramid shift & 3.88 & 0.1666{\scriptsize$\pm$0.0075} & 0.6358{\scriptsize$\pm$0.0239} & 0.2057 \\
-\quad $-$ Balanced sampling & 3.88 & 0.1636{\scriptsize$\pm$0.0067} & 0.6821{\scriptsize$\pm$0.0350} & 0.2066 \\
-\quad $-$ Joint training (single-dataset) & 3.88 & 0.1599{\scriptsize$\pm$0.0090} & 0.6932{\scriptsize$\pm$0.0138} & 0.2138 \\
-\quad $-$ Two-depth fusion (Block 12 only) & 3.28 & 0.1550{\scriptsize$\pm$0.0083} & 0.6777{\scriptsize$\pm$0.0377} & 0.2035 \\
-\quad $-$ Multi-rate pyramid ($s{=}4$ only) & 2.92 & 0.1536{\scriptsize$\pm$0.0123} & 0.6578{\scriptsize$\pm$0.0313} & 0.2227 \\
-\quad \method-Base (3-run matched ref.) & 3.88 & 0.1420{\scriptsize$\pm$0.0166} & 0.6932{\scriptsize$\pm$0.0612} & 0.1933 \\
+\quad $-$ Balanced sampling & 3.88 & 0.1636{\scriptsize$\pm$0.0067} & \underline{0.6821{\scriptsize$\pm$0.0350}} & 0.2066 \\
+\quad $-$ Joint training (single-dataset) & 3.88 & 0.1599{\scriptsize$\pm$0.0090} & \best{0.6932{\scriptsize$\pm$0.0138}} & 0.2138 \\
+\quad $-$ Two-depth fusion (Block 12 only) & 3.28 & 0.1550{\scriptsize$\pm$0.0083} & 0.6777{\scriptsize$\pm$0.0377} & \underline{0.2035} \\
+\quad $-$ Multi-rate pyramid ($s{=}4$ only, 3-run) & 2.92 & \underline{0.1536{\scriptsize$\pm$0.0123}} & 0.6578{\scriptsize$\pm$0.0313} & 0.2227 \\
+\quad \method-Base (3-run matched ref.) & 3.88 & \best{0.1420{\scriptsize$\pm$0.0166}} & \best{0.6932{\scriptsize$\pm$0.0612}} & \best{0.1933} \\
 \midrule
 \multicolumn{5}{l}{\emph{Training-objective progression (five matched runs)}} \\
 \quad \method-Base (density MSE) & 3.88 & 0.1463{\scriptsize$\pm$0.0151} & 0.6940{\scriptsize$\pm$0.0472} & 0.1962 \\
-\quad $+$ Weak-count supervision (H1b) & 3.88 & 0.1377{\scriptsize$\pm$0.0081} & 0.7391{\scriptsize$\pm$0.0227} & 0.1840 \\
+\quad $+$ Weak-count supervision (H1b) & 3.88 & \underline{0.1377{\scriptsize$\pm$0.0081}} & \underline{0.7391{\scriptsize$\pm$0.0227}} & \underline{0.1840} \\
 \rowcolor{softrow} \quad $+$ Mass-conserving equivariance (H3) [\method] & 3.88 & \best{0.1274{\scriptsize$\pm$0.0070}} & \best{0.7576{\scriptsize$\pm$0.0313}} & \best{0.1817} \\

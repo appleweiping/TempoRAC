@@ -40,6 +40,9 @@ SEC_FILES = [
 ]
 
 ARXIV_MAIN_TEX = r"""\pdfoutput=1
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[pagenumbers]{cvpr}
 \usepackage{placeins}
@@ -47,6 +50,7 @@ ARXIV_MAIN_TEX = r"""\pdfoutput=1
 \anonfalse
 \definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
 \usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}
 
 \title{TempoRAC: Multi-Rate Two-Depth Token Pyramids for Tempo-Robust Repetition Counting}
 
@@ -76,20 +80,11 @@ University of Minnesota, Twin Cities, Minneapolis, MN, USA}
 
 \clearpage
 \appendix
-\setcounter{section}{0}
-\setcounter{table}{0}
-\setcounter{figure}{0}
-\renewcommand{\thesection}{S\arabic{section}}
-\renewcommand{\theHsection}{S\arabic{section}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\theHtable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
-\renewcommand{\theHfigure}{S\arabic{figure}}
 \twocolumn[{%
   \begin{center}
     {\Large\bf TempoRAC: Multi-Rate Two-Depth Token Pyramids for Tempo-Robust\\Repetition Counting \par}
     \vspace{0.5em}
-    {\large\bf Supplementary Material \par}
+    {\large\bf Appendix \par}
     \vspace{1.2em}
   \end{center}
 }]

@@ -2,29 +2,42 @@
 \label{sec:analysis}
 
 \paragraph{Non-stationary tempo-warp robustness.}
-To evaluate resilience under abrupt intra-video speed shifts, we apply a count-preserving 3-segment piecewise temporal warp ($0.5\times$--$2.0\times$ speed) across RepCount-A test (\cref{tab:warp}).
-Under distortion, single-stride ESCounts degrades severely ($0.2151 \to \warpEsMae{}$, OBO $0.5563 \to \warpEsObo{}$) and RepNet rises to \warpRnMae{}.
-In contrast, \method achieves \best{\warpFullMae{}} warped MAE and \best{\warpFullObo{}} OBO with minimal drift penalty ($\Delta\text{MAE} = \best{+0.0343}$)---\imp{+\warpRedES{}\%} below ESCounts and \imp{+\warpRedRN{}\%} below RepNet, outperforming ESCounts' clean score even under distortion (and reaching \warpFullOneViewMae{} MAE / \warpFullOneViewObo{} OBO in single-view mode, \imp{+\warpOneViewRedES{}\%} below ESCounts' warped error).
+To evaluate resilience under intra-video speed shifts, we apply a count-preserving 3-segment piecewise warp ($0.5\times$--$2.0\times$ speed) across the 151 positive RepCount-A test videos (\cref{tab:warp}; 5-run single-rate control matches \cref{fig:intro}b vs.\ 3-run ablation cohort in \cref{tab:ablation}).
+Under distortion, single-stride ESCounts degrades sharply ($0.2151 \to \warpEsMae{}$, $\Delta\text{MAE} = +0.0814$) and RepNet rises to \warpRnMae{}, whereas \method maintains \best{\warpFullMae{}} warped MAE and \best{\warpFullObo{}} OBO ($\Delta\text{MAE} = \best{+0.0343}$)---\warpRedES{}\% below ESCounts and \warpRedRN{}\% below RepNet, beating ESCounts' clean score even under distortion (\warpFullOneViewMae{} MAE / \warpFullOneViewObo{} OBO single-view).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Design sensitivity on encoder depth and balanced sampling repeat} (test MAE mean$\pm$SD across three matched runs on \method-Base). Best per axis block in \textbf{bold}, runner-up \underline{underlined}.}
+\label{tab:hparam}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.97}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Axis & Setting & Params & RepCount-A$\downarrow$ & UCFRep$\downarrow$ & Countix$\downarrow$ & Avg MAE$\downarrow$\\
+\midrule
+\tabinput{../shared_tabs/hparam_rows}
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \paragraph{Stream specialization and design sensitivity.}
-Zeroing individual streams at inference across tempo tertiles (\cref{fig:analysis}a; supplementary \cref{tab:app_knockout}) shows clear temporal specialization.
-Specifically, dropping $s{=}4$ or $s{=}8$ changes fast-tertile MAE by only $0.76\%$--$14.48\%$ yet increases slow-tertile MAE by $41.78\%$--$91.17\%$, whereas dropping fine stream $s{=}2$ impacts fast repetitions most ($+190.69\%$ on RepCount-A, $+201.15\%$ on UCFRep).
-Controlled sensitivity sweeps (supplementary \cref{tab:app_hparam}) further verify that Blocks 8+12 outperform either depth alone across all three datasets and that $4\times$ balanced repeat is globally optimal.
+Zeroing individual streams at inference across tempo tertiles (\cref{fig:analysis}a; Appendix~\ref{app:knockout}) confirms frequency-band specialization: dropping $s{=}4$ or $s{=}8$ changes fast-tertile MAE by only $0.76\%$--$14.48\%$ yet increases slow-tertile MAE by $41.78\%$--$91.17\%$, whereas dropping fine stream $s{=}2$ impacts rapid cycles severely ($+190.69\%$ on RepCount-A, $+201.15\%$ on UCFRep).
+In \cref{tab:hparam}, controlled three-run sweeps show that intermediate Block 8 beats final Block 12 on cycle-annotated RepCount-A and UCFRep ($0.1489$ / $0.2013$ vs.\ $0.1550$ / $0.2108$) while Block 12 leads on noisy Kinetics clips in Countix ($0.2448$ vs.\ $0.2567$); fusing Blocks 8+12 improves all three benchmarks simultaneously (\best{0.1933} Avg MAE), and $4\times$ balanced repeat counteracts Countix's $4{:}1$ volume imbalance to outperform $1\times$, $2\times$, and $6\times$ repeats.
 
-\paragraph{Why dense fusion outperforms explicit tempo routing.}
-To examine whether explicit stride routing could substitute for dense per-cell fusion (\cref{eq:fusion}), we evaluated autocorrelation and local tempogram period probes on frozen ST-MAE tokens.
-However, autocorrelation estimates fall within $1.5\times$ of ground truth on only $46\%$ of RepCount-A videos ($43\%$ for local tempograms), failing on over $54\%$ due to mid-set pauses and sub-cycle harmonics.
-Consequently, learned tempogram stride gates (validation MAE $0.1976$) and supervised period gates ($0.2047$) both trail dense multi-rate concatenation ($0.1894\pm 0.0049$).
+\paragraph{Routing probes and negative MLLM/LoRA diagnostics.}
+Autocorrelation period estimates on frozen ST-MAE tokens fall within $1.5\times$ of ground truth on only $46\%$ of RepCount-A videos ($43\%$ for local tempograms), failing on over $54\%$ due to pauses and sub-cycle harmonics; learned tempogram stride gates ($0.1976$ validation MAE) and supervised period gates ($0.2047$) thus trail dense concatenation ($0.1894\pm 0.0049$).
+Offline ST-MAE LoRA and Qwen3-VL-8B-Instruct~\cite{qwen3vl} probes (Appendix~\ref{app:lm}) confirm that zero-shot Qwen3-VL-8B exceeds $0.43$ MAE across all splits, while FiLM/LoRA MLLM heads and backbone LoRA add $>2{,}000\times$ parameter or re-extraction cost without matching our $3.88\text{M}$ frozen-pyramid decoder.
 
 \paragraph{Two-view complementarity and efficiency.}
-Comparing inference operating modes (\cref{eq:twoview,tab:efficiency}) confirms that mass-conserving equivariance (\cref{eq:loss_eqd}) distills scale invariance into single-view inference (\rcOneViewMae{} RepCount-A MAE, \ablChampOneViewAvg{} Avg MAE in $5.20\,\text{ms}$), while two-view averaging lowers RepCount-A MAE to \rcMae{} in $10.30\,\text{ms}$.
-Cycle-length stratification explains this complementary behavior: on slow Countix cycles ($\ge 96$ frames), the $1\times$ view over-counts ($1.37\times$ ratio) while $2\times$ contracts slow repetitions into the target horizon; on rapid UCFRep cycles ($12$--$24$ frames), $2\times$ decimation under-counts ($0.74\times$ ratio), matching UCFRep's single-view advantage (\ucfOneViewMae{} MAE, \ucfOneViewObo{} OBO).
-Profiled via PyTorch FlopCounterMode on an RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), two-view \method requires $3.88\text{M}$ parameters, $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.24\,\text{MB}$ VRAM at $T{=}900$---\imp{$\effFlopsRatio{}\times$ fewer FLOPs}, \imp{$\effLatRatio{}\times$ lower latency}, and \imp{$\effVramRatio{}\times$ less VRAM} than ESCounts---scaling smoothly to 2-minute ($3{,}600$-frame) videos in $9.65\,\text{ms}$ and $324.99\,\text{MB}$.
+Comparing operating modes (\cref{eq:twoview,tab:efficiency}) confirms that mass-conserving equivariance (\cref{eq:loss_eqd}) distills scale invariance into single-view inference (\rcOneViewMae{} RepCount-A MAE, \ablChampOneViewAvg{} Avg MAE in $5.20\,\text{ms}$), while two-view averaging lowers RepCount-A MAE to \rcMae{} in $10.30\,\text{ms}$ by canceling opposite-sign horizon biases across slow Countix ($\ge 96$ frames, $1.37\times$ $1\times$ ratio) and rapid UCFRep ($12$--$24$ frames, $0.74\times$ $2\times$ ratio, where single-view attains \ucfOneViewMae{} MAE / \ucfOneViewObo{} OBO).
+Profiled via PyTorch FlopCounterMode on an RTX 4090D (\cref{tab:efficiency}, \cref{fig:analysis}b--c), two-view \method requires $3.88\text{M}$ parameters, $12.11$ GFLOPs, $10.30\,\text{ms}$, and $105.24\,\text{MB}$ VRAM at $T{=}900$---$\effFlopsRatio{}\times$ fewer FLOPs, $\effLatRatio{}\times$ lower latency, and $\effVramRatio{}\times$ less VRAM than ESCounts---scaling to 2-minute ($3{,}600$-frame) videos in $9.65\,\text{ms}$ and $324.99\,\text{MB}$.
 
 \subsection{Qualitative Analysis and Limitations}
 \label{sec:qual}
-\cref{fig:qual} pairs predicted event densities with real RepCount-A test frames.
-\method resolves rapid pommel-horse cycles (\cref{fig:qual}a, $32.9$ vs.\ ground truth $34$; single-rate $s{=}4$ gives $31.4$), combines complementary $1\times$ ($10.0$) and $2\times$ ($11.5$) predictions on slow front raises for exact rounded count $11$ (\cref{fig:qual}b), and adapts cleanly across a $4\times$ fatigue slowdown in pull-ups (\cref{fig:qual}c, $\text{CV}{=}0.52$, $20.9$ vs.\ $22$).
+\cref{fig:qual} pairs predicted event densities with RepCount-A test frames.
+\method resolves rapid pommel-horse cycles (\cref{fig:qual}a, $32.9$ vs.\ ground truth $34$; single-rate $s{=}4$ predicts $31.4$), combines complementary $1\times$ ($10.0$) and $2\times$ ($11.5$) predictions on slow front raises for exact rounded count $11$ (\cref{fig:qual}b), and adapts across a $4\times$ fatigue slowdown in pull-ups (\cref{fig:qual}c, $\mathrm{CV}{=}0.52$, $20.9$ vs.\ $22$).
 \cref{fig:qual}d highlights the primary residual failure mode: \emph{half-stroke harmonic aliasing} on alternating sit-up twists, where visually symmetric left and right sub-strokes generate two peaks per annotated cycle ($5.8$ vs.\ $3$).
-Across RepCount-A validation, over one-third of residual error stems from such $1.15\times$--$2.40\times$ over-counts, where frozen-feature periodicity peaks at true period $p$ over $p/2$ in only $48\%$ of cycles (versus $88\%$ on normal videos).
-A secondary limitation involves frozen Kinetics-400 features on short cross-domain clips (such as QUVA mechanical motions or rapid UCFRep cycles), where $2\times$ decimation compresses cycles below 8 frames; single-view decoding already attains \ucfOneViewObo{} UCFRep OBO, motivating lightweight phase-directional motion cues and horizon-aware view fusion.
+Across RepCount-A validation, over one-third of residual error stems from $1.15\times$--$2.40\times$ over-counts where frozen-feature periodicity peaks at true period $p$ over $p/2$ in only $48\%$ of cycles (versus $88\%$ normally).
+A secondary limitation involves short cross-domain clips where $2\times$ decimation compresses rapid cycles below 8 frames, motivating phase-directional motion cues and horizon-aware view fusion.

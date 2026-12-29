@@ -1,4 +1,7 @@
 % ACM MM 2027 Supplementary Material — TempoRAC
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=15
+\pdftrailerid{}
 \documentclass[sigconf,screen]{acmart}
 
 \acmConference[MM '27]{Proceedings of the 35th ACM International Conference on Multimedia}{November 8--12, 2027}{Hong Kong, China}
@@ -12,6 +15,7 @@
 \usepackage{colortbl}
 \usepackage{xr}
 \usepackage[capitalize,noabbrev]{cleveref}
+\hypersetup{pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}
 
 \newif\ifanon
 \anonfalse
@@ -21,10 +25,7 @@
 \newcommand{\tabinput}[1]{\@@input #1.tex }
 \makeatother
 
-\definecolor{impred}{HTML}{FF0000}
 \definecolor{softrow}{HTML}{F3F6FA}
-\newcommand{\imp}[1]{{\color{impred}#1}}
-\newcommand{\relimp}[1]{{\color{impred}\textbf{#1}}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\method}{TempoRAC\xspace}
 \newcommand{\R}{\mathbb{R}}
@@ -33,10 +34,6 @@
 \raggedbottom
 \input{../shared_tabs/metrics_macros}
 \externaldocument[M-][nocite]{main}
-
-\renewcommand{\thesection}{S\arabic{section}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
 
 \begin{document}
 
@@ -51,6 +48,7 @@
 }
 \maketitle
 
+\appendix
 \input{sec/6_appendix}
 
 \clearpage

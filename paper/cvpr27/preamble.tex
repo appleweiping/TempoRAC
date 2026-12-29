@@ -15,11 +15,8 @@
 
 \newtheorem{proposition}{Proposition}
 
-% Table styling: best values bold; runner-up underlined; relative improvements in #FF0000 red
-\definecolor{impred}{HTML}{FF0000}
+% Table styling: best values bold; runner-up underlined
 \definecolor{softrow}{HTML}{F3F6FA}
-\newcommand{\imp}[1]{{\color{impred}#1}}
-\newcommand{\relimp}[1]{{\color{impred}\textbf{#1}}}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\method}{TempoRAC\xspace}
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -27,10 +24,11 @@
 
 % Expandable input for generated table rows (avoids booktabs rule conflicts)
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
-\setlength{\textfloatsep}{6.5pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{6.5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dblfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\captionsetup{aboveskip=3.5pt,belowskip=0pt}
 
 % Auto-synchronized quantitative macros (updated automatically from verified eval JSONs)
 \input{../shared_tabs/metrics_macros}
