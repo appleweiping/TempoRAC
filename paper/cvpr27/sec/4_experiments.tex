@@ -25,21 +25,21 @@ Method & Training data & MAE$\downarrow$ & OBO$\uparrow$ & MAE$\downarrow$ & OBO
 \subsection{Experimental Setup}
 \label{sec:setup}
 \paragraph{Datasets.}
-We evaluate across four public RAC benchmarks spanning wide tempo diversity and label granularities.
-\textbf{RepCount-A}~\cite{hu2022transrac} (1{,}041 videos, 758/131/152 train/val/test) provides frame-level cycle bounds spanning $0.73$--$4.87\,\text{s}$ median periods ($6.63\times$ range; $\mathrm{CV}>25.00\%$ in $20.40\%$ of multi-cycle videos).
-\textbf{UCFRep}~\cite{zhang2020context} annotates 526 UCF101~\cite{soomro2012ucf101} clips (421/105) inside the repetitive span~\cite{zhang2020context,sinha2024escounts}; we split the 421 training clips by UCF101 source group into 331/90 train/dev for leak-free selection alongside the standard 421-video refit at the median dev epoch.
-\textbf{Countix}~\cite{dwibedi2020repnet} provides clip-level counts over Kinetics~\cite{kay2017kinetics} segments (4{,}224/1{,}374/2{,}403 retrieved, 98\% of ESCounts' split~\cite{sinha2024escounts}), and \textbf{QUVA}~\cite{runia2018realworld} (100 videos) tests zero-shot transfer.
-Excluding two RepCount-A training clips byte-identical to test clips with conflicting counts and two Countix training clips sharing YouTube sources with validation leaves 756 RepCount-A and 4{,}222 Countix training videos while keeping all official val/test splits untouched (Appendix~\ref{app:overlap}).
+We evaluate across four public RAC benchmarks spanning diverse tempos and label granularities.
+\textbf{RepCount-A}~\cite{hu2022transrac} has 1{,}041 untrimmed videos (758/131/152 train/val/test) with cycle bounds spanning $0.73$--$4.87\,\text{s}$ median periods ($\mathrm{CV}>25.00\%$ in $20.40\%$ of multi-cycle videos).
+\textbf{UCFRep}~\cite{zhang2020context} annotates 526 UCF101~\cite{soomro2012ucf101} clips (421/105) inside the repetitive span~\cite{zhang2020context,sinha2024escounts}; we split the 421 training clips by UCF101 source group into 331/90 train/dev alongside the standard 421-video refit at the median dev epoch.
+\textbf{Countix}~\cite{dwibedi2020repnet} provides scalar counts on Kinetics~\cite{kay2017kinetics} clips (4{,}224/1{,}374/2{,}403 retrieved, 98\% of ESCounts' split~\cite{sinha2024escounts}), and \textbf{QUVA}~\cite{runia2018realworld} (100 videos) tests zero-shot transfer.
+Removing two RepCount-A training clips byte-identical to test clips with conflicting counts and two Countix training clips sharing YouTube sources with validation leaves 756 RepCount-A and 4{,}222 Countix training videos while keeping all evaluation splits untouched (Appendix~\ref{app:overlap}).
 
 \paragraph{Metrics and implementation.}
-Following ESCounts~\cite{sinha2024escounts}, we report positive-count $\mathrm{MAE}=\frac{1}{N}\sum_{i=1}^{N}|\mathrm{round}(\hat c_i)-c_i|/(c_i+0.1)$ and $\mathrm{OBO}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[|\mathrm{round}(\hat c_i)-c_i|\le 1]$ across 151 RepCount-A, 105 UCFRep, 2{,}403 Countix, and 100 QUVA test videos, plus $c_i$-normalized MAE (\rcMaePos{}) for direct comparison with CountLLM~\cite{yao2025countllm}.
-Primary configurations run \nSeedsWord{} independent trials (mean$\pm$SD) over offline features from frozen Kinetics-400 ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} (224 center crop, blocks 8 and 12, strides $\{2,4,8,16\}$).
-The $3.88\text{M}$ decoder ($D{=}256$, 3 layers, 8 heads, $k{=}5$) trains for 50 epochs via AdamW~\cite{loshchilov2019decoupled} (lr $2{\times}10^{-4}$, wd $0.05$, 3-epoch warm-up cosine schedule, bfloat16, batch size 8, $4\times$ RepCount-A/UCFRep repeat, temporal crop $0.6$--$1.0$, $p{=}0.5$).
-In \cref{eq:loss_het,eq:loss_total}, weights are fixed to $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, $\lambda_{\text{sup}}{=}25$, $\lambda_{\text{eq},d}{=}100$, $\lambda_{\text{eq},c}{=}0.25$, and $\lambda_{\text{eq}}{=}0.2$, with all hyperparameters and checkpoints selected exclusively on validation splits (Appendix~\ref{app:routeb_val}).
+Following ESCounts~\cite{sinha2024escounts}, we report positive-count $\mathrm{MAE}=\frac{1}{N}\sum_{i=1}^{N}|\mathrm{round}(\hat c_i)-c_i|/(c_i+0.1)$ and $\mathrm{OBO}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[|\mathrm{round}(\hat c_i)-c_i|\le 1]$ across 151 RepCount-A, 105 UCFRep, 2{,}403 Countix, and 100 QUVA test videos, plus $c_i$-normalized MAE (\rcMaePos{}) for CountLLM~\cite{yao2025countllm} comparison.
+Primary runs execute \nSeedsWord{} trials over offline features from frozen Kinetics-400 ST-MAE ViT-B/16~\cite{feichtenhofer2022masked} ($224{\times}224$ center crops, blocks $\{8,12\}$, strides $\{2,4,8,16\}$).
+The $3.88\text{M}$ decoder ($D{=}256$, 3 layers, 8 heads, $k{=}5$) trains in bfloat16 for 50 epochs with AdamW~\cite{loshchilov2019decoupled} at learning rate $2{\times}10^{-4}$, weight decay $0.05$, batch size 8, 3-epoch warm-up cosine decay, $4\times$ RepCount-A/UCFRep repeats, and $[0.6,1.0]$ temporal cropping at probability $0.5$.
+Weights $\lambda_{\text{cyc}}{=}100$, $\lambda_{\text{w}}{=}0.5$, $\lambda_{\text{sup}}{=}25$, $\lambda_{\text{eq},d}{=}100$, $\lambda_{\text{eq},c}{=}0.25$, and $\lambda_{\text{eq}}{=}0.2$ are chosen strictly on validation splits (Appendix~\ref{app:routeb_val}).
 
 \paragraph{Baseline fairness and Related Work coverage.}
-All baselines in \cref{tab:matrix} execute official open-source repositories using official released checkpoints (RepNet \texttt{ckpt-70} across strides $\{1,2,3,4\}$; ESCounts RepCount-A weights in two-offset mode) or official-code retraining with optimal paper and validation hyperparameters on our deduplicated split (TransRAC Swin-T, 200 epochs; DeTRC TSN-R50, 80 epochs, Soft-NMS $0.20$).
-Other Related Work counters (\cref{sec:related}) are compared at published RepCount-A precision in \cref{tab:main} (Full-Res, MFL, DeTRC, D$^2$-STX, ESCounts, CountLLM) or omitted from unified four-benchmark re-execution (HTRM-Net, MultiCounter/+, DiffRAC, Sight\&Sound, PoseRAC, PAMS) due to unreleased cross-benchmark code/weights, missing auxiliary flow/audio/pose modalities across RGB splits, or 7B MLLM cost (Qwen3-VL-8B-Instruct evaluated in Appendix~\ref{app:lm}).
+All baselines in \cref{tab:matrix} execute official open-source implementations using released checkpoints (RepNet \texttt{ckpt-70} across strides $\{1,2,3,4\}$; ESCounts RepCount-A weights in two-offset mode) or official-code retraining with optimal paper and validation hyperparameters on our deduplicated split (TransRAC Swin-T, 200 epochs; DeTRC TSN-R50, 80 epochs, Soft-NMS $0.20$).
+Other Related Work counters (\cref{sec:related}) are compared at published RepCount-A precision in \cref{tab:main} (Full-Res, MFL, DeTRC, D$^2$-STX, ESCounts, CountLLM) or omitted from four-benchmark RGB re-execution (HTRM-Net, MultiCounter/+, DiffRAC, Sight\&Sound, PoseRAC, PAMS) due to unreleased cross-benchmark code/weights, missing flow/audio/pose modalities across RGB splits, or 7B MLLM cost (Qwen3-VL-8B-Instruct evaluated in Appendix~\ref{app:lm}).
 
 \begin{table}[t]
 \centering
@@ -75,15 +75,16 @@ CountLLM~\cite{yao2025countllm} & CVPR'25 & V+L & \underline{0.162} & \underline
 \label{sec:main_comp}
 
 \paragraph{Cross-benchmark generalization phenomena.}
-\cref{tab:matrix} reveals three structural behaviors across counting paradigms.
-First, fixed-budget 64-frame counters (TransRAC) and query-slot detectors (DeTRC) degrade severely from untrimmed RepCount-A to short UCFRep, Countix, and zero-shot QUVA clips ($>0.42$ MAE across external splits), as uniform resampling aliases rapid cycles while memorizing RepCount-A's duration-to-count prior.
-Second, multi-speed TSM scanning in RepNet transfers better than single-stride ESCounts on short stationary clips yet degrades on untrimmed RepCount-A ($0.2871$ vs.\ $0.2151$ MAE) where pauses and fatigue drift disrupt global TSM periodicity.
-Third, dense grid-aligned $\{2,4,8\}$ fusion in \method leads every benchmark simultaneously---\rcMae{} MAE on RepCount-A (\matImpRcMae{}\% below ESCounts), \ucfMae{} on UCFRep, \cxMae{} on Countix, and \quvaMae{} zero-shot on QUVA (\matImpQuvaMae{}\% below RepNet).
-Under the 421-video UCFRep refit protocol, \method attains \ucfRefitMae{}$\pm$\ucfRefitMaeSd{} MAE and \ucfRefitObo{}$\pm$\ucfRefitOboSd{} OBO, surpassing ESCounts ($0.216$/$0.704$), D$^2$-STX ($0.236$), and MFL ($0.388$).
+To test whether one counter generalizes across untrimmed workouts, trimmed segments, noisy web clips, and zero-shot domains, \cref{tab:matrix} compares architectures under identical inputs and scoring.
+First, fixed 64-frame counters (TransRAC) and query-slot detectors (DeTRC) degrade sharply from untrimmed RepCount-A to short UCFRep, Countix, and QUVA clips, as uniform resampling aliases rapid cycles and overfits RepCount-A's duration-to-count prior.
+Second, multi-speed TSM scanning in RepNet transfers better than single-stride ESCounts on short stationary clips yet degrades on untrimmed RepCount-A where pauses and fatigue drift disrupt global TSM periodicity.
+Third, \method leads all eight metrics simultaneously, cutting MAE by \matImpRcMae{}\% over ESCounts on RepCount-A and \matImpQuvaMae{}\% over RepNet on zero-shot QUVA because dense grid-aligned $\{2,4,8\}$ fusion preserves sub-second motion alongside multi-second context in one whole-video pass.
+Under the 421-video UCFRep refit, \method reaches \ucfRefitMae{}$\pm$\ucfRefitMaeSd{} MAE and \ucfRefitObo{}$\pm$\ucfRefitOboSd{} OBO, surpassing ESCounts ($0.216$/$0.704$), D$^2$-STX ($0.236$), and MFL ($0.388$).
 
 \paragraph{Comparison with published RepCount-A counters.}
-Against published RepCount-A counters spanning optical flow, pose branches, and 7B video LLMs (\cref{tab:main}), pure-RGB \method achieves \best{\rcMae{}}$\pm$\rcMaeSd{} MAE and \best{\rcObo{}}$\pm$\rcOboSd{} OBO with $3.88\text{M}$ trainable parameters.
-Relative to ESCounts ($0.213$ MAE) on the identical frozen ST-MAE ViT-B/16 backbone, multi-rate two-depth decoding and shift-equivariant weak-count training cut error by \pctVsES{}\% without window stitching, while outperforming pose-assisted D$^2$-STX ($0.255$ MAE) by \pctVsDSTX{}\% and 7B CountLLM ($0.162$ MAE, $0.639$ OBO) by \pctVsLLM{}\% in MAE and \pctOboVsLLM{}\% in OBO (\pctVsLLMc{}\% lower under $c_i$ normalization at \rcMaePos{} MAE).
+To benchmark pure-RGB multi-rate decoding against multi-modal and LLM systems under native protocols, \cref{tab:main} compares with published RepCount-A counters.
+Using RGB input and $3.88\text{M}$ trainable parameters, \method achieves \best{\rcMae{}}$\pm$\rcMaeSd{} MAE and \best{\rcObo{}}$\pm$\rcOboSd{} OBO.
+On the same frozen ST-MAE ViT-B/16 backbone as ESCounts, replacing single-stride sliding windows with multi-rate two-depth fusion and equivariant weak-count supervision cuts error by \pctVsES{}\%, while surpassing pose-assisted D$^2$-STX by \pctVsDSTX{}\% and 7B CountLLM by \pctVsLLM{}\% in MAE and \pctOboVsLLM{}\% in OBO (\pctVsLLMc{}\% lower at \rcMaePos{} under $c_i$ normalization).
 
 \begin{table*}[t]
 \centering
@@ -154,17 +155,17 @@ Decoder & Params & Decoder & Lat. & Peak & RepCount-A\\
 \subsection{Ablation Studies}
 \label{sec:ablations}
 
-\cref{tab:ablation} isolates each structural module and training objective across matched seeds:
-\textbf{(1)~Multi-rate coverage and algebraic shift:} Collapsing $\{2,4,8\}$ to single-stride $s{=}4$ inflicts the sharpest 3-benchmark degradation (\ablKsBaseAvg{} $\to$ \ablKsNoPyrAvg{}, $+\ablKsNoPyrPct{}\%$), confirming no single horizon resolves both sub-second and multi-second cycles; dropping cached $2\times$ shift (\cref{eq:shift}) degrades RepCount-A MAE from \ablKsBaseRc{} to \ablKsNoShiftRc{}.
-\textbf{(2)~Two-depth kinematics and domain calibration:} Removing intermediate block 8 hurts accuracy as MAE's final block attenuates fine phase trajectories, while omitting dataset token $\mathbf{e}_d$ (\cref{eq:fusion}) or balanced sampling erases multi-dataset gains by allowing short Countix clips to bias long-video counts downward.
-\textbf{(3)~Synergy of H1b and H3:} Weak-count Smooth-L1 (\cref{eq:loss_het}, H1b) stops fabricated Countix pseudo-peaks from blurring cycle-annotated density sharpness, while mass-conserving $1\times/2\times$ contraction (\cref{eq:loss_total}, H3) enforces local scale additivity. Together they cut RepCount-A MAE by \pctVsBaseRc{}\% over density-MSE \method-Base (\ablBaseRc{} $\to$ \best{\rcMae{}}, paired bootstrap 95\% CI $[+0.0053,\,+0.0373]$ in Appendix~\ref{app:paired}) and reach \best{\ablChampAvg{}} 3-Benchmark Avg MAE at zero inference overhead.
+To verify that gains stem from multi-rate coverage, cached shift reuse, and scale-consistent weak supervision rather than data volume alone, \cref{tab:ablation} evaluates matched-seed ablations:
+\textbf{(1)~Multi-rate coverage and algebraic shift:} Collapsing $\{2,4,8\}$ to $s{=}4$ causes the steepest three-benchmark drop ($+\ablKsNoPyrPct{}\%$), confirming no fixed stride resolves both sub-second and multi-second cycles, while removing cached $2\times$ shift (\cref{eq:shift}) degrades MAE and OBO by dropping octave-shifted context.
+\textbf{(2)~Two-depth kinematics and domain calibration:} Dropping block 8 hurts accuracy as MAE's final block attenuates fine phase trajectories, while omitting dataset token $\mathbf{e}_d$ (\cref{eq:fusion}) or balanced sampling erases multi-dataset gains by letting short Countix clips depress long-video sums.
+\textbf{(3)~Complementarity of H1b and H3:} Weak-count Smooth-L1 (\cref{eq:loss_het}, H1b) prevents fabricated Countix pseudo-peaks from blurring cycle density sharpness, while $1\times/2\times$ contraction (\cref{eq:loss_total}, H3) enforces local scale additivity, jointly cutting RepCount-A MAE by \pctVsBaseRc{}\% over \method-Base (95\% CI $[+0.0053,\,+0.0373]$, Appendix~\ref{app:paired}) at zero test overhead.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.74\textwidth]{../shared_figs/fig_qualitative.pdf}
 \caption{\textbf{Qualitative density predictions on RepCount-A test frames.}
 (a)~Rapid pommel horse ($0.93\,\text{s/cyc}$).
-(b)~Slow front raise ($2.50\,\text{s/cyc}$) with $1\times$/$2\times$ view synergy.
+(b)~Slow front raise ($2.50\,\text{s/cyc}$) with complementary $1\times$/$2\times$ fusion.
 (c)~Fatigue drift ($\mathrm{CV}{=}0.52$).
 (d)~Failure case: symmetric sit-up half-stroke aliasing.}
 \label{fig:qual}
